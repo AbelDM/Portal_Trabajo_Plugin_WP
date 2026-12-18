@@ -100,6 +100,7 @@ final class Plugin {
 	public function maybe_upgrade(): void {
 		$stored_version = (string) get_option( 'pdt_plugin_version', '' );
 		if ( PDT_VERSION !== $stored_version ) {
+			Installer::ensure_default_job_types();
 			flush_rewrite_rules( false );
 			update_option( 'pdt_plugin_version', PDT_VERSION, false );
 		}

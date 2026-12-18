@@ -64,7 +64,8 @@ final class Module {
 		add_action( 'wp_ajax_pdt_download_cv', array( $this, 'handle_secure_cv_download' ) );
 		add_action( 'admin_post_pdt_export_applications_csv', array( $this, 'handle_csv_export' ) );
 
-		// Admin list table & metabox.
+		// Admin list table, dashboard & metabox.
+		add_action( 'admin_menu', array( $this, 'register_applications_dashboard_menu' ), 32 );
 		add_filter( 'manage_pdt_application_posts_columns', array( $this, 'admin_columns' ) );
 		add_action( 'manage_pdt_application_posts_custom_column', array( $this, 'admin_column_content' ), 10, 2 );
 		add_action( 'manage_posts_extra_tablenav', array( $this, 'render_admin_csv_button' ) );
@@ -333,6 +334,29 @@ final class Module {
 		if ( '' !== $cv_file_name ) {
 			update_post_meta( $app_id, '_pdt_cv_file', $cv_file_name );
 			update_post_meta( $app_id, '_pdt_cv_original_name', $cv_orig_name );
+
+			// Sync submitted applicant CV into the Resume Manager (Gestor de Currículums) automatically.
+			if ( 0 === $resume_id && Plugin::instance()->is_module_enabled( 'resumes' ) ) {
+				$synced_resume_id = wp_insert_post(
+					array(
+						'post_type'    => 'pdt_resume',
+						'post_title'   => '' !== $name ? $name : $email,
+						'post_content' => $cover_letter,
+						'post_status'  => 'hidden',
+						'post_author'  => get_current_user_id(),
+					),
+					true
+				);
+				if ( ! is_wp_error( $synced_resume_id ) ) {
+					$synced_resume_id = (int) $synced_resume_id;
+					update_post_meta( $synced_resume_id, '_pdt_candidate_title', sprintf( __( 'Postulante a: %s', 'portal-de-trabajo' ), get_the_title( $job ) ) );
+					update_post_meta( $synced_resume_id, '_pdt_candidate_email', $email );
+					update_post_meta( $synced_resume_id, '_pdt_resume_cv_file', $cv_file_name );
+					update_post_meta( $synced_resume_id, '_pdt_resume_cv_orig_name', $cv_orig_name );
+					update_post_meta( $synced_resume_id, '_pdt_resume_privacy', 'employers' );
+					update_post_meta( $app_id, '_pdt_resume_id', $synced_resume_id );
+				}
+			}
 		}
 
 		Analytics::record_event( $job_id, 'apply_click' );
@@ -700,6 +724,142 @@ final class Module {
 			$site,
 			$inner_html
 		);
+	}
+
+	/**
+	 * Registers the visual Candidaturas Dashboard submenu in wp-admin.
+	 *
+	 * @return void
+	 */
+	public function register_applications_dashboard_menu(): void {
+		add_submenu_page(
+			'edit.php?post_type=pdt_job',
+			__( 'Dashboard de Candidaturas', 'portal-de-trabajo' ),
+			__( 'Dashboard Candidaturas', 'portal-de-trabajo' ),
+			'edit_others_posts',
+			'pdt-applications-dashboard',
+			array( $this, 'render_admin_applications_dashboard' )
+		);
+	}
+
+	/**
+	 * Renders the visual Applications & Candidates Management Dashboard in wp-admin.
+	 *
+	 * @return void
+	 */
+	public function render_admin_applications_dashboard(): void {
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			wp_die( esc_html__( 'Permisos insuficientes.', 'portal-de-trabajo' ) );
+		}
+
+		$all_apps = get_posts(
+			array(
+				'post_type'      => 'pdt_application',
+				'post_status'    => array( 'pdt_new', 'pdt_interviewed', 'pdt_offer', 'pdt_hired', 'pdt_archived', 'publish' ),
+				'posts_per_page' => 200,
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+			)
+		);
+
+		$counts = array(
+			'total'       => count( $all_apps ),
+			'new'         => 0,
+			'interviewed' => 0,
+			'hired'       => 0,
+		);
+		foreach ( $all_apps as $a ) {
+			if ( 'pdt_new' === $a->post_status || 'publish' === $a->post_status ) {
+				++$counts['new'];
+			} elseif ( 'pdt_interviewed' === $a->post_status ) {
+				++$counts['interviewed'];
+			} elseif ( 'pdt_hired' === $a->post_status ) {
+				++$counts['hired'];
+			}
+		}
+
+		$export_url = wp_nonce_url( admin_url( 'admin-post.php?action=pdt_export_applications_csv' ), 'pdt_export_csv' );
+		$statuses   = Post_Types::get_application_statuses();
+		?>
+		<div class="wrap pdt-admin-wrap">
+			<div class="pdt-admin-header">
+				<div class="pdt-admin-header__brand">
+					<div>
+						<h1><?php esc_html_e( 'Dashboard de Candidaturas', 'portal-de-trabajo' ); ?></h1>
+						<p><?php esc_html_e( 'Visualiza, califica, descarga CVs y gestiona todas las postulaciones recibidas en tus convocatorias.', 'portal-de-trabajo' ); ?></p>
+					</div>
+				</div>
+				<div class="pdt-admin-header__meta">
+					<a href="<?php echo esc_url( $export_url ); ?>" class="button button-primary"><?php esc_html_e( 'Exportar todas a CSV', 'portal-de-trabajo' ); ?></a>
+					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=pdt_resume' ) ); ?>" class="button"><?php esc_html_e( 'Ir al Gestor de Currículums', 'portal-de-trabajo' ); ?></a>
+				</div>
+			</div>
+
+			<div class="pdt-modules-grid" style="margin-bottom:20px;">
+				<div class="pdt-module-card is-enabled">
+					<h3 style="margin:0;"><?php echo esc_html( (string) $counts['total'] ); ?></h3>
+					<p><?php esc_html_e( 'Postulaciones totales', 'portal-de-trabajo' ); ?></p>
+				</div>
+				<div class="pdt-module-card is-enabled">
+					<h3 style="margin:0;"><?php echo esc_html( (string) $counts['new'] ); ?></h3>
+					<p><?php esc_html_e( 'Nuevas por revisar', 'portal-de-trabajo' ); ?></p>
+				</div>
+				<div class="pdt-module-card is-enabled">
+					<h3 style="margin:0;"><?php echo esc_html( (string) $counts['interviewed'] ); ?></h3>
+					<p><?php esc_html_e( 'En entrevista', 'portal-de-trabajo' ); ?></p>
+				</div>
+				<div class="pdt-module-card is-enabled">
+					<h3 style="margin:0;"><?php echo esc_html( (string) $counts['hired'] ); ?></h3>
+					<p><?php esc_html_e( 'Seleccionadas / Contratadas', 'portal-de-trabajo' ); ?></p>
+				</div>
+			</div>
+
+			<div class="pdt-admin-card">
+				<table class="widefat striped">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'Candidato', 'portal-de-trabajo' ); ?></th>
+							<th><?php esc_html_e( 'Convocatoria', 'portal-de-trabajo' ); ?></th>
+							<th><?php esc_html_e( 'Estado', 'portal-de-trabajo' ); ?></th>
+							<th><?php esc_html_e( 'Calificación', 'portal-de-trabajo' ); ?></th>
+							<th><?php esc_html_e( 'CV', 'portal-de-trabajo' ); ?></th>
+							<th><?php esc_html_e( 'Fecha', 'portal-de-trabajo' ); ?></th>
+							<th><?php esc_html_e( 'Gestionar', 'portal-de-trabajo' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php if ( empty( $all_apps ) ) : ?>
+							<tr><td colspan="7"><?php esc_html_e( 'Aún no hay postulaciones registradas.', 'portal-de-trabajo' ); ?></td></tr>
+						<?php else : ?>
+							<?php foreach ( $all_apps as $app ) : ?>
+								<?php
+								$email  = (string) get_post_meta( $app->ID, '_pdt_candidate_email', true );
+								$rating = (int) get_post_meta( $app->ID, '_pdt_rating', true );
+								$cv     = (string) get_post_meta( $app->ID, '_pdt_cv_file', true );
+								$dl_url = '' !== $cv ? wp_nonce_url( admin_url( 'admin-ajax.php?action=pdt_download_cv&app_id=' . $app->ID ), 'pdt_download_cv', 'nonce' ) : '';
+								?>
+								<tr>
+									<td><strong><?php echo esc_html( $app->post_title ); ?></strong><br /><small><?php echo esc_html( $email ); ?></small></td>
+									<td><?php echo esc_html( get_the_title( $app->post_parent ) ); ?></td>
+									<td><span class="pdt-admin-pill"><?php echo esc_html( $statuses[ $app->post_status ] ?? $app->post_status ); ?></span></td>
+									<td><?php echo esc_html( str_repeat( '★', $rating ) . str_repeat( '☆', max( 0, 5 - $rating ) ) ); ?></td>
+									<td>
+										<?php if ( '' !== $dl_url ) : ?>
+											<a href="<?php echo esc_url( $dl_url ); ?>" class="button button-small"><?php esc_html_e( 'Descargar CV', 'portal-de-trabajo' ); ?></a>
+										<?php else : ?>
+											—
+										<?php endif; ?>
+									</td>
+									<td><?php echo esc_html( get_the_date( '', $app ) ); ?></td>
+									<td><a href="<?php echo esc_url( (string) get_edit_post_link( $app->ID ) ); ?>" class="button button-small"><?php esc_html_e( 'Ver / Calificar', 'portal-de-trabajo' ); ?></a></td>
+								</tr>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<?php
 	}
 
 	/**

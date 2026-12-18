@@ -244,12 +244,37 @@ final class Installer {
 				'deadline'     => true,
 				'embed'        => true,
 			),
-			// Appearance & Design tokens.
+			// Appearance & Full Style Customization.
 			'adapt_theme_colors'         => true,
-			'brand_color'                => '#4F46E5',
-			'brand_accent'               => '#06B6D4',
+			'brand_color'                => '#2563EB',
+			'brand_accent'               => '#0EA5E9',
 			'color_scheme'               => 'light', // light, auto, dark.
 			'default_view_mode'          => 'list', // list, grid.
+			// Typography settings.
+			'style_font_family'          => 'inherit',
+			'style_font_size'            => '15',
+			'style_heading_size'         => '26',
+			'style_font_weight'          => '400',
+			'style_heading_weight'       => '700',
+			'style_heading_color'        => '',
+			'style_text_color'           => '',
+			'style_muted_color'          => '',
+			// Button settings.
+			'style_btn_font_family'      => 'inherit',
+			'style_btn_font_size'        => '14',
+			'style_btn_font_weight'      => '600',
+			'style_btn_radius'           => '10',
+			'style_btn_bg'               => '',
+			'style_btn_text'             => '#FFFFFF',
+			'style_btn_hover_bg'         => '',
+			'style_btn_hover_text'       => '#FFFFFF',
+			// Backgrounds & Cards Hover.
+			'style_container_bg'         => 'transparent',
+			'style_card_bg'              => '#FFFFFF',
+			'style_card_border'          => '#E2E8F0',
+			'style_card_hover_bg'        => '#FFFFFF',
+			'style_card_hover_border'    => '',
+			'style_card_radius'          => '14',
 			// Jobs Core.
 			'jobs_per_page'              => 12,
 			'job_duration_days'          => 30,
@@ -378,45 +403,59 @@ XML;
 	}
 
 	/**
-	 * Inserts initial job types and categories on first install.
+	 * Ensures the 6 standard Job Types exist (Consultoría, Part Time, Temporal,
+	 * Tiempo Completo, Voluntariado, Práctica Profesional) without overwriting custom ones.
 	 *
 	 * @return void
 	 */
-	private static function insert_default_terms(): void {
-		if ( get_option( 'pdt_default_terms_inserted' ) ) {
-			return;
-		}
-
+	public static function ensure_default_job_types(): void {
 		$default_types = array(
-			'convocatoria-laboral' => array(
-				'name'  => __( 'Convocatoria laboral', 'portal-de-trabajo' ),
-				'color' => '#2563EB',
-			),
-			'convocatoria-cas'     => array(
-				'name'  => __( 'Convocatoria CAS / Servicios', 'portal-de-trabajo' ),
+			'consultoria'          => array(
+				'name'  => __( 'Consultoría', 'portal-de-trabajo' ),
 				'color' => '#0EA5E9',
 			),
-			'consultoria'          => array(
-				'name'  => __( 'Consultoría / TDR', 'portal-de-trabajo' ),
-				'color' => '#10B981',
+			'part-time'            => array(
+				'name'  => __( 'Part Time', 'portal-de-trabajo' ),
+				'color' => '#8B5CF6',
 			),
-			'convocatoria-general' => array(
-				'name'  => __( 'Convocatoria general', 'portal-de-trabajo' ),
+			'temporal'             => array(
+				'name'  => __( 'Temporal', 'portal-de-trabajo' ),
 				'color' => '#F59E0B',
 			),
-			'practicas'            => array(
-				'name'  => __( 'Prácticas', 'portal-de-trabajo' ),
-				'color' => '#8B5CF6',
+			'tiempo-completo'      => array(
+				'name'  => __( 'Tiempo Completo', 'portal-de-trabajo' ),
+				'color' => '#2563EB',
+			),
+			'voluntariado'         => array(
+				'name'  => __( 'Voluntariado', 'portal-de-trabajo' ),
+				'color' => '#10B981',
+			),
+			'practica-profesional' => array(
+				'name'  => __( 'Práctica Profesional', 'portal-de-trabajo' ),
+				'color' => '#EC4899',
 			),
 		);
 
 		foreach ( $default_types as $slug => $data ) {
-			if ( ! term_exists( $slug, 'pdt_job_type' ) ) {
+			if ( ! term_exists( $slug, 'pdt_job_type' ) && ! term_exists( $data['name'], 'pdt_job_type' ) ) {
 				$inserted = wp_insert_term( $data['name'], 'pdt_job_type', array( 'slug' => $slug ) );
 				if ( ! is_wp_error( $inserted ) && isset( $inserted['term_id'] ) ) {
 					update_term_meta( (int) $inserted['term_id'], '_pdt_term_color', $data['color'] );
 				}
 			}
+		}
+	}
+
+	/**
+	 * Inserts initial job types and categories on first install.
+	 *
+	 * @return void
+	 */
+	private static function insert_default_terms(): void {
+		self::ensure_default_job_types();
+
+		if ( get_option( 'pdt_default_terms_inserted' ) ) {
+			return;
 		}
 
 		$default_categories = array(

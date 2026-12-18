@@ -1,6 +1,6 @@
 <?php
 /**
- * Overridable template: Convocatorias Directory with Simple Filter ([pdt_jobs]).
+ * Overridable template: Convocatorias Directory with Simple, Minimalist & Compact Filter ([pdt_jobs]).
  *
  * Theme override path: your-theme/portal-de-trabajo/jobs/job-listings.php
  *
@@ -36,21 +36,48 @@ $scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : ( 'auto' === $colo
 	data-view="<?php echo esc_attr( $view_mode ); ?>"
 >
 	<?php if ( $show_filters ) : ?>
-		<form class="pdt-simple-search" data-pdt-search-form>
-			<div class="pdt-simple-search__bar">
+		<form class="pdt-compact-search" data-pdt-search-form>
+			<div class="pdt-compact-search__bar">
 				<div class="pdt-search-field pdt-search-field--grow">
-					<?php Icons::render( 'search', array( 'size' => 18 ) ); ?>
+					<?php Icons::render( 'search', array( 'size' => 17 ) ); ?>
 					<input
 						type="search"
 						name="keywords"
 						value="<?php echo esc_attr( (string) $filters['keywords'] ); ?>"
 						placeholder="<?php esc_attr_e( 'Buscar por nombre o puesto...', 'portal-de-trabajo' ); ?>"
-						aria-label="<?php esc_attr_e( 'Buscar convocatoria por nombre o puesto', 'portal-de-trabajo' ); ?>"
+						aria-label="<?php esc_attr_e( 'Buscar por nombre o puesto', 'portal-de-trabajo' ); ?>"
 					/>
 				</div>
 
-				<input type="hidden" name="category" value="<?php echo esc_attr( (string) $filters['category'] ); ?>" />
-				<input type="hidden" name="job_type" value="<?php echo esc_attr( (string) $filters['job_type'] ); ?>" />
+				<select name="modality" class="pdt-compact-select" aria-label="<?php esc_attr_e( 'Modalidad', 'portal-de-trabajo' ); ?>">
+					<option value=""><?php esc_html_e( 'Modalidad', 'portal-de-trabajo' ); ?></option>
+					<option value="onsite" <?php selected( $filters['modality'], 'onsite' ); ?>><?php esc_html_e( 'Presencial', 'portal-de-trabajo' ); ?></option>
+					<option value="remote" <?php selected( $filters['modality'], 'remote' ); ?>><?php esc_html_e( 'Virtual', 'portal-de-trabajo' ); ?></option>
+					<option value="hybrid" <?php selected( $filters['modality'], 'hybrid' ); ?>><?php esc_html_e( 'Híbrido', 'portal-de-trabajo' ); ?></option>
+				</select>
+
+				<?php if ( ! empty( $job_types ) ) : ?>
+					<select name="job_type" class="pdt-compact-select" aria-label="<?php esc_attr_e( 'Tipo', 'portal-de-trabajo' ); ?>">
+						<option value=""><?php esc_html_e( 'Tipo', 'portal-de-trabajo' ); ?></option>
+						<?php foreach ( $job_types as $type ) : ?>
+							<option value="<?php echo esc_attr( $type->slug ); ?>" <?php selected( $filters['job_type'], $type->slug ); ?>>
+								<?php echo esc_html( $type->name ); ?>
+							</option>
+						<?php endforeach; ?>
+					</select>
+				<?php endif; ?>
+
+				<?php if ( ! empty( $categories ) ) : ?>
+					<select name="category" class="pdt-compact-select" aria-label="<?php esc_attr_e( 'Categoría', 'portal-de-trabajo' ); ?>">
+						<option value=""><?php esc_html_e( 'Categoría', 'portal-de-trabajo' ); ?></option>
+						<?php foreach ( $categories as $cat ) : ?>
+							<option value="<?php echo esc_attr( $cat->slug ); ?>" <?php selected( $filters['category'], $cat->slug ); ?>>
+								<?php echo esc_html( $cat->name ); ?>
+							</option>
+						<?php endforeach; ?>
+					</select>
+				<?php endif; ?>
+
 				<input type="hidden" name="status_filter" value="all" />
 
 				<button type="submit" class="pdt-btn pdt-btn--primary">

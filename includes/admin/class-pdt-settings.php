@@ -153,6 +153,42 @@ final class Settings {
 			}
 		}
 
+		if ( 'styles' === $tab ) {
+			$allowed_fonts = array( 'inherit', 'system-ui, -apple-system, sans-serif', '"Inter", sans-serif', '"Roboto", sans-serif', '"Poppins", sans-serif', '"Lato", sans-serif', '"Open Sans", sans-serif', '"Montserrat", sans-serif' );
+			$allowed_weights = array( '300', '400', '500', '600', '700', '800' );
+
+			$merged['adapt_theme_colors']    = ! empty( $input['adapt_theme_colors'] );
+			$merged['brand_color']           = sanitize_hex_color( (string) ( $input['brand_color'] ?? $defaults['brand_color'] ) ) ?: $defaults['brand_color'];
+			$merged['brand_accent']          = sanitize_hex_color( (string) ( $input['brand_accent'] ?? $defaults['brand_accent'] ) ) ?: $defaults['brand_accent'];
+			$merged['color_scheme']          = in_array( $input['color_scheme'] ?? 'light', array( 'auto', 'light', 'dark' ), true ) ? (string) $input['color_scheme'] : 'light';
+
+			$merged['style_font_family']     = in_array( $input['style_font_family'] ?? 'inherit', $allowed_fonts, true ) ? (string) $input['style_font_family'] : 'inherit';
+			$merged['style_font_size']       = (string) max( 12, min( 22, absint( $input['style_font_size'] ?? 15 ) ) );
+			$merged['style_heading_size']    = (string) max( 18, min( 42, absint( $input['style_heading_size'] ?? 26 ) ) );
+			$merged['style_font_weight']     = in_array( $input['style_font_weight'] ?? '400', $allowed_weights, true ) ? (string) $input['style_font_weight'] : '400';
+			$merged['style_heading_weight']  = in_array( $input['style_heading_weight'] ?? '700', $allowed_weights, true ) ? (string) $input['style_heading_weight'] : '700';
+			$merged['style_heading_color']   = '' !== trim( (string) ( $input['style_heading_color'] ?? '' ) ) ? ( sanitize_hex_color( (string) $input['style_heading_color'] ) ?: '' ) : '';
+			$merged['style_text_color']      = '' !== trim( (string) ( $input['style_text_color'] ?? '' ) ) ? ( sanitize_hex_color( (string) $input['style_text_color'] ) ?: '' ) : '';
+			$merged['style_muted_color']     = '' !== trim( (string) ( $input['style_muted_color'] ?? '' ) ) ? ( sanitize_hex_color( (string) $input['style_muted_color'] ) ?: '' ) : '';
+
+			$merged['style_btn_font_family'] = in_array( $input['style_btn_font_family'] ?? 'inherit', $allowed_fonts, true ) ? (string) $input['style_btn_font_family'] : 'inherit';
+			$merged['style_btn_font_size']   = (string) max( 11, min( 20, absint( $input['style_btn_font_size'] ?? 14 ) ) );
+			$merged['style_btn_font_weight'] = in_array( $input['style_btn_font_weight'] ?? '600', $allowed_weights, true ) ? (string) $input['style_btn_font_weight'] : '600';
+			$merged['style_btn_radius']      = (string) max( 0, min( 999, absint( $input['style_btn_radius'] ?? 10 ) ) );
+			$merged['style_btn_bg']          = '' !== trim( (string) ( $input['style_btn_bg'] ?? '' ) ) ? ( sanitize_hex_color( (string) $input['style_btn_bg'] ) ?: '' ) : '';
+			$merged['style_btn_text']        = sanitize_hex_color( (string) ( $input['style_btn_text'] ?? '#FFFFFF' ) ) ?: '#FFFFFF';
+			$merged['style_btn_hover_bg']    = '' !== trim( (string) ( $input['style_btn_hover_bg'] ?? '' ) ) ? ( sanitize_hex_color( (string) $input['style_btn_hover_bg'] ) ?: '' ) : '';
+			$merged['style_btn_hover_text']  = sanitize_hex_color( (string) ( $input['style_btn_hover_text'] ?? '#FFFFFF' ) ) ?: '#FFFFFF';
+
+			$raw_cont_bg                     = trim( (string) ( $input['style_container_bg'] ?? 'transparent' ) );
+			$merged['style_container_bg']    = 'transparent' === strtolower( $raw_cont_bg ) ? 'transparent' : ( sanitize_hex_color( $raw_cont_bg ) ?: 'transparent' );
+			$merged['style_card_bg']         = sanitize_hex_color( (string) ( $input['style_card_bg'] ?? '#FFFFFF' ) ) ?: '#FFFFFF';
+			$merged['style_card_border']     = sanitize_hex_color( (string) ( $input['style_card_border'] ?? '#E2E8F0' ) ) ?: '#E2E8F0';
+			$merged['style_card_hover_bg']   = sanitize_hex_color( (string) ( $input['style_card_hover_bg'] ?? '#FFFFFF' ) ) ?: '#FFFFFF';
+			$merged['style_card_hover_border']= '' !== trim( (string) ( $input['style_card_hover_border'] ?? '' ) ) ? ( sanitize_hex_color( (string) $input['style_card_hover_border'] ) ?: '' ) : '';
+			$merged['style_card_radius']     = (string) max( 0, min( 32, absint( $input['style_card_radius'] ?? 14 ) ) );
+		}
+
 		if ( 'general' === $tab ) {
 			$merged['adapt_theme_colors']       = ! empty( $input['adapt_theme_colors'] );
 			$merged['brand_color']              = sanitize_hex_color( (string) ( $input['brand_color'] ?? $defaults['brand_color'] ) ) ?: $defaults['brand_color'];
@@ -224,8 +260,12 @@ final class Settings {
 				'label' => __( 'Módulos', 'portal-de-trabajo' ),
 				'icon'  => 'layers',
 			),
+			'styles'               => array(
+				'label' => __( 'Diseño y Estilos', 'portal-de-trabajo' ),
+				'icon'  => 'sun',
+			),
 			'general'              => array(
-				'label' => __( 'Apariencia y Convocatorias', 'portal-de-trabajo' ),
+				'label' => __( 'Convocatorias', 'portal-de-trabajo' ),
 				'icon'  => 'sliders',
 			),
 			'applications_resumes' => array(
@@ -302,6 +342,7 @@ final class Settings {
 						<input type="hidden" name="<?php echo esc_attr( Plugin::OPTION_NAME ); ?>[_active_tab]" value="<?php echo esc_attr( $active_tab ); ?>" />
 						<?php
 						match ( $active_tab ) {
+							'styles'               => self::render_styles_tab( $settings ),
 							'general'              => self::render_general_tab( $settings ),
 							'applications_resumes' => self::render_applications_resumes_tab( $settings ),
 							'monetization_alerts'  => self::render_monetization_alerts_tab( $settings ),
@@ -393,6 +434,202 @@ final class Settings {
 					</div>
 				<?php endforeach; ?>
 			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Renders the Full Visual Styles & Design Customization tab (Fonts, Buttons, Backgrounds, Hover).
+	 *
+	 * @param array<string, mixed> $settings Current settings.
+	 * @return void
+	 */
+	private static function render_styles_tab( array $settings ): void {
+		$opt   = Plugin::OPTION_NAME;
+		$fonts = array(
+			'inherit'                              => __( 'Heredar del tema actual (Recomendado)', 'portal-de-trabajo' ),
+			'system-ui, -apple-system, sans-serif' => 'System UI / Sans-Serif',
+			'"Inter", sans-serif'                  => 'Inter',
+			'"Roboto", sans-serif'                 => 'Roboto',
+			'"Poppins", sans-serif'                => 'Poppins',
+			'"Lato", sans-serif'                   => 'Lato',
+			'"Open Sans", sans-serif'              => 'Open Sans',
+			'"Montserrat", sans-serif'             => 'Montserrat',
+		);
+		$weights = array(
+			'300' => '300 (Light)',
+			'400' => '400 (Regular)',
+			'500' => '500 (Medium)',
+			'600' => '600 (SemiBold)',
+			'700' => '700 (Bold)',
+			'800' => '800 (ExtraBold)',
+		);
+		?>
+		<div class="pdt-admin-card">
+			<h2><?php esc_html_e( '1. Adaptación al Tema y Colores Principales', 'portal-de-trabajo' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Adaptación automática', 'portal-de-trabajo' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( $opt ); ?>[adapt_theme_colors]" value="1" <?php checked( ! empty( $settings['adapt_theme_colors'] ) ); ?> />
+							<strong><?php esc_html_e( 'Adaptar automáticamente al color principal del tema activo de WordPress', 'portal-de-trabajo' ); ?></strong>
+						</label>
+						<p class="description"><?php esc_html_e( 'Si tu tema no define color primario o prefieres elegir uno exacto, desmarca esta opción y define tus colores abajo.', 'portal-de-trabajo' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="pdt_st_brand"><?php esc_html_e( 'Color principal / acento', 'portal-de-trabajo' ); ?></label></th>
+					<td>
+						<input id="pdt_st_brand" type="color" name="<?php echo esc_attr( $opt ); ?>[brand_color]" value="<?php echo esc_attr( (string) $settings['brand_color'] ); ?>" />
+						<input type="color" name="<?php echo esc_attr( $opt ); ?>[brand_accent]" value="<?php echo esc_attr( (string) $settings['brand_accent'] ); ?>" style="margin-left:8px;" />
+						<span class="description"><?php esc_html_e( 'Izquierda: color principal. Derecha: color secundario/acento.', 'portal-de-trabajo' ); ?></span>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="pdt_st_scheme"><?php esc_html_e( 'Esquema de color', 'portal-de-trabajo' ); ?></label></th>
+					<td>
+						<select id="pdt_st_scheme" name="<?php echo esc_attr( $opt ); ?>[color_scheme]">
+							<option value="light" <?php selected( $settings['color_scheme'], 'light' ); ?>><?php esc_html_e( 'Claro (Recomendado para temas claros)', 'portal-de-trabajo' ); ?></option>
+							<option value="auto" <?php selected( $settings['color_scheme'], 'auto' ); ?>><?php esc_html_e( 'Automático (según dispositivo)', 'portal-de-trabajo' ); ?></option>
+							<option value="dark" <?php selected( $settings['color_scheme'], 'dark' ); ?>><?php esc_html_e( 'Oscuro', 'portal-de-trabajo' ); ?></option>
+						</select>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="pdt-admin-card">
+			<h2><?php esc_html_e( '2. Fuentes y Tipografía', 'portal-de-trabajo' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="pdt_st_font"><?php esc_html_e( 'Familia tipográfica', 'portal-de-trabajo' ); ?></label></th>
+					<td>
+						<select id="pdt_st_font" name="<?php echo esc_attr( $opt ); ?>[style_font_family]">
+							<?php foreach ( $fonts as $val => $lbl ) : ?>
+								<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $settings['style_font_family'], $val ); ?>><?php echo esc_html( $lbl ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Tamaño de fuente (px)', 'portal-de-trabajo' ); ?></th>
+					<td>
+						<label><?php esc_html_e( 'Texto base:', 'portal-de-trabajo' ); ?> <input type="number" min="12" max="22" name="<?php echo esc_attr( $opt ); ?>[style_font_size]" value="<?php echo esc_attr( (string) $settings['style_font_size'] ); ?>" class="small-text" /> px</label>
+						&nbsp;&nbsp;
+						<label><?php esc_html_e( 'Títulos:', 'portal-de-trabajo' ); ?> <input type="number" min="18" max="42" name="<?php echo esc_attr( $opt ); ?>[style_heading_size]" value="<?php echo esc_attr( (string) $settings['style_heading_size'] ); ?>" class="small-text" /> px</label>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Grosor de fuente', 'portal-de-trabajo' ); ?></th>
+					<td>
+						<label><?php esc_html_e( 'Texto:', 'portal-de-trabajo' ); ?>
+							<select name="<?php echo esc_attr( $opt ); ?>[style_font_weight]">
+								<?php foreach ( $weights as $w => $lbl ) : ?>
+									<option value="<?php echo esc_attr( $w ); ?>" <?php selected( (string) $settings['style_font_weight'], $w ); ?>><?php echo esc_html( $lbl ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+						&nbsp;&nbsp;
+						<label><?php esc_html_e( 'Títulos:', 'portal-de-trabajo' ); ?>
+							<select name="<?php echo esc_attr( $opt ); ?>[style_heading_weight]">
+								<?php foreach ( $weights as $w => $lbl ) : ?>
+									<option value="<?php echo esc_attr( $w ); ?>" <?php selected( (string) $settings['style_heading_weight'], $w ); ?>><?php echo esc_html( $lbl ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Colores de texto (opcional, vacío = heredar)', 'portal-de-trabajo' ); ?></th>
+					<td>
+						<label><?php esc_html_e( 'Títulos:', 'portal-de-trabajo' ); ?> <input type="text" name="<?php echo esc_attr( $opt ); ?>[style_heading_color]" value="<?php echo esc_attr( (string) $settings['style_heading_color'] ); ?>" class="small-text" placeholder="#0F172A" /></label>
+						&nbsp;
+						<label><?php esc_html_e( 'Texto:', 'portal-de-trabajo' ); ?> <input type="text" name="<?php echo esc_attr( $opt ); ?>[style_text_color]" value="<?php echo esc_attr( (string) $settings['style_text_color'] ); ?>" class="small-text" placeholder="#1E293B" /></label>
+						&nbsp;
+						<label><?php esc_html_e( 'Secundario:', 'portal-de-trabajo' ); ?> <input type="text" name="<?php echo esc_attr( $opt ); ?>[style_muted_color]" value="<?php echo esc_attr( (string) $settings['style_muted_color'] ); ?>" class="small-text" placeholder="#64748B" /></label>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="pdt-admin-card">
+			<h2><?php esc_html_e( '3. Botones (Fuente, Tamaño, Colores y Hover)', 'portal-de-trabajo' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="pdt_st_btn_font"><?php esc_html_e( 'Fuente del botón', 'portal-de-trabajo' ); ?></label></th>
+					<td>
+						<select id="pdt_st_btn_font" name="<?php echo esc_attr( $opt ); ?>[style_btn_font_family]">
+							<?php foreach ( $fonts as $val => $lbl ) : ?>
+								<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $settings['style_btn_font_family'], $val ); ?>><?php echo esc_html( $lbl ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Tamaño, grosor y bordes', 'portal-de-trabajo' ); ?></th>
+					<td>
+						<label><?php esc_html_e( 'Tamaño:', 'portal-de-trabajo' ); ?> <input type="number" min="11" max="20" name="<?php echo esc_attr( $opt ); ?>[style_btn_font_size]" value="<?php echo esc_attr( (string) $settings['style_btn_font_size'] ); ?>" class="small-text" /> px</label>
+						&nbsp;
+						<label><?php esc_html_e( 'Grosor:', 'portal-de-trabajo' ); ?>
+							<select name="<?php echo esc_attr( $opt ); ?>[style_btn_font_weight]">
+								<?php foreach ( $weights as $w => $lbl ) : ?>
+									<option value="<?php echo esc_attr( $w ); ?>" <?php selected( (string) $settings['style_btn_font_weight'], $w ); ?>><?php echo esc_html( $lbl ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+						&nbsp;
+						<label><?php esc_html_e( 'Radio (px):', 'portal-de-trabajo' ); ?> <input type="number" min="0" max="999" name="<?php echo esc_attr( $opt ); ?>[style_btn_radius]" value="<?php echo esc_attr( (string) $settings['style_btn_radius'] ); ?>" class="small-text" /> px</label>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Colores del botón (Normal)', 'portal-de-trabajo' ); ?></th>
+					<td>
+						<label><?php esc_html_e( 'Fondo (vacío = color tema):', 'portal-de-trabajo' ); ?> <input type="text" name="<?php echo esc_attr( $opt ); ?>[style_btn_bg]" value="<?php echo esc_attr( (string) $settings['style_btn_bg'] ); ?>" class="small-text" placeholder="#2563EB" /></label>
+						&nbsp;&nbsp;
+						<label><?php esc_html_e( 'Texto:', 'portal-de-trabajo' ); ?> <input type="color" name="<?php echo esc_attr( $opt ); ?>[style_btn_text]" value="<?php echo esc_attr( (string) $settings['style_btn_text'] ); ?>" /></label>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Colores del botón (Hover)', 'portal-de-trabajo' ); ?></th>
+					<td>
+						<label><?php esc_html_e( 'Fondo Hover:', 'portal-de-trabajo' ); ?> <input type="text" name="<?php echo esc_attr( $opt ); ?>[style_btn_hover_bg]" value="<?php echo esc_attr( (string) $settings['style_btn_hover_bg'] ); ?>" class="small-text" placeholder="#1D4ED8" /></label>
+						&nbsp;&nbsp;
+						<label><?php esc_html_e( 'Texto Hover:', 'portal-de-trabajo' ); ?> <input type="color" name="<?php echo esc_attr( $opt ); ?>[style_btn_hover_text]" value="<?php echo esc_attr( (string) $settings['style_btn_hover_text'] ); ?>" /></label>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="pdt-admin-card">
+			<h2><?php esc_html_e( '4. Fondos, Tarjetas y Efecto Hover', 'portal-de-trabajo' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="pdt_st_cont_bg"><?php esc_html_e( 'Fondo del contenedor general', 'portal-de-trabajo' ); ?></label></th>
+					<td>
+						<input id="pdt_st_cont_bg" type="text" name="<?php echo esc_attr( $opt ); ?>[style_container_bg]" value="<?php echo esc_attr( (string) $settings['style_container_bg'] ); ?>" class="regular-text" placeholder="transparent" />
+						<p class="description"><?php esc_html_e( 'Usa "transparent" para adaptarse al fondo del tema o un color hexadecimal (ej. #F8FAFC).', 'portal-de-trabajo' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Tarjetas (Normal)', 'portal-de-trabajo' ); ?></th>
+					<td>
+						<label><?php esc_html_e( 'Fondo:', 'portal-de-trabajo' ); ?> <input type="color" name="<?php echo esc_attr( $opt ); ?>[style_card_bg]" value="<?php echo esc_attr( (string) $settings['style_card_bg'] ); ?>" /></label>
+						&nbsp;&nbsp;
+						<label><?php esc_html_e( 'Borde:', 'portal-de-trabajo' ); ?> <input type="color" name="<?php echo esc_attr( $opt ); ?>[style_card_border]" value="<?php echo esc_attr( (string) $settings['style_card_border'] ); ?>" /></label>
+						&nbsp;&nbsp;
+						<label><?php esc_html_e( 'Radio:', 'portal-de-trabajo' ); ?> <input type="number" min="0" max="32" name="<?php echo esc_attr( $opt ); ?>[style_card_radius]" value="<?php echo esc_attr( (string) $settings['style_card_radius'] ); ?>" class="small-text" /> px</label>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Tarjetas (Hover)', 'portal-de-trabajo' ); ?></th>
+					<td>
+						<label><?php esc_html_e( 'Fondo Hover:', 'portal-de-trabajo' ); ?> <input type="color" name="<?php echo esc_attr( $opt ); ?>[style_card_hover_bg]" value="<?php echo esc_attr( (string) $settings['style_card_hover_bg'] ); ?>" /></label>
+						&nbsp;&nbsp;
+						<label><?php esc_html_e( 'Borde Hover (vacío = color tema):', 'portal-de-trabajo' ); ?> <input type="text" name="<?php echo esc_attr( $opt ); ?>[style_card_hover_border]" value="<?php echo esc_attr( (string) $settings['style_card_hover_border'] ); ?>" class="small-text" placeholder="#2563EB" /></label>
+					</td>
+				</tr>
+			</table>
 		</div>
 		<?php
 	}

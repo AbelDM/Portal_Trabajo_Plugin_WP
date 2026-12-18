@@ -190,5 +190,50 @@
 				}
 			}
 		}
+
+		// 6. Extra Link Buttons repeater
+		if (e.target.closest('[data-pdt-add-link]')) {
+			e.preventDefault();
+			const list = document.querySelector('[data-pdt-links-list]');
+			if (!list) return;
+			const idx = list.querySelectorAll('[data-pdt-link-row]').length;
+			const row = document.createElement('div');
+			row.setAttribute('data-pdt-link-row', '');
+			row.style.cssText = 'display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:center;margin-bottom:8px;';
+			row.innerHTML = `
+				<input type="text" name="pdt_extra_links[${idx}][label]" value="" placeholder="Texto del botón (Ej. Ver Bases)" />
+				<input type="url" name="pdt_extra_links[${idx}][url]" value="" placeholder="https://..." />
+				<button type="button" class="button button-link-delete" data-pdt-generic-remove>Quitar</button>
+			`;
+			list.appendChild(row);
+		}
+
+		// 7. Manual Custom Fields repeater
+		if (e.target.closest('[data-pdt-add-custom-field]')) {
+			e.preventDefault();
+			const list = document.querySelector('[data-pdt-custom-fields-list]');
+			if (!list) return;
+			const idx = list.querySelectorAll('[data-pdt-cf-row]').length;
+			const row = document.createElement('div');
+			row.setAttribute('data-pdt-cf-row', '');
+			row.style.cssText = 'display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:center;margin-bottom:8px;';
+			row.innerHTML = `
+				<input type="text" name="pdt_custom_fields[${idx}][label]" value="" placeholder="Nombre del campo (Ej. N° de vacantes)" />
+				<input type="text" name="pdt_custom_fields[${idx}][value]" value="" placeholder="Valor o detalle" />
+				<button type="button" class="button button-link-delete" data-pdt-generic-remove>Quitar</button>
+			`;
+			list.appendChild(row);
+		}
+
+		const genRemove = e.target.closest('[data-pdt-generic-remove]');
+		if (genRemove) {
+			e.preventDefault();
+			const row = genRemove.parentElement;
+			const list = row?.parentElement;
+			if (row && list) {
+				if (list.children.length > 1) row.remove();
+				else row.querySelectorAll('input').forEach((i) => { i.value = ''; });
+			}
+		}
 	});
 })();

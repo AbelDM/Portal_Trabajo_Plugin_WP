@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v1.2.0/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.0.0/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-17 22:30:00",
+  "last_updated": "2026-12-18 16:30:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo</strong> te permite difundir convocatorias laborales y generales desde tu web WordPress con buscador simple por nombre o puesto, imagen/afiche, documentos adjuntos (TDR, Bases, Anexos) y colores adaptados a tu tema.</p>",
-    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> y actívalo.</li><li>Crea convocatorias desde <strong>Convocatorias</strong> adjuntando imagen y documentos (TDR, Bases, Anexos).</li><li>Visita <code>/convocatorias/</code> o usa el shortcode <code>[pdt_jobs]</code>.</li></ol>",
-    "changelog": "<h4>1.2.0</h4><ul><li>Corrección de visibilidad en <code>/convocatorias/</code>: se agregó plantilla de archivo dedicada y se eliminó el filtro interno de meta_key que ocultaba convocatorias nuevas.</li><li>Corrección de color de marca: se evita tomar colores negros (<code>contrast</code> / <code>header_textcolor</code>) para adaptarse correctamente al color real del tema activo.</li><li>Filtro inicial simplificado a búsqueda limpia por nombre o puesto.</li><li>Nueva sección de <strong>Documentos adjuntos (TDR, Bases, Anexos, Cronograma)</strong> en cada convocatoria con descarga directa en la vista individual.</li><li>Tipos iniciales actualizados para incluir convocatorias laborales, CAS/servicios, consultorías/TDR y convocatorias generales.</li></ul><h4>1.1.0</h4><ul><li>Slug general <code>convocatorias</code>, enfoque interno y vista individual de 2 columnas con imagen adjunta.</li></ul>"
+    "description": "<p><strong>Portal de trabajo v2.0.0</strong> — Rediseño completo inspirado en WP Job Manager: gestión de convocatorias, categorías y tipos editables (Consultoría, Part Time, Temporal, Tiempo Completo, Voluntariado, Práctica Profesional), Dashboard de Candidaturas, Gestor de Currículums, personalización total de fuentes/botones/fondos/hover y vista individual completa con TDR, LinkedIn, campos manuales e información del convocante.</p>",
+    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> y actívalo.</li><li>Personaliza fuentes, botones, fondos y hover en <strong>Convocatorias &gt; Ajustes &gt; Diseño y Estilos</strong>.</li><li>Gestiona candidaturas desde <strong>Convocatorias &gt; Dashboard Candidaturas</strong> y CVs en <strong>Convocatorias &gt; Currículums</strong>.</li></ol>",
+    "changelog": "<h4>2.0.0</h4><ul><li><strong>Rediseño inspirado en WP Job Manager:</strong> 6 tipos base (Consultoría, Part Time, Temporal, Tiempo Completo, Voluntariado, Práctica Profesional) + creación libre de nuevos tipos y categorías.</li><li><strong>Dashboard de Candidaturas en wp-admin</strong> con métricas, descarga segura de CV, exportación CSV y sincronización automática al Gestor de Currículums.</li><li><strong>Configuración total de Diseño y Estilos:</strong> fuentes (familia, tamaño, grosor, color), botones (fuente, tamaño, color, radio, hover), fondos y efecto hover de tarjetas.</li><li><strong>Vista individual completa:</strong> título, estado (Solicitud Abierta/Cerrada), fecha de publicación, etiquetas, imagen opcional, puesto/servicio, perfil requerido, requisitos, localización, duración, documentos a presentar, mensaje adicional, fecha límite, correo/teléfono/asunto, campos personalizados manuales, botones de TDR, LinkedIn, otros enlaces, compartir e información del convocante al final.</li><li><strong>Filtro simple, minimalista y compacto</strong> con modalidad Presencial, Virtual o Híbrido.</li></ul>"
   }
 }
