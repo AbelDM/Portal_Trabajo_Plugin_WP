@@ -46,14 +46,15 @@ final class Ajax {
 		check_ajax_referer( 'pdt_frontend_nonce', 'nonce' );
 
 		$filters = array(
-			'keywords' => isset( $_POST['keywords'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['keywords'] ) ) : '',
-			'location' => isset( $_POST['location'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['location'] ) ) : '',
-			'modality' => isset( $_POST['modality'] ) ? sanitize_key( wp_unslash( (string) $_POST['modality'] ) ) : '',
-			'category' => isset( $_POST['category'] ) ? sanitize_title( wp_unslash( (string) $_POST['category'] ) ) : '',
-			'job_type' => isset( $_POST['job_type'] ) ? sanitize_title( wp_unslash( (string) $_POST['job_type'] ) ) : '',
-			'author'   => isset( $_POST['author'] ) ? absint( $_POST['author'] ) : 0,
-			'per_page' => isset( $_POST['per_page'] ) ? absint( $_POST['per_page'] ) : (int) Plugin::instance()->get_option( 'jobs_per_page', 12 ),
-			'paged'    => isset( $_POST['paged'] ) ? max( 1, absint( $_POST['paged'] ) ) : 1,
+			'keywords'      => isset( $_POST['keywords'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['keywords'] ) ) : '',
+			'location'      => isset( $_POST['location'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['location'] ) ) : '',
+			'modality'      => isset( $_POST['modality'] ) ? sanitize_key( wp_unslash( (string) $_POST['modality'] ) ) : '',
+			'category'      => isset( $_POST['category'] ) ? sanitize_title( wp_unslash( (string) $_POST['category'] ) ) : '',
+			'job_type'      => isset( $_POST['job_type'] ) ? sanitize_title( wp_unslash( (string) $_POST['job_type'] ) ) : '',
+			'status_filter' => isset( $_POST['status_filter'] ) && 'all' === $_POST['status_filter'] ? 'all' : 'open',
+			'author'        => isset( $_POST['author'] ) ? absint( $_POST['author'] ) : 0,
+			'per_page'      => isset( $_POST['per_page'] ) ? absint( $_POST['per_page'] ) : (int) Plugin::instance()->get_option( 'jobs_per_page', 12 ),
+			'paged'         => isset( $_POST['paged'] ) ? max( 1, absint( $_POST['paged'] ) ) : 1,
 		);
 
 		$view  = isset( $_POST['view'] ) && in_array( $_POST['view'], array( 'list', 'grid' ), true ) ? sanitize_key( wp_unslash( (string) $_POST['view'] ) ) : 'list';
@@ -123,8 +124,8 @@ final class Ajax {
 	public static function upload_logo(): void {
 		check_ajax_referer( 'pdt_frontend_nonce', 'nonce' );
 
-		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Debes iniciar sesión para subir un logotipo.', 'portal-de-trabajo' ) ), 401 );
+		if ( ! is_user_logged_in() || ( ! current_user_can( 'edit_others_posts' ) && ! current_user_can( 'manage_options' ) ) ) {
+			wp_send_json_error( array( 'message' => __( 'Solo el equipo administrador de la web puede gestionar imágenes de convocatorias.', 'portal-de-trabajo' ) ), 403 );
 		}
 
 		if ( empty( $_FILES['logo'] ) || ! is_array( $_FILES['logo'] ) ) {
@@ -198,8 +199,8 @@ final class Ajax {
 	public static function submit_job(): void {
 		check_ajax_referer( 'pdt_frontend_nonce', 'nonce' );
 
-		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Debes iniciar sesión para continuar.', 'portal-de-trabajo' ) ), 401 );
+		if ( ! is_user_logged_in() || ( ! current_user_can( 'edit_others_posts' ) && ! current_user_can( 'manage_options' ) ) ) {
+			wp_send_json_error( array( 'message' => __( 'Solo el equipo administrador de la web puede publicar convocatorias.', 'portal-de-trabajo' ) ), 403 );
 		}
 
 		$user_id = get_current_user_id();

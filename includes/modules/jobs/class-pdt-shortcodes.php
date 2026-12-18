@@ -61,19 +61,21 @@ final class Shortcodes {
 		$location = isset( $_GET['pdt_loc'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['pdt_loc'] ) ) : '';
 		$modality = isset( $_GET['pdt_modality'] ) ? sanitize_key( wp_unslash( (string) $_GET['pdt_modality'] ) ) : sanitize_key( (string) $atts['modality'] );
 		$category = isset( $_GET['pdt_cat'] ) ? sanitize_title( wp_unslash( (string) $_GET['pdt_cat'] ) ) : sanitize_title( (string) $atts['category'] );
-		$job_type = isset( $_GET['pdt_type'] ) ? sanitize_title( wp_unslash( (string) $_GET['pdt_type'] ) ) : sanitize_title( (string) $atts['job_type'] );
-		$paged    = isset( $_GET['pdt_page'] ) ? max( 1, absint( $_GET['pdt_page'] ) ) : 1;
+		$job_type      = isset( $_GET['pdt_type'] ) ? sanitize_title( wp_unslash( (string) $_GET['pdt_type'] ) ) : sanitize_title( (string) $atts['job_type'] );
+		$status_filter = isset( $_GET['pdt_status'] ) && 'all' === $_GET['pdt_status'] ? 'all' : 'open';
+		$paged         = isset( $_GET['pdt_page'] ) ? max( 1, absint( $_GET['pdt_page'] ) ) : 1;
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$filters = array(
-			'per_page' => absint( $atts['per_page'] ),
-			'author'   => '' !== $atts['author'] ? absint( $atts['author'] ) : 0,
-			'keywords' => $keywords,
-			'location' => $location,
-			'modality' => $modality,
-			'category' => $category,
-			'job_type' => $job_type,
-			'paged'    => $paged,
+			'per_page'      => absint( $atts['per_page'] ),
+			'author'        => '' !== $atts['author'] ? absint( $atts['author'] ) : 0,
+			'keywords'      => $keywords,
+			'location'      => $location,
+			'modality'      => $modality,
+			'category'      => $category,
+			'job_type'      => $job_type,
+			'status_filter' => $status_filter,
+			'paged'         => $paged,
 		);
 
 		$query = new \WP_Query( Module::build_query_args( $filters ) );
@@ -129,12 +131,10 @@ final class Shortcodes {
 	 * @return string
 	 */
 	public static function render_submit_job( array|string $atts = array() ): string {
-		if ( ! is_user_logged_in() ) {
+		if ( ! is_user_logged_in() || ( ! current_user_can( 'edit_others_posts' ) && ! current_user_can( 'manage_options' ) ) ) {
 			return sprintf(
-				'<div class="pdt-wrap pdt-auth-notice"><p>%s</p><a class="pdt-btn pdt-btn--primary" href="%s">%s</a></div>',
-				esc_html__( 'Inicia sesión o crea una cuenta de empleador para publicar una oferta de empleo.', 'portal-de-trabajo' ),
-				esc_url( wp_login_url( (string) get_permalink() ) ),
-				esc_html__( 'Iniciar sesión', 'portal-de-trabajo' )
+				'<div class="pdt-wrap pdt-auth-notice"><p>%s</p></div>',
+				esc_html__( 'Las convocatorias son publicadas exclusivamente por el equipo administrador de esta web.', 'portal-de-trabajo' )
 			);
 		}
 
@@ -215,12 +215,10 @@ final class Shortcodes {
 	 * @return string
 	 */
 	public static function render_job_dashboard( array|string $atts = array() ): string {
-		if ( ! is_user_logged_in() ) {
+		if ( ! is_user_logged_in() || ( ! current_user_can( 'edit_others_posts' ) && ! current_user_can( 'manage_options' ) ) ) {
 			return sprintf(
-				'<div class="pdt-wrap pdt-auth-notice"><p>%s</p><a class="pdt-btn pdt-btn--primary" href="%s">%s</a></div>',
-				esc_html__( 'Inicia sesión para acceder a tu panel de empleador.', 'portal-de-trabajo' ),
-				esc_url( wp_login_url( (string) get_permalink() ) ),
-				esc_html__( 'Iniciar sesión', 'portal-de-trabajo' )
+				'<div class="pdt-wrap pdt-auth-notice"><p>%s</p></div>',
+				esc_html__( 'El panel de gestión de convocatorias es de acceso exclusivo para el equipo administrador de esta web.', 'portal-de-trabajo' )
 			);
 		}
 

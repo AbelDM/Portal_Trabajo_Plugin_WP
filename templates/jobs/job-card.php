@@ -26,7 +26,10 @@ $location     = (string) ( $meta['location'] ?? '' );
 $modality     = (string) ( $meta['modality'] ?? 'onsite' );
 $featured     = ! empty( $meta['featured'] );
 $salary_text  = Module::format_salary( $meta );
-$logo_url     = get_the_post_thumbnail_url( $job_id, 'thumbnail' );
+$logo_url     = ! empty( $meta['convocatoria_image_id'] )
+	? wp_get_attachment_image_url( (int) $meta['convocatoria_image_id'], 'thumbnail' )
+	: get_the_post_thumbnail_url( $job_id, 'thumbnail' );
+$code         = (string) ( $meta['code'] ?? '' );
 $initials     = Module::get_company_initials( $company_name );
 $categories   = get_the_terms( $job_id, 'pdt_job_category' );
 $job_types    = get_the_terms( $job_id, 'pdt_job_type' );
@@ -73,10 +76,10 @@ if ( ! empty( $meta['deadline'] ) && Plugin::instance()->is_module_enabled( 'dea
 				<h3 class="pdt-job-card__title">
 					<a href="<?php echo esc_url( $permalink ); ?>"><?php echo esc_html( get_the_title( $job ) ); ?></a>
 				</h3>
-				<?php if ( '' !== $company_name ) : ?>
+				<?php if ( '' !== $code || '' !== $company_name ) : ?>
 					<span class="pdt-job-card__company">
 						<?php Icons::render( 'building', array( 'size' => 14 ) ); ?>
-						<?php echo esc_html( $company_name ); ?>
+						<?php echo esc_html( '' !== $code ? $code . ' · ' . $company_name : $company_name ); ?>
 					</span>
 				<?php endif; ?>
 			</div>
@@ -156,7 +159,7 @@ if ( ! empty( $meta['deadline'] ) && Plugin::instance()->is_module_enabled( 'dea
 				do_action( 'pdt_job_card_actions', $job_id, 'pdt_job' );
 				?>
 				<a href="<?php echo esc_url( $permalink ); ?>" class="pdt-btn pdt-btn--ghost pdt-btn--sm">
-					<?php esc_html_e( 'Ver oferta', 'portal-de-trabajo' ); ?>
+					<?php esc_html_e( 'Ver convocatoria', 'portal-de-trabajo' ); ?>
 					<?php Icons::render( 'arrow-right', array( 'size' => 14 ) ); ?>
 				</a>
 			</div>

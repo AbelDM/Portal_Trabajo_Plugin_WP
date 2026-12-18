@@ -238,16 +238,17 @@ final class Installer {
 			'modules'                    => array(
 				'applications' => true,
 				'resumes'      => true,
-				'monetization' => true,
+				'monetization' => false,
 				'alerts'       => true,
 				'bookmarks'    => true,
 				'deadline'     => true,
 				'embed'        => true,
 			),
 			// Appearance & Design tokens.
+			'adapt_theme_colors'         => true,
 			'brand_color'                => '#4F46E5',
 			'brand_accent'               => '#06B6D4',
-			'color_scheme'               => 'auto', // auto, light, dark.
+			'color_scheme'               => 'light', // light, auto, dark.
 			'default_view_mode'          => 'list', // list, grid.
 			// Jobs Core.
 			'jobs_per_page'              => 12,

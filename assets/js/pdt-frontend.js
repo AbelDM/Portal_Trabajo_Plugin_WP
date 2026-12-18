@@ -96,6 +96,7 @@
 				modality: (fd.get('modality') || '').toString().trim(),
 				category: (fd.get('category') || '').toString().trim(),
 				job_type: (fd.get('job_type') || '').toString().trim(),
+				status_filter: (fd.get('status_filter') || 'open').toString().trim(),
 				author: dir.dataset.author || '',
 				per_page: dir.dataset.perPage || '12',
 				view: dir.dataset.view || 'list',
@@ -105,7 +106,7 @@
 
 		const syncUrl = (f) => {
 			const url = new URL(window.location.href);
-			const map = { pdt_q: f.keywords, pdt_loc: f.location, pdt_modality: f.modality, pdt_cat: f.category, pdt_type: f.job_type, pdt_page: Number(f.paged) > 1 ? f.paged : '' };
+			const map = { pdt_q: f.keywords, pdt_loc: f.location, pdt_modality: f.modality, pdt_cat: f.category, pdt_type: f.job_type, pdt_status: f.status_filter === 'all' ? 'all' : '', pdt_page: Number(f.paged) > 1 ? f.paged : '' };
 			Object.entries(map).forEach(([k, v]) => {
 				if (v) url.searchParams.set(k, v);
 				else url.searchParams.delete(k);

@@ -40,27 +40,27 @@ final class Post_Types {
 	 * @return void
 	 */
 	public static function register_post_types(): void {
-		// 1. Job Listings (pdt_job).
+		// 1. Convocatorias (pdt_job) - managed exclusively from the website admin.
 		register_post_type(
 			'pdt_job',
 			array(
 				'labels'              => array(
-					'name'                  => __( 'Ofertas de empleo', 'portal-de-trabajo' ),
-					'singular_name'         => __( 'Oferta de empleo', 'portal-de-trabajo' ),
-					'menu_name'             => __( 'Portal de trabajo', 'portal-de-trabajo' ),
-					'all_items'             => __( 'Todas las ofertas', 'portal-de-trabajo' ),
-					'add_new'               => __( 'Añadir oferta', 'portal-de-trabajo' ),
-					'add_new_item'          => __( 'Añadir nueva oferta', 'portal-de-trabajo' ),
-					'edit_item'             => __( 'Editar oferta', 'portal-de-trabajo' ),
-					'new_item'              => __( 'Nueva oferta', 'portal-de-trabajo' ),
-					'view_item'             => __( 'Ver oferta', 'portal-de-trabajo' ),
-					'search_items'          => __( 'Buscar ofertas', 'portal-de-trabajo' ),
-					'not_found'             => __( 'No se encontraron ofertas.', 'portal-de-trabajo' ),
-					'not_found_in_trash'    => __( 'No hay ofertas en la papelera.', 'portal-de-trabajo' ),
-					'featured_image'        => __( 'Logotipo de la empresa', 'portal-de-trabajo' ),
-					'set_featured_image'    => __( 'Establecer logotipo', 'portal-de-trabajo' ),
-					'remove_featured_image' => __( 'Quitar logotipo', 'portal-de-trabajo' ),
-					'use_featured_image'    => __( 'Usar como logotipo', 'portal-de-trabajo' ),
+					'name'                  => __( 'Convocatorias', 'portal-de-trabajo' ),
+					'singular_name'         => __( 'Convocatoria', 'portal-de-trabajo' ),
+					'menu_name'             => __( 'Convocatorias', 'portal-de-trabajo' ),
+					'all_items'             => __( 'Todas las convocatorias', 'portal-de-trabajo' ),
+					'add_new'               => __( 'Añadir convocatoria', 'portal-de-trabajo' ),
+					'add_new_item'          => __( 'Añadir nueva convocatoria', 'portal-de-trabajo' ),
+					'edit_item'             => __( 'Editar convocatoria', 'portal-de-trabajo' ),
+					'new_item'              => __( 'Nueva convocatoria', 'portal-de-trabajo' ),
+					'view_item'             => __( 'Ver convocatoria', 'portal-de-trabajo' ),
+					'search_items'          => __( 'Buscar convocatorias', 'portal-de-trabajo' ),
+					'not_found'             => __( 'No se encontraron convocatorias.', 'portal-de-trabajo' ),
+					'not_found_in_trash'    => __( 'No hay convocatorias en la papelera.', 'portal-de-trabajo' ),
+					'featured_image'        => __( 'Imagen de la convocatoria', 'portal-de-trabajo' ),
+					'set_featured_image'    => __( 'Establecer imagen de la convocatoria', 'portal-de-trabajo' ),
+					'remove_featured_image' => __( 'Quitar imagen', 'portal-de-trabajo' ),
+					'use_featured_image'    => __( 'Usar como imagen de la convocatoria', 'portal-de-trabajo' ),
 				),
 				'public'              => true,
 				'publicly_queryable'  => true,
@@ -68,12 +68,12 @@ final class Post_Types {
 				'show_in_menu'        => true,
 				'show_in_nav_menus'   => true,
 				'show_in_rest'        => true,
-				'rest_base'           => 'pdt-jobs',
+				'rest_base'           => 'convocatorias',
 				'menu_position'       => 26,
 				'menu_icon'           => Icons::get_admin_menu_icon_uri(),
-				'has_archive'         => _x( 'empleos', 'Job archive slug', 'portal-de-trabajo' ),
+				'has_archive'         => 'convocatorias',
 				'rewrite'             => array(
-					'slug'       => _x( 'empleo', 'Single job slug', 'portal-de-trabajo' ),
+					'slug'       => 'convocatorias',
 					'with_front' => false,
 				),
 				'supports'            => array( 'title', 'editor', 'author', 'thumbnail', 'custom-fields', 'revisions' ),
@@ -313,7 +313,7 @@ final class Post_Types {
 				'show_admin_column' => true,
 				'show_in_rest'      => true,
 				'rewrite'           => array(
-					'slug'         => _x( 'categoria-empleo', 'Job category slug', 'portal-de-trabajo' ),
+					'slug'         => _x( 'categoria-convocatoria', 'Job category slug', 'portal-de-trabajo' ),
 					'with_front'   => false,
 					'hierarchical' => true,
 				),
@@ -340,7 +340,7 @@ final class Post_Types {
 				'show_admin_column' => true,
 				'show_in_rest'      => true,
 				'rewrite'           => array(
-					'slug'       => _x( 'tipo-empleo', 'Job type slug', 'portal-de-trabajo' ),
+					'slug'       => _x( 'tipo-convocatoria', 'Job type slug', 'portal-de-trabajo' ),
 					'with_front' => false,
 				),
 			)

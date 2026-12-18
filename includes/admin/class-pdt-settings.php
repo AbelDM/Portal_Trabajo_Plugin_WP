@@ -154,6 +154,7 @@ final class Settings {
 		}
 
 		if ( 'general' === $tab ) {
+			$merged['adapt_theme_colors']       = ! empty( $input['adapt_theme_colors'] );
 			$merged['brand_color']              = sanitize_hex_color( (string) ( $input['brand_color'] ?? $defaults['brand_color'] ) ) ?: $defaults['brand_color'];
 			$merged['brand_accent']             = sanitize_hex_color( (string) ( $input['brand_accent'] ?? $defaults['brand_accent'] ) ) ?: $defaults['brand_accent'];
 			$merged['color_scheme']             = in_array( $input['color_scheme'] ?? 'auto', array( 'auto', 'light', 'dark' ), true ) ? (string) $input['color_scheme'] : 'auto';
@@ -224,7 +225,7 @@ final class Settings {
 				'icon'  => 'layers',
 			),
 			'general'              => array(
-				'label' => __( 'Apariencia y Empleos', 'portal-de-trabajo' ),
+				'label' => __( 'Apariencia y Convocatorias', 'portal-de-trabajo' ),
 				'icon'  => 'sliders',
 			),
 			'applications_resumes' => array(
@@ -406,10 +407,20 @@ final class Settings {
 		$opt = Plugin::OPTION_NAME;
 		?>
 		<div class="pdt-admin-card">
-			<h2><?php esc_html_e( 'Diseño y Marca', 'portal-de-trabajo' ); ?></h2>
+			<h2><?php esc_html_e( 'Diseño y Adaptación al Tema', 'portal-de-trabajo' ); ?></h2>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="pdt_brand_color"><?php esc_html_e( 'Color principal de marca', 'portal-de-trabajo' ); ?></label></th>
+					<th scope="row"><?php esc_html_e( 'Colores del tema activo', 'portal-de-trabajo' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( $opt ); ?>[adapt_theme_colors]" value="1" <?php checked( ! empty( $settings['adapt_theme_colors'] ) ); ?> />
+							<strong><?php esc_html_e( 'Adaptar automáticamente los colores y tipografía al tema activo de WordPress (Recomendado)', 'portal-de-trabajo' ); ?></strong>
+						</label>
+						<p class="description"><?php esc_html_e( 'Hereda automáticamente la paleta global de tu tema (Gutenberg/theme.json, Astra, Kadence, Elementor, GeneratePress, etc.). Desmarca esta casilla solo si deseas forzar colores manuales abajo.', 'portal-de-trabajo' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="pdt_brand_color"><?php esc_html_e( 'Color principal manual (si se desactiva adaptación)', 'portal-de-trabajo' ); ?></label></th>
 					<td>
 						<input id="pdt_brand_color" type="color" name="<?php echo esc_attr( $opt ); ?>[brand_color]" value="<?php echo esc_attr( (string) $settings['brand_color'] ); ?>" />
 						<span class="description"><?php esc_html_e( 'Se aplica automáticamente a botones, chips activos y acentos mediante variables CSS.', 'portal-de-trabajo' ); ?></span>
@@ -694,15 +705,15 @@ final class Settings {
 		$shortcodes = array(
 			array(
 				'code' => '[pdt_jobs]',
-				'desc' => __( 'Buscador principal con barra flotante, filtros en chips, vista Lista/Cuadrícula, paginación AJAX sincronizada en URL y enlace RSS. Soporta author="ID".', 'portal-de-trabajo' ),
+				'desc' => __( 'Listado y buscador principal de convocatorias publicadas desde la web (slug /convocatorias/), con filtros mejorados, chips de modalidad, vista Lista/Cuadrícula y paginación AJAX.', 'portal-de-trabajo' ),
 			),
 			array(
 				'code' => '[pdt_submit_job]',
-				'desc' => __( 'Formulario por pasos (Wizard) para publicar ofertas con guardado de borrador, subida segura de logo y vista previa en vivo.', 'portal-de-trabajo' ),
+				'desc' => __( 'Formulario interno por pasos (restringido exclusivamente a administradores y editores de la web; no disponible para empresas o personas externas).', 'portal-de-trabajo' ),
 			),
 			array(
 				'code' => '[pdt_job_dashboard]',
-				'desc' => __( 'Panel de empleador con métricas (activas, vistas, postulaciones) y acciones rápidas (editar, duplicar, renovar vencida, cubrir, eliminar).', 'portal-de-trabajo' ),
+				'desc' => __( 'Panel interno de gestión de convocatorias para el equipo administrador de la web (KPIs, renovar, duplicar, cerrar, eliminar).', 'portal-de-trabajo' ),
 			),
 			array(
 				'code' => '[pdt_submit_resume]',

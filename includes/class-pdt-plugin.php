@@ -87,8 +87,22 @@ final class Plugin {
 	 */
 	private function init_hooks(): void {
 		add_action( 'init', array( $this, 'load_textdomain' ), 0 );
+		add_action( 'init', array( $this, 'maybe_upgrade' ), 20 );
 		add_filter( 'cron_schedules', array( $this, 'register_cron_schedules' ) );
 		add_filter( 'plugin_action_links_' . PDT_BASENAME, array( $this, 'plugin_action_links' ) );
+	}
+
+	/**
+	 * Runs lightweight upgrade routines (e.g., flushing rewrite rules for /convocatorias/) on version bump.
+	 *
+	 * @return void
+	 */
+	public function maybe_upgrade(): void {
+		$stored_version = (string) get_option( 'pdt_plugin_version', '' );
+		if ( PDT_VERSION !== $stored_version ) {
+			flush_rewrite_rules( false );
+			update_option( 'pdt_plugin_version', PDT_VERSION, false );
+		}
 	}
 
 	/**

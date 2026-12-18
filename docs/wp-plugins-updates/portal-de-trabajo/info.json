@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v1.0.0/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v1.1.0/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-17 21:00:00",
+  "last_updated": "2026-12-17 22:15:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo</strong> es una solución todo en uno, modular y de diseño moderno para gestionar bolsas de empleo en WordPress sin dependencias externas.</p><ul><li>Ofertas de empleo con buscador AJAX tipo cápsula, filtros en chips, vista Lista/Cuadrícula y JSON-LD para Google Jobs.</li><li>Postulaciones internas con editor de campos y exportación a CSV.</li><li>Directorio de currículums, monetización (WooCommerce y modo directo Stripe/PayPal), alertas por correo, favoritos con notas, fechas límite y widget embebible.</li></ul>",
-    "installation": "<ol><li>Sube el archivo <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa el plugin. Se crearán automáticamente las tablas SQL, roles y carpeta protegida de CVs.</li><li>Configura tus módulos y color de marca en <strong>Portal de trabajo &gt; Ajustes</strong>.</li></ol>",
-    "changelog": "<h4>1.0.0</h4><ul><li>Lanzamiento inicial completo con arquitectura PSR-4 nativa, 8 módulos activables, diseño moderno Claro/Oscuro y auto-actualizador desde GitHub.</li></ul>"
+    "description": "<p><strong>Portal de trabajo</strong> es un portal de convocatorias laborales propio para WordPress: gestiona convocatorias exclusivamente desde tu web, recibe postulaciones internas, gestiona currículums, alertas, favoritos, fechas límite y widget embebible, adaptado automáticamente a los colores de tu tema.</p>",
+    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> y actívalo.</li><li>Gestiona tus convocatorias desde <strong>Convocatorias</strong> en el panel de WordPress (slug público <code>/convocatorias/</code>).</li><li>Coloca <code>[pdt_jobs]</code> en tu página de convocatorias si deseas incrustar el buscador mejorado.</li></ol>",
+    "changelog": "<h4>1.1.0</h4><ul><li>Reenfoque institucional: las convocatorias son gestionadas exclusivamente por el equipo administrador de la web (no terceros externos).</li><li>Adaptación automática de colores y tipografía al tema activo de WordPress (theme.json, Astra, Kadence, Elementor, GeneratePress y temas clásicos).</li><li>Slug general actualizado a <code>convocatorias</code> con auto-flush de enlaces permanentes al actualizar.</li><li>Filtro inicial rediseñado con búsqueda por puesto/área/código, chips de modalidad, filtro de vigencia y botón Limpiar.</li><li>Vista individual rediseñada en 2 columnas con resumen lateral fijo y selector para adjuntar imagen/afiche en cada convocatoria.</li></ul><h4>1.0.0</h4><ul><li>Lanzamiento inicial modular PSR-4 con auto-actualizador desde GitHub.</li></ul>"
   }
 }

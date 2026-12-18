@@ -96,4 +96,46 @@
 			}
 		});
 	}
+
+	// 4. WordPress Media Library uploader for Convocatoria Image metabox
+	document.addEventListener('click', (e) => {
+		const uploadBtn = e.target.closest('[data-pdt-media-upload]');
+		if (uploadBtn && window.wp && window.wp.media) {
+			e.preventDefault();
+			const inputSel = uploadBtn.dataset.pdtMediaUpload;
+			const previewSel = uploadBtn.dataset.pdtMediaPreview;
+			const inputEl = document.querySelector(inputSel);
+			const previewEl = document.querySelector(previewSel);
+			const removeBtn = uploadBtn.parentElement?.querySelector('[data-pdt-media-remove]');
+
+			const frame = window.wp.media({
+				title: 'Seleccionar imagen de la convocatoria',
+				button: { text: 'Usar esta imagen' },
+				library: { type: 'image' },
+				multiple: false,
+			});
+
+			frame.on('select', () => {
+				const attachment = frame.state().get('selection').first().toJSON();
+				if (inputEl) inputEl.value = String(attachment.id);
+				const url = attachment.sizes?.medium?.url || attachment.url;
+				if (previewEl) {
+					previewEl.innerHTML = `<img src="${url}" alt="" style="max-width:340px;max-height:180px;border-radius:8px;border:1px solid #CBD5E1;display:block;" />`;
+				}
+				if (removeBtn) removeBtn.style.display = 'inline-block';
+			});
+
+			frame.open();
+		}
+
+		const removeBtn = e.target.closest('[data-pdt-media-remove]');
+		if (removeBtn) {
+			e.preventDefault();
+			const inputEl = document.querySelector(removeBtn.dataset.pdtMediaRemove);
+			const previewEl = document.querySelector(removeBtn.dataset.pdtMediaPreview);
+			if (inputEl) inputEl.value = '0';
+			if (previewEl) previewEl.innerHTML = '';
+			removeBtn.style.display = 'none';
+		}
+	});
 })();

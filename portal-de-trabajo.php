@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Portal de trabajo
  * Plugin URI:        https://github.com/AbelDM/Portal_Trabajo_Plugin_WP
- * Description:       Portal de empleo completo, modular y moderno para WordPress: gestión de ofertas, postulaciones internas, currículums, paquetes de pago, alertas de empleo, favoritos, fechas límite y widget embebible sin dependencias de terceros.
- * Version:           1.0.0
+ * Description:       Portal de convocatorias laborales propio para WordPress: gestiona convocatorias desde tu web, postulaciones internas, currículums, alertas, favoritos, fechas límite y widget embebible adaptado a los colores de tu tema.
+ * Version:           1.1.0
  * Requires at least: 6.6
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -21,7 +21,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 // Plugin constants.
-define( 'PDT_VERSION', '1.0.0' );
+define( 'PDT_VERSION', '1.1.0' );
 define( 'PDT_DB_VERSION', '1.0.0' );
 define( 'PDT_MIN_PHP', '8.2' );
 define( 'PDT_MIN_WP', '6.6' );

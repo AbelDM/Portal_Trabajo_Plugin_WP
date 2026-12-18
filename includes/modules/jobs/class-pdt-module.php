@@ -51,6 +51,7 @@ final class Module {
 		Json_Ld::init();
 
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_metabox_media' ) );
 		add_filter( 'the_content', array( $this, 'render_single_job_content' ), 20 );
 		add_action( 'add_meta_boxes', array( $this, 'register_metaboxes' ) );
 		add_action( 'save_post_pdt_job', array( $this, 'save_metaboxes' ), 10, 2 );
@@ -61,7 +62,23 @@ final class Module {
 	}
 
 	/**
-	 * Enqueues frontend stylesheet, brand CSS custom properties, and interactive JS.
+	 * Enqueues WordPress Media Library on pdt_job editor for attaching convocatoria images.
+	 *
+	 * @param string $hook Current admin hook.
+	 * @return void
+	 */
+	public function enqueue_metabox_media( string $hook ): void {
+		if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+			return;
+		}
+		$screen = get_current_screen();
+		if ( $screen && 'pdt_job' === $screen->post_type ) {
+			wp_enqueue_media();
+		}
+	}
+
+	/**
+	 * Enqueues frontend stylesheet, theme-adaptive or custom brand CSS variables, and interactive JS.
 	 *
 	 * @return void
 	 */
@@ -76,14 +93,23 @@ final class Module {
 				PDT_VERSION
 			);
 
-			$primary = sanitize_hex_color( (string) ( $settings['brand_color'] ?? '#4F46E5' ) ) ?: '#4F46E5';
-			$accent  = sanitize_hex_color( (string) ( $settings['brand_accent'] ?? '#06B6D4' ) ) ?: '#06B6D4';
-
-			$inline_css = sprintf(
-				':root { --pdt-primary: %1$s; --pdt-accent: %2$s; }',
-				$primary,
-				$accent
-			);
+			$adapt_theme = ! empty( $settings['adapt_theme_colors'] );
+			if ( $adapt_theme ) {
+				$theme_primary = self::detect_theme_primary_color();
+				$fallback      = '' !== $theme_primary ? $theme_primary : '#1D4ED8';
+				$inline_css    = sprintf(
+					':root { --pdt-primary: var(--wp--preset--color--primary, var(--global-palette1, var(--ast-global-color-0, var(--e-global-color-primary, %1$s)))); --pdt-accent: var(--wp--preset--color--secondary, var(--global-palette2, var(--ast-global-color-1, var(--e-global-color-accent, %1$s)))); }',
+					esc_attr( $fallback )
+				);
+			} else {
+				$primary    = sanitize_hex_color( (string) ( $settings['brand_color'] ?? '#4F46E5' ) ) ?: '#4F46E5';
+				$accent     = sanitize_hex_color( (string) ( $settings['brand_accent'] ?? '#06B6D4' ) ) ?: '#06B6D4';
+				$inline_css = sprintf(
+					':root { --pdt-primary: %1$s; --pdt-accent: %2$s; }',
+					$primary,
+					$accent
+				);
+			}
 			wp_add_inline_style( 'pdt-frontend', $inline_css );
 		}
 
@@ -161,7 +187,7 @@ final class Module {
 	public function register_metaboxes(): void {
 		add_meta_box(
 			'pdt_job_details',
-			__( 'Detalles de la oferta de empleo', 'portal-de-trabajo' ),
+			__( 'Detalles e Imagen de la Convocatoria', 'portal-de-trabajo' ),
 			array( $this, 'render_job_metabox' ),
 			'pdt_job',
 			'normal',
@@ -170,19 +196,42 @@ final class Module {
 	}
 
 	/**
-	 * Renders the job details metabox in wp-admin.
+	 * Renders the convocatoria details metabox in wp-admin, including image uploader.
 	 *
 	 * @param \WP_Post $post Current job post.
 	 * @return void
 	 */
 	public function render_job_metabox( \WP_Post $post ): void {
 		wp_nonce_field( 'pdt_save_job_meta', 'pdt_job_meta_nonce' );
-		$meta = self::get_job_meta( $post->ID );
+		$meta      = self::get_job_meta( $post->ID );
+		$image_id  = (int) $meta['convocatoria_image_id'];
+		$image_url = $image_id > 0 ? (string) wp_get_attachment_image_url( $image_id, 'medium' ) : '';
 		?>
+		<div class="pdt-metabox-image-box" style="margin-bottom:18px;padding:16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;">
+			<label style="display:block;margin-bottom:8px;"><strong><?php esc_html_e( 'Imagen o afiche de la convocatoria (visible en la vista individual)', 'portal-de-trabajo' ); ?></strong></label>
+			<input type="hidden" id="pdt_convocatoria_image_id" name="pdt_convocatoria_image_id" value="<?php echo esc_attr( (string) $image_id ); ?>" />
+			<div id="pdt_convocatoria_image_preview" style="margin-bottom:10px;">
+				<?php if ( '' !== $image_url ) : ?>
+					<img src="<?php echo esc_url( $image_url ); ?>" alt="" style="max-width:340px;max-height:180px;border-radius:8px;border:1px solid #CBD5E1;display:block;" />
+				<?php endif; ?>
+			</div>
+			<button type="button" class="button button-secondary" data-pdt-media-upload="#pdt_convocatoria_image_id" data-pdt-media-preview="#pdt_convocatoria_image_preview">
+				<?php esc_html_e( 'Adjuntar / Cambiar imagen', 'portal-de-trabajo' ); ?>
+			</button>
+			<button type="button" class="button button-link-delete" data-pdt-media-remove="#pdt_convocatoria_image_id" data-pdt-media-preview="#pdt_convocatoria_image_preview" <?php echo '' === $image_url ? 'style="display:none;"' : ''; ?>>
+				<?php esc_html_e( 'Quitar imagen', 'portal-de-trabajo' ); ?>
+			</button>
+			<p class="description"><?php esc_html_e( 'Adjunta un banner, afiche o fotografía ilustrativa para la convocatoria. Si se deja vacío, se usará la Imagen destacada si existe.', 'portal-de-trabajo' ); ?></p>
+		</div>
+
 		<div class="pdt-metabox-grid">
 			<p>
-				<label for="pdt_company_name"><strong><?php esc_html_e( 'Nombre de la empresa', 'portal-de-trabajo' ); ?></strong></label><br />
-				<input type="text" id="pdt_company_name" name="pdt_company_name" value="<?php echo esc_attr( $meta['company_name'] ); ?>" class="widefat" />
+				<label for="pdt_convocatoria_code"><strong><?php esc_html_e( 'Código de convocatoria (opcional)', 'portal-de-trabajo' ); ?></strong></label><br />
+				<input type="text" id="pdt_convocatoria_code" name="pdt_convocatoria_code" value="<?php echo esc_attr( $meta['code'] ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Ej. CONV-2026-001', 'portal-de-trabajo' ); ?>" />
+			</p>
+			<p>
+				<label for="pdt_company_name"><strong><?php esc_html_e( 'Área / Dependencia / Unidad', 'portal-de-trabajo' ); ?></strong></label><br />
+				<input type="text" id="pdt_company_name" name="pdt_company_name" value="<?php echo esc_attr( $meta['company_name'] ); ?>" class="widefat" placeholder="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" />
 			</p>
 			<p>
 				<label for="pdt_company_website"><strong><?php esc_html_e( 'Sitio web de la empresa', 'portal-de-trabajo' ); ?></strong></label><br />
@@ -264,7 +313,9 @@ final class Module {
 		}
 
 		$fields = array(
-			'_pdt_company_name'        => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_company_name'] ?? '' ) ) ),
+			'_pdt_convocatoria_image_id' => absint( $_POST['pdt_convocatoria_image_id'] ?? 0 ),
+			'_pdt_convocatoria_code'     => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_convocatoria_code'] ?? '' ) ) ),
+			'_pdt_company_name'          => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_company_name'] ?? '' ) ) ),
 			'_pdt_company_website'     => esc_url_raw( wp_unslash( (string) ( $_POST['pdt_company_website'] ?? '' ) ) ),
 			'_pdt_job_location'        => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_job_location'] ?? '' ) ) ),
 			'_pdt_job_modality'        => in_array( $_POST['pdt_job_modality'] ?? 'onsite', array( 'onsite', 'remote', 'hybrid' ), true ) ? sanitize_key( wp_unslash( (string) $_POST['pdt_job_modality'] ) ) : 'onsite',
@@ -442,6 +493,39 @@ final class Module {
 	}
 
 	/**
+	 * Detects the active WordPress theme's primary / accent color from theme.json or Customizer.
+	 *
+	 * @return string Hex color or empty string.
+	 */
+	private static function detect_theme_primary_color(): string {
+		if ( function_exists( 'wp_get_global_settings' ) ) {
+			$palette = wp_get_global_settings( array( 'color', 'palette', 'theme' ) );
+			if ( is_array( $palette ) ) {
+				foreach ( $palette as $entry ) {
+					if ( isset( $entry['slug'], $entry['color'] ) && in_array( $entry['slug'], array( 'primary', 'accent', 'brand', 'contrast' ), true ) ) {
+						$hex = sanitize_hex_color( (string) $entry['color'] );
+						if ( $hex ) {
+							return $hex;
+						}
+					}
+				}
+			}
+		}
+
+		foreach ( array( 'accent_color', 'primary_color', 'link_color', 'header_textcolor' ) as $mod ) {
+			$val = (string) get_theme_mod( $mod, '' );
+			if ( '' !== $val ) {
+				$hex = sanitize_hex_color( '#' . ltrim( $val, '#' ) );
+				if ( $hex ) {
+					return $hex;
+				}
+			}
+		}
+
+		return '';
+	}
+
+	/**
 	 * Retrieves normalized metadata for a job post.
 	 *
 	 * @param int $job_id Job post ID.
@@ -449,7 +533,9 @@ final class Module {
 	 */
 	public static function get_job_meta( int $job_id ): array {
 		return array(
-			'company_name'        => (string) get_post_meta( $job_id, '_pdt_company_name', true ),
+			'convocatoria_image_id' => absint( get_post_meta( $job_id, '_pdt_convocatoria_image_id', true ) ),
+			'code'                  => (string) get_post_meta( $job_id, '_pdt_convocatoria_code', true ),
+			'company_name'          => (string) ( get_post_meta( $job_id, '_pdt_company_name', true ) ?: get_bloginfo( 'name' ) ),
 			'company_website'     => (string) get_post_meta( $job_id, '_pdt_company_website', true ),
 			'location'            => (string) get_post_meta( $job_id, '_pdt_job_location', true ),
 			'modality'            => (string) ( get_post_meta( $job_id, '_pdt_job_modality', true ) ?: 'onsite' ),
@@ -474,9 +560,12 @@ final class Module {
 		$per_page = max( 1, min( 60, absint( $filters['per_page'] ?? Plugin::instance()->get_option( 'jobs_per_page', 12 ) ) ) );
 		$paged    = max( 1, absint( $filters['paged'] ?? 1 ) );
 
+		$status_filter = isset( $filters['status_filter'] ) ? sanitize_key( (string) $filters['status_filter'] ) : 'open';
+		$post_statuses = 'all' === $status_filter ? array( 'publish', 'filled' ) : 'publish';
+
 		$args = array(
 			'post_type'      => 'pdt_job',
-			'post_status'    => 'publish',
+			'post_status'    => $post_statuses,
 			'posts_per_page' => $per_page,
 			'paged'          => $paged,
 			'meta_key'       => '_pdt_featured',
