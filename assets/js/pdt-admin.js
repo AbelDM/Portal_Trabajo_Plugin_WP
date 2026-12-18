@@ -137,5 +137,58 @@
 			if (previewEl) previewEl.innerHTML = '';
 			removeBtn.style.display = 'none';
 		}
+
+		// 5. TDR & Documents repeater (Add / Upload via wp.media / Remove)
+		const addDocBtn = e.target.closest('[data-pdt-add-doc]');
+		if (addDocBtn) {
+			e.preventDefault();
+			const list = document.querySelector('[data-pdt-docs-list]');
+			if (!list) return;
+			const idx = list.querySelectorAll('[data-pdt-doc-row]').length;
+			const row = document.createElement('div');
+			row.className = 'pdt-doc-row';
+			row.setAttribute('data-pdt-doc-row', '');
+			row.style.cssText = 'display:grid;grid-template-columns:1fr 1.4fr auto auto;gap:8px;align-items:center;margin-bottom:8px;';
+			row.innerHTML = `
+				<input type="text" name="pdt_docs[${idx}][title]" value="" placeholder="Ej. TDR - Términos de Referencia" />
+				<input type="url" name="pdt_docs[${idx}][url]" value="" placeholder="https://... (PDF, DOCX, XLS)" data-pdt-doc-url />
+				<button type="button" class="button button-secondary" data-pdt-doc-upload>Subir / Elegir</button>
+				<button type="button" class="button button-link-delete" data-pdt-doc-remove>Quitar</button>
+			`;
+			list.appendChild(row);
+		}
+
+		const docUploadBtn = e.target.closest('[data-pdt-doc-upload]');
+		if (docUploadBtn && window.wp && window.wp.media) {
+			e.preventDefault();
+			const row = docUploadBtn.closest('[data-pdt-doc-row]');
+			const urlInput = row?.querySelector('[data-pdt-doc-url]');
+			const titleInput = row?.querySelector('input[type="text"]');
+			const frame = window.wp.media({
+				title: 'Seleccionar documento (TDR, Bases, Anexo, PDF)',
+				button: { text: 'Adjuntar documento' },
+				multiple: false,
+			});
+			frame.on('select', () => {
+				const file = frame.state().get('selection').first().toJSON();
+				if (urlInput) urlInput.value = file.url || '';
+				if (titleInput && !titleInput.value.trim()) titleInput.value = file.title || file.filename || '';
+			});
+			frame.open();
+		}
+
+		const docRemoveBtn = e.target.closest('[data-pdt-doc-remove]');
+		if (docRemoveBtn) {
+			e.preventDefault();
+			const row = docRemoveBtn.closest('[data-pdt-doc-row]');
+			const list = row?.parentElement;
+			if (row && list) {
+				if (list.querySelectorAll('[data-pdt-doc-row]').length > 1) {
+					row.remove();
+				} else {
+					row.querySelectorAll('input').forEach((i) => { i.value = ''; });
+				}
+			}
+		}
 	});
 })();

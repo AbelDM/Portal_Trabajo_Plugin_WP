@@ -7,21 +7,21 @@
  */
 
 :root {
-	--pdt-primary: var(--wp--preset--color--primary, var(--global-palette1, var(--ast-global-color-0, var(--e-global-color-primary, #1D4ED8))));
-	--pdt-primary-soft: color-mix(in srgb, var(--pdt-primary) 11%, transparent);
-	--pdt-accent: var(--wp--preset--color--secondary, var(--global-palette2, var(--ast-global-color-1, var(--e-global-color-accent, #06B6D4))));
+	--pdt-primary: var(--ast-global-color-0, var(--global-palette1, var(--e-global-color-primary, var(--wp--preset--color--primary, #2563EB))));
+	--pdt-primary-soft: color-mix(in srgb, var(--pdt-primary) 10%, transparent);
+	--pdt-accent: var(--ast-global-color-1, var(--global-palette2, var(--e-global-color-accent, var(--wp--preset--color--secondary, #0EA5E9))));
 
 	--pdt-bg: transparent;
-	--pdt-surface: var(--wp--preset--color--base, #FFFFFF);
-	--pdt-surface-elevated: var(--wp--preset--color--base, #FFFFFF);
-	--pdt-surface-subtle: color-mix(in srgb, currentColor 4%, transparent);
+	--pdt-surface: #FFFFFF;
+	--pdt-surface-elevated: #FFFFFF;
+	--pdt-surface-subtle: #F8FAFC;
 
-	--pdt-border: color-mix(in srgb, currentColor 14%, transparent);
-	--pdt-border-strong: color-mix(in srgb, currentColor 24%, transparent);
+	--pdt-border: #E2E8F0;
+	--pdt-border-strong: #CBD5E1;
 
-	--pdt-text: inherit;
-	--pdt-text-secondary: color-mix(in srgb, currentColor 76%, transparent);
-	--pdt-text-muted: color-mix(in srgb, currentColor 58%, transparent);
+	--pdt-text: #1E293B;
+	--pdt-text-secondary: #475569;
+	--pdt-text-muted: #64748B;
 
 	--pdt-success-bg: #ECFDF5;
 	--pdt-success-text: #047857;
@@ -170,6 +170,93 @@
 }
 .pdt-btn--full {
 	width: 100%;
+}
+
+/* Archive Page Wrapper (/convocatorias/) */
+.pdt-archive-page {
+	padding: 40px 20px 64px;
+}
+.pdt-archive-container {
+	max-width: 1120px;
+	margin: 0 auto;
+}
+.pdt-archive-header {
+	margin-bottom: 24px;
+}
+.pdt-archive-title {
+	margin: 0 0 6px;
+	font-size: clamp(26px, 3vw, 34px);
+	font-weight: 800;
+}
+.pdt-archive-subtitle {
+	margin: 0;
+	color: var(--pdt-text-muted);
+	font-size: 15px;
+}
+
+/* Simple Clean Search Bar */
+.pdt-simple-search {
+	margin-bottom: 22px;
+}
+.pdt-simple-search__bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px;
+	background: var(--pdt-surface);
+	border: 1px solid var(--pdt-border);
+	border-radius: var(--pdt-radius-lg);
+	box-shadow: var(--pdt-shadow-sm);
+	transition: border-color 0.2s var(--pdt-ease), box-shadow 0.2s var(--pdt-ease);
+}
+.pdt-simple-search__bar:focus-within {
+	border-color: var(--pdt-primary);
+	box-shadow: 0 0 0 3px var(--pdt-primary-soft);
+}
+
+/* TDR & Attached Documents Card */
+.pdt-docs-card {
+	margin-top: 20px;
+}
+.pdt-docs-card__title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 14px;
+	font-size: 16px;
+	font-weight: 700;
+}
+.pdt-docs-list {
+	display: grid;
+	gap: 10px;
+}
+.pdt-doc-item {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 14px;
+	background: var(--pdt-surface-subtle);
+	border: 1px solid var(--pdt-border);
+	border-radius: var(--pdt-radius-md);
+}
+.pdt-doc-item__info {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 14px;
+}
+.pdt-doc-item__icon {
+	width: 34px;
+	height: 34px;
+	border-radius: var(--pdt-radius-sm);
+	background: var(--pdt-primary-soft);
+	color: var(--pdt-primary);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
 }
 
 /* Enhanced Initial Filter Box */

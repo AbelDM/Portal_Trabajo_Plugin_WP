@@ -146,6 +146,39 @@ $scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : ( 'auto' === $colo
 					</div>
 				<?php endif; ?>
 			</div>
+
+			<?php
+			$documents = is_array( $meta['documents'] ?? null ) ? $meta['documents'] : array();
+			if ( ! empty( $documents ) ) :
+				?>
+				<section class="pdt-card-surface pdt-docs-card">
+					<h3 class="pdt-docs-card__title">
+						<?php Icons::render( 'file-text', array( 'size' => 18 ) ); ?>
+						<span><?php esc_html_e( 'Documentos de la convocatoria (TDR, Bases y Anexos)', 'portal-de-trabajo' ); ?></span>
+					</h3>
+					<div class="pdt-docs-list">
+						<?php foreach ( $documents as $doc ) : ?>
+							<?php
+							$doc_url   = esc_url( (string) ( $doc['url'] ?? '' ) );
+							$doc_title = (string) ( $doc['title'] ?? __( 'Documento adjunto', 'portal-de-trabajo' ) );
+							if ( '' === $doc_url ) {
+								continue;
+							}
+							?>
+							<div class="pdt-doc-item">
+								<div class="pdt-doc-item__info">
+									<span class="pdt-doc-item__icon"><?php Icons::render( 'file-text', array( 'size' => 18 ) ); ?></span>
+									<strong><?php echo esc_html( $doc_title ); ?></strong>
+								</div>
+								<a href="<?php echo $doc_url; ?>" target="_blank" rel="noopener noreferrer" class="pdt-btn pdt-btn--secondary pdt-btn--sm">
+									<?php Icons::render( 'download', array( 'size' => 14 ) ); ?>
+									<span><?php esc_html_e( 'Descargar', 'portal-de-trabajo' ); ?></span>
+								</a>
+							</div>
+						<?php endforeach; ?>
+					</div>
+				</section>
+			<?php endif; ?>
 		</div>
 
 		<aside class="pdt-single-sidebar">

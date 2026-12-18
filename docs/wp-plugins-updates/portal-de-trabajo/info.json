@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v1.1.0/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v1.2.0/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-17 22:15:00",
+  "last_updated": "2026-12-17 22:30:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo</strong> es un portal de convocatorias laborales propio para WordPress: gestiona convocatorias exclusivamente desde tu web, recibe postulaciones internas, gestiona currículums, alertas, favoritos, fechas límite y widget embebible, adaptado automáticamente a los colores de tu tema.</p>",
-    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> y actívalo.</li><li>Gestiona tus convocatorias desde <strong>Convocatorias</strong> en el panel de WordPress (slug público <code>/convocatorias/</code>).</li><li>Coloca <code>[pdt_jobs]</code> en tu página de convocatorias si deseas incrustar el buscador mejorado.</li></ol>",
-    "changelog": "<h4>1.1.0</h4><ul><li>Reenfoque institucional: las convocatorias son gestionadas exclusivamente por el equipo administrador de la web (no terceros externos).</li><li>Adaptación automática de colores y tipografía al tema activo de WordPress (theme.json, Astra, Kadence, Elementor, GeneratePress y temas clásicos).</li><li>Slug general actualizado a <code>convocatorias</code> con auto-flush de enlaces permanentes al actualizar.</li><li>Filtro inicial rediseñado con búsqueda por puesto/área/código, chips de modalidad, filtro de vigencia y botón Limpiar.</li><li>Vista individual rediseñada en 2 columnas con resumen lateral fijo y selector para adjuntar imagen/afiche en cada convocatoria.</li></ul><h4>1.0.0</h4><ul><li>Lanzamiento inicial modular PSR-4 con auto-actualizador desde GitHub.</li></ul>"
+    "description": "<p><strong>Portal de trabajo</strong> te permite difundir convocatorias laborales y generales desde tu web WordPress con buscador simple por nombre o puesto, imagen/afiche, documentos adjuntos (TDR, Bases, Anexos) y colores adaptados a tu tema.</p>",
+    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> y actívalo.</li><li>Crea convocatorias desde <strong>Convocatorias</strong> adjuntando imagen y documentos (TDR, Bases, Anexos).</li><li>Visita <code>/convocatorias/</code> o usa el shortcode <code>[pdt_jobs]</code>.</li></ol>",
+    "changelog": "<h4>1.2.0</h4><ul><li>Corrección de visibilidad en <code>/convocatorias/</code>: se agregó plantilla de archivo dedicada y se eliminó el filtro interno de meta_key que ocultaba convocatorias nuevas.</li><li>Corrección de color de marca: se evita tomar colores negros (<code>contrast</code> / <code>header_textcolor</code>) para adaptarse correctamente al color real del tema activo.</li><li>Filtro inicial simplificado a búsqueda limpia por nombre o puesto.</li><li>Nueva sección de <strong>Documentos adjuntos (TDR, Bases, Anexos, Cronograma)</strong> en cada convocatoria con descarga directa en la vista individual.</li><li>Tipos iniciales actualizados para incluir convocatorias laborales, CAS/servicios, consultorías/TDR y convocatorias generales.</li></ul><h4>1.1.0</h4><ul><li>Slug general <code>convocatorias</code>, enfoque interno y vista individual de 2 columnas con imagen adjunta.</li></ul>"
   }
 }

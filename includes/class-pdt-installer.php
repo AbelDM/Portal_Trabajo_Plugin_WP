@@ -388,25 +388,25 @@ XML;
 		}
 
 		$default_types = array(
-			'tiempo-completo' => array(
-				'name'  => __( 'Tiempo completo', 'portal-de-trabajo' ),
-				'color' => '#4F46E5',
+			'convocatoria-laboral' => array(
+				'name'  => __( 'Convocatoria laboral', 'portal-de-trabajo' ),
+				'color' => '#2563EB',
 			),
-			'medio-tiempo'    => array(
-				'name'  => __( 'Medio tiempo', 'portal-de-trabajo' ),
+			'convocatoria-cas'     => array(
+				'name'  => __( 'Convocatoria CAS / Servicios', 'portal-de-trabajo' ),
 				'color' => '#0EA5E9',
 			),
-			'freelance'       => array(
-				'name'  => __( 'Freelance', 'portal-de-trabajo' ),
+			'consultoria'          => array(
+				'name'  => __( 'Consultoría / TDR', 'portal-de-trabajo' ),
 				'color' => '#10B981',
 			),
-			'temporal'        => array(
-				'name'  => __( 'Temporal', 'portal-de-trabajo' ),
+			'convocatoria-general' => array(
+				'name'  => __( 'Convocatoria general', 'portal-de-trabajo' ),
 				'color' => '#F59E0B',
 			),
-			'practicas'       => array(
+			'practicas'            => array(
 				'name'  => __( 'Prácticas', 'portal-de-trabajo' ),
-				'color' => '#EC4899',
+				'color' => '#8B5CF6',
 			),
 		);
 

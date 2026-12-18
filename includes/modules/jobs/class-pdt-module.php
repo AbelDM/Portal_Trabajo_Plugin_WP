@@ -52,6 +52,7 @@ final class Module {
 
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_metabox_media' ) );
+		add_filter( 'template_include', array( $this, 'maybe_load_archive_template' ), 20 );
 		add_filter( 'the_content', array( $this, 'render_single_job_content' ), 20 );
 		add_action( 'add_meta_boxes', array( $this, 'register_metaboxes' ) );
 		add_action( 'save_post_pdt_job', array( $this, 'save_metaboxes' ), 10, 2 );
@@ -96,9 +97,10 @@ final class Module {
 			$adapt_theme = ! empty( $settings['adapt_theme_colors'] );
 			if ( $adapt_theme ) {
 				$theme_primary = self::detect_theme_primary_color();
-				$fallback      = '' !== $theme_primary ? $theme_primary : '#1D4ED8';
+				$saved_brand   = sanitize_hex_color( (string) ( $settings['brand_color'] ?? '#2563EB' ) ) ?: '#2563EB';
+				$fallback      = '' !== $theme_primary ? $theme_primary : $saved_brand;
 				$inline_css    = sprintf(
-					':root { --pdt-primary: var(--wp--preset--color--primary, var(--global-palette1, var(--ast-global-color-0, var(--e-global-color-primary, %1$s)))); --pdt-accent: var(--wp--preset--color--secondary, var(--global-palette2, var(--ast-global-color-1, var(--e-global-color-accent, %1$s)))); }',
+					':root { --pdt-primary: var(--ast-global-color-0, var(--global-palette1, var(--e-global-color-primary, var(--wp--preset--color--primary, %1$s)))); --pdt-accent: var(--ast-global-color-1, var(--global-palette2, var(--e-global-color-accent, var(--wp--preset--color--secondary, %1$s)))); }',
 					esc_attr( $fallback )
 				);
 			} else {
@@ -149,6 +151,23 @@ final class Module {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Loads the overridable /convocatorias/ archive template so listings always display cleanly.
+	 *
+	 * @param string $template Resolved theme template path.
+	 * @return string
+	 */
+	public function maybe_load_archive_template( string $template ): string {
+		if ( is_post_type_archive( 'pdt_job' ) || is_tax( array( 'pdt_job_category', 'pdt_job_type', 'pdt_job_tag' ) ) ) {
+			$located = Template_Loader::locate( 'jobs/archive-convocatorias.php' );
+			if ( '' !== $located ) {
+				return $located;
+			}
+		}
+
+		return $template;
 	}
 
 	/**
@@ -285,9 +304,43 @@ final class Module {
 			<p>
 				<label>
 					<input type="checkbox" name="pdt_featured" value="1" <?php checked( $meta['featured'] ); ?> />
-					<strong><?php esc_html_e( 'Marcar como oferta Destacada', 'portal-de-trabajo' ); ?></strong>
+					<strong><?php esc_html_e( 'Marcar como convocatoria Destacada', 'portal-de-trabajo' ); ?></strong>
 				</label>
 			</p>
+		</div>
+
+		<?php $docs = is_array( $meta['documents'] ?? null ) ? $meta['documents'] : array(); ?>
+		<div class="pdt-metabox-docs-box" style="margin-top:20px;padding:16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;">
+			<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+				<div>
+					<strong><?php esc_html_e( 'Documentos adjuntos (TDR, Bases, Anexos, Cronograma, Resultados)', 'portal-de-trabajo' ); ?></strong>
+					<p class="description" style="margin:2px 0 0;"><?php esc_html_e( 'Adjunta los archivos PDF/DOC/XLS necesarios para que los interesados puedan descargarlos en el detalle de la convocatoria.', 'portal-de-trabajo' ); ?></p>
+				</div>
+				<button type="button" class="button button-secondary" data-pdt-add-doc>
+					+ <?php esc_html_e( 'Añadir documento', 'portal-de-trabajo' ); ?>
+				</button>
+			</div>
+
+			<div data-pdt-docs-list>
+				<?php
+				if ( empty( $docs ) ) {
+					$docs = array(
+						array(
+							'title' => '',
+							'url'   => '',
+						),
+					);
+				}
+				foreach ( $docs as $idx => $doc ) :
+					?>
+					<div class="pdt-doc-row" data-pdt-doc-row style="display:grid;grid-template-columns:1fr 1.4fr auto auto;gap:8px;align-items:center;margin-bottom:8px;">
+						<input type="text" name="pdt_docs[<?php echo esc_attr( (string) $idx ); ?>][title]" value="<?php echo esc_attr( (string) ( $doc['title'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Ej. TDR - Términos de Referencia', 'portal-de-trabajo' ); ?>" />
+						<input type="url" name="pdt_docs[<?php echo esc_attr( (string) $idx ); ?>][url]" value="<?php echo esc_attr( (string) ( $doc['url'] ?? '' ) ); ?>" placeholder="https://... (PDF, DOCX, XLS)" data-pdt-doc-url />
+						<button type="button" class="button button-secondary" data-pdt-doc-upload><?php esc_html_e( 'Subir / Elegir', 'portal-de-trabajo' ); ?></button>
+						<button type="button" class="button button-link-delete" data-pdt-doc-remove><?php esc_html_e( 'Quitar', 'portal-de-trabajo' ); ?></button>
+					</div>
+				<?php endforeach; ?>
+			</div>
 		</div>
 		<?php
 	}
@@ -332,6 +385,25 @@ final class Module {
 		foreach ( $fields as $meta_key => $value ) {
 			update_post_meta( $post_id, $meta_key, $value );
 		}
+
+		// Save attached documents (TDR, Bases, Anexos, etc.).
+		$raw_docs   = isset( $_POST['pdt_docs'] ) && is_array( $_POST['pdt_docs'] ) ? wp_unslash( $_POST['pdt_docs'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$clean_docs = array();
+		foreach ( $raw_docs as $doc ) {
+			if ( ! is_array( $doc ) ) {
+				continue;
+			}
+			$url   = esc_url_raw( trim( (string) ( $doc['url'] ?? '' ) ) );
+			$title = sanitize_text_field( trim( (string) ( $doc['title'] ?? '' ) ) );
+			if ( '' === $url ) {
+				continue;
+			}
+			$clean_docs[] = array(
+				'title' => '' !== $title ? $title : basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ),
+				'url'   => $url,
+			);
+		}
+		update_post_meta( $post_id, '_pdt_convocatoria_docs', $clean_docs );
 	}
 
 	/**
@@ -493,36 +565,85 @@ final class Module {
 	}
 
 	/**
-	 * Detects the active WordPress theme's primary / accent color from theme.json or Customizer.
+	 * Detects the active WordPress theme's primary / accent color while avoiding black/white contrast colors.
 	 *
 	 * @return string Hex color or empty string.
 	 */
 	private static function detect_theme_primary_color(): string {
+		$candidates = array();
+
+		// Popular classic themes (Astra, GeneratePress, OceanWP).
+		$astra = get_option( 'astra-settings', array() );
+		if ( is_array( $astra ) && ! empty( $astra['theme-color'] ) ) {
+			$candidates[] = (string) $astra['theme-color'];
+		}
+		$gp = get_option( 'generate_settings', array() );
+		if ( is_array( $gp ) && ! empty( $gp['link_color'] ) ) {
+			$candidates[] = (string) $gp['link_color'];
+		}
+
+		// Theme Customizer mods (skip header_textcolor which is usually black).
+		foreach ( array( 'accent_color', 'primary_color', 'ocean_primary_color', 'link_color' ) as $mod ) {
+			$val = (string) get_theme_mod( $mod, '' );
+			if ( '' !== $val ) {
+				$candidates[] = '#' . ltrim( $val, '#' );
+			}
+		}
+
+		// Block themes (theme.json) - explicitly exclude 'contrast' / 'base' (black/white).
 		if ( function_exists( 'wp_get_global_settings' ) ) {
 			$palette = wp_get_global_settings( array( 'color', 'palette', 'theme' ) );
 			if ( is_array( $palette ) ) {
 				foreach ( $palette as $entry ) {
-					if ( isset( $entry['slug'], $entry['color'] ) && in_array( $entry['slug'], array( 'primary', 'accent', 'brand', 'contrast' ), true ) ) {
-						$hex = sanitize_hex_color( (string) $entry['color'] );
-						if ( $hex ) {
-							return $hex;
-						}
+					if ( isset( $entry['slug'], $entry['color'] ) && in_array( $entry['slug'], array( 'primary', 'accent', 'brand', 'accent-1', 'accent-2' ), true ) ) {
+						$candidates[] = (string) $entry['color'];
 					}
 				}
 			}
 		}
 
-		foreach ( array( 'accent_color', 'primary_color', 'link_color', 'header_textcolor' ) as $mod ) {
-			$val = (string) get_theme_mod( $mod, '' );
-			if ( '' !== $val ) {
-				$hex = sanitize_hex_color( '#' . ltrim( $val, '#' ) );
-				if ( $hex ) {
-					return $hex;
-				}
+		foreach ( $candidates as $raw ) {
+			$hex = sanitize_hex_color( $raw );
+			if ( $hex && self::is_usable_brand_color( $hex ) ) {
+				return $hex;
 			}
 		}
 
 		return '';
+	}
+
+	/**
+	 * Rejects near-black, near-white, or pure grayscale colors so buttons never turn pitch black.
+	 *
+	 * @param string $hex Sanitized hex color (#RRGGBB or #RGB).
+	 * @return bool
+	 */
+	private static function is_usable_brand_color( string $hex ): bool {
+		$clean = ltrim( $hex, '#' );
+		if ( 3 === strlen( $clean ) ) {
+			$clean = $clean[0] . $clean[0] . $clean[1] . $clean[1] . $clean[2] . $clean[2];
+		}
+		if ( 6 !== strlen( $clean ) ) {
+			return false;
+		}
+
+		$r = hexdec( substr( $clean, 0, 2 ) );
+		$g = hexdec( substr( $clean, 2, 2 ) );
+		$b = hexdec( substr( $clean, 4, 2 ) );
+
+		$max = max( $r, $g, $b );
+		$min = min( $r, $g, $b );
+		$lum = ( 0.299 * $r ) + ( 0.587 * $g ) + ( 0.114 * $b );
+
+		// Avoid near-black (< 38), near-white (> 230), or flat dark gray.
+		if ( $lum < 38 || $lum > 230 ) {
+			return false;
+		}
+		if ( ( $max - $min ) < 18 && $lum < 90 ) {
+			return false;
+		}
+
+		return true;
 	}
 
 	/**
@@ -532,9 +653,12 @@ final class Module {
 	 * @return array<string, mixed>
 	 */
 	public static function get_job_meta( int $job_id ): array {
+		$docs = get_post_meta( $job_id, '_pdt_convocatoria_docs', true );
+
 		return array(
 			'convocatoria_image_id' => absint( get_post_meta( $job_id, '_pdt_convocatoria_image_id', true ) ),
 			'code'                  => (string) get_post_meta( $job_id, '_pdt_convocatoria_code', true ),
+			'documents'             => is_array( $docs ) ? $docs : array(),
 			'company_name'          => (string) ( get_post_meta( $job_id, '_pdt_company_name', true ) ?: get_bloginfo( 'name' ) ),
 			'company_website'     => (string) get_post_meta( $job_id, '_pdt_company_website', true ),
 			'location'            => (string) get_post_meta( $job_id, '_pdt_job_location', true ),
@@ -568,11 +692,8 @@ final class Module {
 			'post_status'    => $post_statuses,
 			'posts_per_page' => $per_page,
 			'paged'          => $paged,
-			'meta_key'       => '_pdt_featured',
-			'orderby'        => array(
-				'meta_value' => 'DESC',
-				'date'       => 'DESC',
-			),
+			'orderby'        => 'date',
+			'order'          => 'DESC',
 		);
 
 		if ( ! empty( $filters['author'] ) ) {
