@@ -109,22 +109,22 @@ $scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : 'pdt-theme-light';
 	</div>
 
 	<div class="pdt-jobs-list pdt-view--<?php echo esc_attr( $view_mode ); ?>" data-pdt-results>
-		<?php if ( $query->have_posts() ) : ?>
-			<?php while ( $query->have_posts() ) : ?>
+		<?php if ( ! empty( $query->posts ) ) : ?>
+			<?php foreach ( $query->posts as $job_post ) : ?>
 				<?php
-				$query->the_post();
-				$post = get_post();
+				if ( ! $job_post instanceof \WP_Post ) {
+					continue;
+				}
 				Template_Loader::get_template(
 					'jobs/job-card.php',
 					array(
-						'job'  => $post,
-						'meta' => Module::get_job_meta( $post->ID ),
+						'job'  => $job_post,
+						'meta' => Module::get_job_meta( $job_post->ID ),
 						'view' => $view_mode,
 					)
 				);
 				?>
-			<?php endwhile; ?>
-			<?php wp_reset_postdata(); ?>
+			<?php endforeach; ?>
 		<?php else : ?>
 			<div class="pdt-empty-state">
 				<?php echo wp_kses( Icons::get_illustration( 'no-jobs' ), Icons::get_allowed_svg_html() ); ?>

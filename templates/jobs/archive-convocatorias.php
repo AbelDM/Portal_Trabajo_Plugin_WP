@@ -2,6 +2,9 @@
 /**
  * Overridable Archive Template for /convocatorias/ (pdt_job archive & taxonomies).
  *
+ * Intentionally omits extra title/subtitle above the filters so the active theme's
+ * page title and layout are respected cleanly.
+ *
  * Theme override path: your-theme/portal-de-trabajo/jobs/archive-convocatorias.php
  *
  * @package PortalDeTrabajo
@@ -12,10 +15,6 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 get_header();
-
-$archive_title = is_tax()
-	? single_term_title( '', false )
-	: __( 'Convocatorias', 'portal-de-trabajo' );
 
 $shortcode_atts = '';
 if ( is_tax( 'pdt_job_category' ) ) {
@@ -32,11 +31,6 @@ if ( is_tax( 'pdt_job_category' ) ) {
 ?>
 <main id="primary" class="site-main pdt-archive-page">
 	<div class="pdt-archive-container">
-		<header class="pdt-archive-header">
-			<h1 class="pdt-archive-title"><?php echo esc_html( (string) $archive_title ); ?></h1>
-			<p class="pdt-archive-subtitle"><?php esc_html_e( 'Consulta las convocatorias vigentes, bases, TDR y documentos oficiales publicados.', 'portal-de-trabajo' ); ?></p>
-		</header>
-
 		<?php echo do_shortcode( '[pdt_jobs' . $shortcode_atts . ']' ); ?>
 	</div>
 </main>

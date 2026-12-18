@@ -47,7 +47,6 @@ final class Module {
 	 */
 	private function __construct() {
 		add_filter( 'pdt_can_apply_to_job', array( $this, 'enforce_deadline_lock' ), 10, 2 );
-		add_action( 'pdt_single_job_application_section', array( $this, 'render_deadline_notice' ), 5, 2 );
 	}
 
 	/**

@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.1.0/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.2.0/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-18 17:30:00",
+  "last_updated": "2026-12-18 18:30:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo v2.1.0</strong> — Portal de convocatorias moderno, claro y compacto para WordPress con categorías, 6 tipos editables, Dashboard de Candidaturas, Gestor de Currículums, configuración total de fuentes/botones/fondos/hover y filtro horizontal en una sola fila.</p>",
-    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> y actívalo.</li><li>Personaliza ajustes y estilos en <strong>Convocatorias &gt; Ajustes</strong>.</li></ol>",
-    "changelog": "<h4>2.1.0</h4><ul><li><strong>Ajustes generales corregidos y rediseñados:</strong> guardado dedicado 100% confiable (<code>admin_post_pdt_save_settings</code>) y diseño compacto en 2 columnas.</li><li><strong>Eliminada la opción de pagos y monetización/paquetes</strong> de los módulos y ajustes.</li><li><strong>Corrección de aspecto oscuro:</strong> el listado y la vista individual ahora se muestran siempre claros y sencillos por defecto (sin forzarse a modo oscuro por el sistema operativo).</li><li><strong>Filtro en una sola fila horizontal</strong> limpio y minimalista.</li></ul><h4>2.0.0</h4><ul><li>Rediseño completo inspirado en WP Job Manager con 6 tipos editables, Dashboard de Candidaturas, Gestor de Currículums, TDR/LinkedIn y campos manuales.</li></ul>"
+    "description": "<p><strong>Portal de trabajo v2.2.0</strong> — Portal de convocatorias estilo LinkedIn para WordPress: filtro compacto horizontal, 2 modos de postulación (formulario web o correo/asunto), logotipo del convocante, ajustes de estilos y módulos funcionales, y botón directo de Buscar actualizaciones.</p>",
+    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> y actívalo.</li><li>Desde <strong>Plugins instalados</strong> puedes usar el enlace <strong>Buscar actualizaciones</strong> en cualquier momento.</li></ol>",
+    "changelog": "<h4>2.2.0</h4><ul><li><strong>Enlace Buscar actualizaciones en la lista de plugins</strong> con aviso visual de estado.</li><li><strong>Ajustes de Diseño/Estilos y Módulos corregidos:</strong> selectores de color visuales, botón Restablecer estilos, mayor especificidad CSS y ocultamiento real de submenús al desactivar módulos.</li><li><strong>Corrección del título de la página:</strong> el listado de convocatorias ya no altera el título de la página de WordPress (se eliminó <code>the_post()</code> dentro del shortcode).</li><li><strong>Eliminado título y subtítulo redundantes</strong> arriba de los filtros en <code>/convocatorias/</code>.</li><li><strong>Diseño diferenciado para convocatorias vencidas</strong> (borde rojo, tarjeta atenuada, badge <em>Convocatoria Vencida</em> y aviso superior).</li><li><strong>Fecha límite única:</strong> mostrada una sola vez dentro de <em>Postulación y enlaces</em>.</li><li><strong>Dos formas de postular:</strong> Formulario web integrado, Solo información (correo y asunto copiables), o Ambos.</li><li><strong>Vista individual estilo LinkedIn</strong> + <strong>Logotipo del convocante</strong> cargable desde la biblioteca multimedia.</li></ul>"
   }
 }

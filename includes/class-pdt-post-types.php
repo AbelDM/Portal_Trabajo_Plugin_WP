@@ -82,6 +82,8 @@ final class Post_Types {
 			)
 		);
 
+		$plugin = Plugin::instance();
+
 		// 2. Resumes (pdt_resume).
 		register_post_type(
 			'pdt_resume',
@@ -106,8 +108,8 @@ final class Post_Types {
 				),
 				'public'              => true,
 				'publicly_queryable'  => true,
-				'show_ui'             => true,
-				'show_in_menu'        => 'edit.php?post_type=pdt_job',
+				'show_ui'             => $plugin->is_module_enabled( 'resumes' ),
+				'show_in_menu'        => $plugin->is_module_enabled( 'resumes' ) ? 'edit.php?post_type=pdt_job' : false,
 				'show_in_rest'        => true,
 				'rest_base'           => 'pdt-resumes',
 				'has_archive'         => _x( 'curriculums', 'Resume archive slug', 'portal-de-trabajo' ),
@@ -138,8 +140,8 @@ final class Post_Types {
 				'public'              => false,
 				'publicly_queryable'  => false,
 				'exclude_from_search' => true,
-				'show_ui'             => true,
-				'show_in_menu'        => 'edit.php?post_type=pdt_job',
+				'show_ui'             => $plugin->is_module_enabled( 'applications' ),
+				'show_in_menu'        => $plugin->is_module_enabled( 'applications' ) ? 'edit.php?post_type=pdt_job' : false,
 				'show_in_nav_menus'   => false,
 				'show_in_rest'        => false,
 				'rewrite'             => false,
@@ -167,8 +169,8 @@ final class Post_Types {
 				'public'              => false,
 				'publicly_queryable'  => false,
 				'exclude_from_search' => true,
-				'show_ui'             => true,
-				'show_in_menu'        => 'edit.php?post_type=pdt_job',
+				'show_ui'             => $plugin->is_module_enabled( 'alerts' ),
+				'show_in_menu'        => $plugin->is_module_enabled( 'alerts' ) ? 'edit.php?post_type=pdt_job' : false,
 				'show_in_nav_menus'   => false,
 				'show_in_rest'        => false,
 				'rewrite'             => false,

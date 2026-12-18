@@ -165,12 +165,19 @@ final class Plugin {
 	 */
 	public function plugin_action_links( array $links ): array {
 		$settings_url = admin_url( 'edit.php?post_type=pdt_job&page=pdt-settings' );
+		$check_url    = wp_nonce_url( admin_url( 'plugins.php?pdt_force_update_check=1' ), 'pdt_force_update_check' );
+
 		array_unshift(
 			$links,
 			sprintf(
 				'<a href="%s">%s</a>',
 				esc_url( $settings_url ),
 				esc_html__( 'Ajustes', 'portal-de-trabajo' )
+			),
+			sprintf(
+				'<a href="%s">%s</a>',
+				esc_url( $check_url ),
+				esc_html__( 'Buscar actualizaciones', 'portal-de-trabajo' )
 			)
 		);
 

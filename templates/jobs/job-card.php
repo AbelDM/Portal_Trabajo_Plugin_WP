@@ -30,15 +30,20 @@ $location     = (string) ( $meta['location'] ?? '' );
 $modality     = (string) ( $meta['modality'] ?? 'onsite' );
 $featured     = ! empty( $meta['featured'] );
 $is_open      = Module::is_convocatoria_open( $job );
-$logo_url     = ! empty( $meta['convocatoria_image_id'] )
-	? wp_get_attachment_image_url( (int) $meta['convocatoria_image_id'], 'thumbnail' )
-	: get_the_post_thumbnail_url( $job_id, 'thumbnail' );
+$logo_url     = '';
+if ( ! empty( $meta['convocante_logo_id'] ) ) {
+	$logo_url = (string) wp_get_attachment_image_url( (int) $meta['convocante_logo_id'], 'thumbnail' );
+} elseif ( ! empty( $meta['convocatoria_image_id'] ) ) {
+	$logo_url = (string) wp_get_attachment_image_url( (int) $meta['convocatoria_image_id'], 'thumbnail' );
+} else {
+	$logo_url = (string) get_the_post_thumbnail_url( $job_id, 'thumbnail' );
+}
 $initials     = Module::get_company_initials( $company_name );
 $categories   = get_the_terms( $job_id, 'pdt_job_category' );
 $job_types    = get_the_terms( $job_id, 'pdt_job_type' );
 $permalink    = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id );
 ?>
-<article class="pdt-job-card <?php echo $featured ? 'is-featured' : ''; ?> <?php echo ! $is_open ? 'is-filled' : ''; ?>" data-job-id="<?php echo esc_attr( (string) $job_id ); ?>">
+<article class="pdt-job-card <?php echo $featured ? 'is-featured' : ''; ?> <?php echo ! $is_open ? 'is-expired' : ''; ?>" data-job-id="<?php echo esc_attr( (string) $job_id ); ?>">
 	<div class="pdt-job-card__logo">
 		<?php if ( is_string( $logo_url ) && '' !== $logo_url ) : ?>
 			<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( get_the_title( $job ) ); ?>" loading="lazy" />
@@ -63,9 +68,9 @@ $permalink    = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id )
 			</div>
 
 			<div class="pdt-job-card__top-badges">
-				<span class="pdt-badge <?php echo $is_open ? 'pdt-badge--success' : 'pdt-badge--danger'; ?>">
+				<span class="pdt-badge <?php echo $is_open ? 'pdt-badge--success' : 'pdt-badge--expired'; ?>">
 					<?php Icons::render( $is_open ? 'check-circle' : 'x-circle', array( 'size' => 12 ) ); ?>
-					<?php echo $is_open ? esc_html__( 'Solicitud Abierta', 'portal-de-trabajo' ) : esc_html__( 'Solicitud Cerrada', 'portal-de-trabajo' ); ?>
+					<?php echo $is_open ? esc_html__( 'Solicitud Abierta', 'portal-de-trabajo' ) : esc_html__( 'Convocatoria Vencida', 'portal-de-trabajo' ); ?>
 				</span>
 
 				<?php if ( $featured ) : ?>

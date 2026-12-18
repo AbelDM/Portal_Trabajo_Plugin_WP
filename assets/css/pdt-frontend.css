@@ -619,6 +619,7 @@
 .pdt-badge--success { background: var(--pdt-success-bg); color: var(--pdt-success-text); }
 .pdt-badge--warning { background: var(--pdt-warning-bg); color: var(--pdt-warning-text); }
 .pdt-badge--danger { background: var(--pdt-danger-bg); color: var(--pdt-danger-text); }
+.pdt-badge--expired { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
 .pdt-badge--muted { background: var(--pdt-surface-subtle); color: var(--pdt-text-muted); }
 .pdt-badge--remote { background: #ECFDF5; color: #047857; }
 .pdt-badge--hybrid { background: #EFF6FF; color: #1D4ED8; }
@@ -775,6 +776,135 @@
 .pdt-job-card.is-featured {
 	border-color: rgba(245, 158, 11, 0.45);
 	background: linear-gradient(180deg, rgba(254, 243, 199, 0.14), var(--pdt-surface));
+}
+.pdt-job-card.is-expired {
+	background: #FAFAFA;
+	border-color: #E5E7EB;
+	border-left: 4px solid #DC2626;
+	opacity: 0.82;
+}
+.pdt-job-card.is-expired .pdt-job-card__logo img {
+	filter: grayscale(70%);
+}
+.pdt-job-card.is-expired .pdt-job-card__title a {
+	color: #6B7280;
+}
+.pdt-expired-banner {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 13px 16px;
+	margin-bottom: 16px;
+	border-radius: var(--pdt-radius-md);
+	background: #FEF2F2;
+	border: 1px solid #FCA5A5;
+	color: #991B1B;
+	font-size: 14px;
+}
+
+/* LinkedIn-style Single Convocatoria */
+.pdt-li-header {
+	margin-bottom: 18px;
+}
+.pdt-li-header__org {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+.pdt-li-header__org-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.pdt-li-org-name {
+	font-weight: 700;
+	font-size: 15px;
+	color: var(--pdt-heading-color);
+}
+.pdt-li-submeta {
+	font-size: 13px;
+	color: var(--pdt-text-muted);
+}
+.pdt-li-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+	margin-top: 8px;
+}
+.pdt-li-body {
+	padding: 0;
+	overflow: hidden;
+}
+.pdt-li-section {
+	padding: 22px 24px;
+	border-bottom: 1px solid var(--pdt-border);
+}
+.pdt-li-section:last-child {
+	border-bottom: 0;
+}
+.pdt-li-section__title {
+	margin: 0 0 12px;
+	font-size: 17px;
+	font-weight: var(--pdt-heading-weight);
+	color: var(--pdt-heading-color);
+}
+.pdt-deadline-pill {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	margin-bottom: 14px;
+	border-radius: var(--pdt-radius-sm);
+	background: var(--pdt-primary-soft);
+	color: var(--pdt-text);
+	font-size: 13px;
+}
+.pdt-deadline-pill.is-expired {
+	background: #FEE2E2;
+	color: #991B1B;
+}
+.pdt-email-apply-box {
+	padding: 14px;
+	border-radius: var(--pdt-radius-md);
+	background: var(--pdt-surface-subtle);
+	border: 1px solid var(--pdt-border);
+	display: grid;
+	gap: 10px;
+}
+.pdt-email-apply-box__head {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 14px;
+	color: var(--pdt-heading-color);
+}
+.pdt-email-apply-row {
+	font-size: 13px;
+}
+.pdt-copy-inline {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	margin-top: 2px;
+}
+.pdt-copy-inline a,
+.pdt-copy-inline code {
+	word-break: break-all;
+	font-size: 12.5px;
+}
+.pdt-wrap .pdt-btn--primary {
+	background: var(--pdt-btn-bg);
+	color: var(--pdt-btn-text);
+	font-family: var(--pdt-btn-font);
+	font-size: var(--pdt-btn-size);
+	font-weight: var(--pdt-btn-weight);
+	border-radius: var(--pdt-btn-radius);
+}
+.pdt-wrap .pdt-btn--primary:hover {
+	background: var(--pdt-btn-hover-bg);
+	color: var(--pdt-btn-hover-text);
 }
 .pdt-jobs-list.pdt-view--grid .pdt-job-card {
 	flex-direction: column;

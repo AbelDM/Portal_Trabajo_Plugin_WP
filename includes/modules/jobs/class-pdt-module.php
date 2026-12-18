@@ -146,7 +146,9 @@ final class Module {
 			foreach ( $css_vars as $var => $val ) {
 				$declarations[] = sprintf( '%s: %s;', $var, wp_strip_all_tags( $val ) );
 			}
-			wp_add_inline_style( 'pdt-frontend', ':root { ' . implode( ' ', $declarations ) . ' }' );
+			$vars_block = implode( ' ', $declarations );
+			$inline_css = ":root, .pdt-wrap { {$vars_block} }";
+			wp_add_inline_style( 'pdt-frontend', $inline_css );
 		}
 
 		if ( file_exists( PDT_PATH . 'assets/js/pdt-frontend.js' ) ) {
@@ -331,8 +333,16 @@ final class Module {
 		</p>
 
 		<!-- 3. Datos de Postulación y Botones de Enlaces (TDR, LinkedIn, Otros) -->
-		<h3 style="margin:18px 0 8px;"><?php esc_html_e( 'Postulación, Correo, Teléfono y Enlaces (TDR / LinkedIn)', 'portal-de-trabajo' ); ?></h3>
+		<h3 style="margin:18px 0 8px;"><?php esc_html_e( 'Forma de postulación, Correo, Teléfono y Enlaces (TDR / LinkedIn)', 'portal-de-trabajo' ); ?></h3>
 		<div class="pdt-metabox-grid">
+			<p>
+				<label for="pdt_application_method"><strong><?php esc_html_e( 'Forma de postulación', 'portal-de-trabajo' ); ?></strong></label><br />
+				<select id="pdt_application_method" name="pdt_application_method" class="widefat">
+					<option value="form" <?php selected( $meta['application_method'], 'form' ); ?>><?php esc_html_e( 'Formulario web integrado (subir CV en la web)', 'portal-de-trabajo' ); ?></option>
+					<option value="email_info" <?php selected( $meta['application_method'], 'email_info' ); ?>><?php esc_html_e( 'Solo información (mostrar correo y asunto para postular)', 'portal-de-trabajo' ); ?></option>
+					<option value="both" <?php selected( $meta['application_method'], 'both' ); ?>><?php esc_html_e( 'Ambos (formulario web + correo y asunto)', 'portal-de-trabajo' ); ?></option>
+				</select>
+			</p>
 			<p>
 				<label for="pdt_application_email"><strong><?php esc_html_e( 'Correo a postular', 'portal-de-trabajo' ); ?></strong></label><br />
 				<input type="email" id="pdt_application_email" name="pdt_application_email" value="<?php echo esc_attr( $meta['application_email'] ); ?>" class="widefat" placeholder="convocatorias@entidad.org" />
@@ -429,7 +439,28 @@ final class Module {
 		</div>
 
 		<!-- 7. Información del convocante (visible al final) -->
-		<h3 style="margin:18px 0 8px;"><?php esc_html_e( 'Información del convocante (se muestra al final de la convocatoria)', 'portal-de-trabajo' ); ?></h3>
+		<?php
+		$conv_logo_id  = (int) ( $meta['convocante_logo_id'] ?? 0 );
+		$conv_logo_url = $conv_logo_id > 0 ? (string) wp_get_attachment_image_url( $conv_logo_id, 'thumbnail' ) : '';
+		?>
+		<h3 style="margin:18px 0 8px;"><?php esc_html_e( 'Información del convocante (se muestra en cabecera y al final)', 'portal-de-trabajo' ); ?></h3>
+		<div style="margin-bottom:14px;padding:12px 16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+			<input type="hidden" id="pdt_convocante_logo_id" name="pdt_convocante_logo_id" value="<?php echo esc_attr( (string) $conv_logo_id ); ?>" />
+			<div id="pdt_convocante_logo_preview">
+				<?php if ( '' !== $conv_logo_url ) : ?>
+					<img src="<?php echo esc_url( $conv_logo_url ); ?>" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:10px;border:1px solid #CBD5E1;background:#FFF;display:block;" />
+				<?php endif; ?>
+			</div>
+			<div>
+				<label style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Logotipo del convocante (opcional)', 'portal-de-trabajo' ); ?></strong></label>
+				<button type="button" class="button button-secondary" data-pdt-media-upload="#pdt_convocante_logo_id" data-pdt-media-preview="#pdt_convocante_logo_preview">
+					<?php esc_html_e( 'Subir / Cambiar logo', 'portal-de-trabajo' ); ?>
+				</button>
+				<button type="button" class="button button-link-delete" data-pdt-media-remove="#pdt_convocante_logo_id" data-pdt-media-preview="#pdt_convocante_logo_preview" <?php echo '' === $conv_logo_url ? 'style="display:none;"' : ''; ?>>
+					<?php esc_html_e( 'Quitar logo', 'portal-de-trabajo' ); ?>
+				</button>
+			</div>
+		</div>
 		<div class="pdt-metabox-grid">
 			<p>
 				<label for="pdt_company_name"><strong><?php esc_html_e( 'Nombre del convocante / Entidad / Área', 'portal-de-trabajo' ); ?></strong></label><br />
@@ -479,6 +510,8 @@ final class Module {
 
 		$fields = array(
 			'_pdt_convocatoria_image_id' => absint( $_POST['pdt_convocatoria_image_id'] ?? 0 ),
+			'_pdt_convocante_logo_id'    => absint( $_POST['pdt_convocante_logo_id'] ?? 0 ),
+			'_pdt_application_method'    => in_array( $_POST['pdt_application_method'] ?? 'form', array( 'form', 'email_info', 'both' ), true ) ? sanitize_key( wp_unslash( (string) $_POST['pdt_application_method'] ) ) : 'form',
 			'_pdt_position_name'         => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_position_name'] ?? '' ) ) ),
 			'_pdt_convocatoria_code'     => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_convocatoria_code'] ?? '' ) ) ),
 			'_pdt_company_name'          => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_company_name'] ?? '' ) ) ),
@@ -814,6 +847,8 @@ final class Module {
 
 		return array(
 			'convocatoria_image_id' => absint( get_post_meta( $job_id, '_pdt_convocatoria_image_id', true ) ),
+			'convocante_logo_id'    => absint( get_post_meta( $job_id, '_pdt_convocante_logo_id', true ) ),
+			'application_method'    => (string) ( get_post_meta( $job_id, '_pdt_application_method', true ) ?: 'form' ),
 			'position_name'         => (string) get_post_meta( $job_id, '_pdt_position_name', true ),
 			'code'                  => (string) get_post_meta( $job_id, '_pdt_convocatoria_code', true ),
 			'documents'             => is_array( $docs ) ? $docs : array(),

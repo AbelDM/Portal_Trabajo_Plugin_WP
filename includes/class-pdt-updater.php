@@ -49,6 +49,7 @@ final class Updater {
 		add_filter( 'plugins_api', array( self::class, 'plugin_info' ), 20, 3 );
 		add_action( 'upgrader_process_complete', array( self::class, 'purge_cache' ), 10, 2 );
 		add_action( 'admin_init', array( self::class, 'handle_manual_check' ) );
+		add_action( 'admin_notices', array( self::class, 'render_manual_check_notice' ) );
 	}
 
 	/**
@@ -260,10 +261,62 @@ final class Updater {
 		check_admin_referer( 'pdt_force_update_check' );
 
 		delete_transient( self::TRANSIENT_KEY );
-		self::fetch_remote_info( true );
+		$remote = self::fetch_remote_info( true );
 		wp_clean_plugins_cache( true );
+		wp_update_plugins();
 
-		wp_safe_redirect( admin_url( 'plugins.php?pdt_update_checked=1' ) );
+		$has_update = ( is_object( $remote ) && ! empty( $remote->version ) && version_compare( PDT_VERSION, (string) $remote->version, '<' ) ) ? '1' : '0';
+		$remote_ver = ( is_object( $remote ) && ! empty( $remote->version ) ) ? sanitize_text_field( (string) $remote->version ) : PDT_VERSION;
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'pdt_update_checked' => '1',
+					'pdt_has_update'     => $has_update,
+					'pdt_remote_ver'     => $remote_ver,
+				),
+				admin_url( 'plugins.php' )
+			)
+		);
 		exit;
+	}
+
+	/**
+	 * Shows a clear admin notice after clicking "Buscar actualizaciones" on plugins.php.
+	 *
+	 * @return void
+	 */
+	public static function render_manual_check_notice(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only status feedback after redirect.
+		if ( empty( $_GET['pdt_update_checked'] ) || ! current_user_can( 'update_plugins' ) ) {
+			return;
+		}
+		$has_update = ! empty( $_GET['pdt_has_update'] );
+		$remote_ver = isset( $_GET['pdt_remote_ver'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['pdt_remote_ver'] ) ) : PDT_VERSION;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		if ( $has_update ) {
+			printf(
+				'<div class="notice notice-warning is-dismissible"><p><strong>Portal de trabajo:</strong> %s</p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %s: Remote version. */
+						__( '¡Hay una nueva versión disponible (v%s)! Haz clic en "actualizar ahora" debajo del plugin.', 'portal-de-trabajo' ),
+						$remote_ver
+					)
+				)
+			);
+		} else {
+			printf(
+				'<div class="notice notice-success is-dismissible"><p><strong>Portal de trabajo:</strong> %s</p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %s: Installed version. */
+						__( 'Tu plugin ya está actualizado a la última versión (v%s).', 'portal-de-trabajo' ),
+						PDT_VERSION
+					)
+				)
+			);
+		}
 	}
 }

@@ -61,22 +61,22 @@ final class Ajax {
 		$query = new \WP_Query( Module::build_query_args( $filters ) );
 
 		ob_start();
-		if ( $query->have_posts() ) {
+		if ( ! empty( $query->posts ) ) {
 			$ids = array();
-			while ( $query->have_posts() ) {
-				$query->the_post();
-				$post  = get_post();
-				$ids[] = $post->ID;
+			foreach ( $query->posts as $job_post ) {
+				if ( ! $job_post instanceof \WP_Post ) {
+					continue;
+				}
+				$ids[] = $job_post->ID;
 				Template_Loader::get_template(
 					'jobs/job-card.php',
 					array(
-						'job'  => $post,
-						'meta' => Module::get_job_meta( $post->ID ),
+						'job'  => $job_post,
+						'meta' => Module::get_job_meta( $job_post->ID ),
 						'view' => $view,
 					)
 				);
 			}
-			wp_reset_postdata();
 			Analytics::record_impressions( $ids );
 		} else {
 			?>

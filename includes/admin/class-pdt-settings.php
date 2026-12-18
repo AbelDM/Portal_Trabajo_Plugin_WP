@@ -122,6 +122,27 @@ final class Settings {
 		$existing = Plugin::instance()->get_settings( true );
 		$merged   = array_merge( $defaults, $existing );
 
+		if ( ! empty( $_POST['pdt_reset_styles'] ) && 'styles' === $tab ) {
+			foreach ( $defaults as $k => $v ) {
+				if ( str_starts_with( $k, 'style_' ) || in_array( $k, array( 'adapt_theme_colors', 'brand_color', 'brand_accent', 'color_scheme' ), true ) ) {
+					$merged[ $k ] = $v;
+				}
+			}
+			update_option( Plugin::OPTION_NAME, $merged, false );
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'post_type' => 'pdt_job',
+						'page'      => self::PAGE_SLUG,
+						'tab'       => 'styles',
+						'saved'     => '1',
+					),
+					admin_url( 'edit.php' )
+				)
+			);
+			exit;
+		}
+
 		if ( 'general' === $tab ) {
 			$merged['default_view_mode']          = in_array( $raw_input['default_view_mode'] ?? 'list', array( 'list', 'grid' ), true ) ? (string) $raw_input['default_view_mode'] : 'list';
 			$merged['jobs_per_page']              = max( 1, min( 60, absint( $raw_input['jobs_per_page'] ?? 12 ) ) );
@@ -482,10 +503,10 @@ final class Settings {
 						</div>
 					</div>
 					<div class="pdt-cf-row">
-						<label><?php esc_html_e( 'Color títulos / texto (hex)', 'portal-de-trabajo' ); ?></label>
+						<label><?php esc_html_e( 'Color títulos / texto', 'portal-de-trabajo' ); ?></label>
 						<div class="pdt-inline-pair">
-							<input type="text" name="pdt[style_heading_color]" value="<?php echo esc_attr( (string) $s['style_heading_color'] ); ?>" placeholder="#111827" />
-							<input type="text" name="pdt[style_text_color]" value="<?php echo esc_attr( (string) $s['style_text_color'] ); ?>" placeholder="#374151" />
+							<input type="color" name="pdt[style_heading_color]" value="<?php echo esc_attr( '' !== $s['style_heading_color'] ? (string) $s['style_heading_color'] : '#0F172A' ); ?>" title="Títulos" />
+							<input type="color" name="pdt[style_text_color]" value="<?php echo esc_attr( '' !== $s['style_text_color'] ? (string) $s['style_text_color'] : '#1E293B' ); ?>" title="Texto" />
 						</div>
 					</div>
 				</div>
@@ -512,15 +533,15 @@ final class Settings {
 					<div class="pdt-cf-row">
 						<label><?php esc_html_e( 'Fondo / Texto normal', 'portal-de-trabajo' ); ?></label>
 						<div class="pdt-inline-pair">
-							<input type="text" name="pdt[style_btn_bg]" value="<?php echo esc_attr( (string) $s['style_btn_bg'] ); ?>" placeholder="auto (tema)" />
-							<input type="color" name="pdt[style_btn_text]" value="<?php echo esc_attr( (string) $s['style_btn_text'] ); ?>" />
+							<input type="color" name="pdt[style_btn_bg]" value="<?php echo esc_attr( '' !== $s['style_btn_bg'] ? (string) $s['style_btn_bg'] : (string) $s['brand_color'] ); ?>" title="Fondo botón" />
+							<input type="color" name="pdt[style_btn_text]" value="<?php echo esc_attr( (string) $s['style_btn_text'] ); ?>" title="Texto botón" />
 						</div>
 					</div>
 					<div class="pdt-cf-row">
 						<label><?php esc_html_e( 'Fondo / Texto Hover', 'portal-de-trabajo' ); ?></label>
 						<div class="pdt-inline-pair">
-							<input type="text" name="pdt[style_btn_hover_bg]" value="<?php echo esc_attr( (string) $s['style_btn_hover_bg'] ); ?>" placeholder="auto" />
-							<input type="color" name="pdt[style_btn_hover_text]" value="<?php echo esc_attr( (string) $s['style_btn_hover_text'] ); ?>" />
+							<input type="color" name="pdt[style_btn_hover_bg]" value="<?php echo esc_attr( '' !== $s['style_btn_hover_bg'] ? (string) $s['style_btn_hover_bg'] : '#1D4ED8' ); ?>" title="Fondo hover" />
+							<input type="color" name="pdt[style_btn_hover_text]" value="<?php echo esc_attr( (string) $s['style_btn_hover_text'] ); ?>" title="Texto hover" />
 						</div>
 					</div>
 				</div>
@@ -539,8 +560,8 @@ final class Settings {
 					<div class="pdt-cf-row">
 						<label><?php esc_html_e( 'Fondo Hover / Borde Hover', 'portal-de-trabajo' ); ?></label>
 						<div class="pdt-inline-pair">
-							<input type="color" name="pdt[style_card_hover_bg]" value="<?php echo esc_attr( (string) $s['style_card_hover_bg'] ); ?>" />
-							<input type="text" name="pdt[style_card_hover_border]" value="<?php echo esc_attr( (string) $s['style_card_hover_border'] ); ?>" placeholder="auto (tema)" />
+							<input type="color" name="pdt[style_card_hover_bg]" value="<?php echo esc_attr( (string) $s['style_card_hover_bg'] ); ?>" title="Fondo hover" />
+							<input type="color" name="pdt[style_card_hover_border]" value="<?php echo esc_attr( '' !== $s['style_card_hover_border'] ? (string) $s['style_card_hover_border'] : (string) $s['brand_color'] ); ?>" title="Borde hover" />
 						</div>
 					</div>
 					<div class="pdt-cf-row">
@@ -548,6 +569,11 @@ final class Settings {
 						<input type="number" min="0" max="32" name="pdt[style_card_radius]" value="<?php echo esc_attr( (string) $s['style_card_radius'] ); ?>" />
 					</div>
 				</div>
+				<p style="margin:14px 0 0;">
+					<button type="submit" name="pdt_reset_styles" value="1" class="button button-secondary" onclick="return confirm('¿Restablecer todos los estilos a los valores por defecto?');">
+						<?php esc_html_e( 'Restablecer estilos por defecto', 'portal-de-trabajo' ); ?>
+					</button>
+				</p>
 			</div>
 		</div>
 		<?php

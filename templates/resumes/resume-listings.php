@@ -44,21 +44,21 @@ defined( 'ABSPATH' ) || exit;
 	</form>
 
 	<div class="pdt-resumes-grid" data-pdt-resumes-results>
-		<?php if ( $query->have_posts() ) : ?>
-			<?php while ( $query->have_posts() ) : ?>
+		<?php if ( ! empty( $query->posts ) ) : ?>
+			<?php foreach ( $query->posts as $resume_post ) : ?>
 				<?php
-				$query->the_post();
-				$post = get_post();
+				if ( ! $resume_post instanceof \WP_Post ) {
+					continue;
+				}
 				Template_Loader::get_template(
 					'resumes/resume-card.php',
 					array(
-						'resume' => $post,
-						'meta'   => Module::get_resume_meta( $post->ID ),
+						'resume' => $resume_post,
+						'meta'   => Module::get_resume_meta( $resume_post->ID ),
 					)
 				);
 				?>
-			<?php endwhile; ?>
-			<?php wp_reset_postdata(); ?>
+			<?php endforeach; ?>
 		<?php else : ?>
 			<div class="pdt-empty-state">
 				<?php echo wp_kses( Icons::get_illustration( 'no-resumes' ), Icons::get_allowed_svg_html() ); ?>
