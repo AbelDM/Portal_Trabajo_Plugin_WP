@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 
 $view_mode    = in_array( $atts['view'] ?? 'list', array( 'list', 'grid' ), true ) ? (string) $atts['view'] : 'list';
 $show_filters = 'false' !== (string) ( $atts['show_filters'] ?? 'true' );
-$scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : ( 'auto' === $color_scheme ? 'pdt-theme-auto' : 'pdt-theme-light' );
+$scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : 'pdt-theme-light';
 ?>
 <div
 	class="pdt-wrap pdt-jobs-directory <?php echo esc_attr( $scheme_class ); ?>"

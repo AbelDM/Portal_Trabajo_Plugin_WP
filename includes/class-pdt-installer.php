@@ -238,7 +238,6 @@ final class Installer {
 			'modules'                    => array(
 				'applications' => true,
 				'resumes'      => true,
-				'monetization' => false,
 				'alerts'       => true,
 				'bookmarks'    => true,
 				'deadline'     => true,
@@ -299,16 +298,9 @@ final class Installer {
 			'resume_moderation_required' => true,
 			'resume_moderate_edits'      => true,
 			'resume_privacy_contact'     => 'employers', // public, logged_in, employers.
-			// Monetization.
-			'payment_mode'               => 'free', // free, woocommerce, direct.
-			'stripe_publishable_key'     => '',
-			'stripe_secret_key'          => '',
-			'paypal_client_id'           => '',
-			'paypal_sandbox'             => true,
-			// Alerts.
+			// Alerts & Deadlines.
 			'alerts_allow_guests'        => true,
 			'alerts_moderate_new'        => false,
-			// Deadlines.
 			'deadline_closing_soon_days' => 5,
 			'deadline_block_expired'     => true,
 			// GitHub Auto-Updater.

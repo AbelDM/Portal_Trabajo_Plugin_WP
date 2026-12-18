@@ -286,3 +286,74 @@
 .pdt-admin-footer-actions {
 	margin-top: 12px;
 }
+
+/* Compact Settings Grid */
+.pdt-admin-header--compact {
+	padding: 16px 20px;
+	margin-bottom: 14px;
+}
+.pdt-compact-settings-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+	gap: 16px;
+}
+.pdt-compact-settings-grid .pdt-admin-card {
+	margin-bottom: 0;
+	padding: 18px 20px;
+}
+.pdt-compact-fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+.pdt-cf-row {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+.pdt-cf-row label {
+	font-size: 12px;
+	font-weight: 600;
+	color: #334155;
+}
+.pdt-cf-row input[type="text"],
+.pdt-cf-row input[type="number"],
+.pdt-cf-row input[type="url"],
+.pdt-cf-row input[type="password"],
+.pdt-cf-row select {
+	width: 100%;
+	max-width: 100%;
+	min-height: 34px;
+	border-radius: 7px;
+	border: 1px solid #CBD5E1;
+	padding: 4px 10px;
+}
+.pdt-cf-row input[type="color"] {
+	width: 44px;
+	height: 34px;
+	padding: 2px;
+	border-radius: 7px;
+	border: 1px solid #CBD5E1;
+	cursor: pointer;
+}
+.pdt-inline-pair {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.pdt-inline-pair > * {
+	flex: 1;
+	min-width: 0;
+}
+.pdt-inline-pair > input[type="color"] {
+	flex: 0 0 42px;
+}
+.pdt-compact-checks {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	margin-top: 14px;
+	padding-top: 12px;
+	border-top: 1px solid #F1F5F9;
+	font-size: 13px;
+}

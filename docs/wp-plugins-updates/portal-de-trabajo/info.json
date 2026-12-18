@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.0.0/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.1.0/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-18 16:30:00",
+  "last_updated": "2026-12-18 17:30:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo v2.0.0</strong> — Rediseño completo inspirado en WP Job Manager: gestión de convocatorias, categorías y tipos editables (Consultoría, Part Time, Temporal, Tiempo Completo, Voluntariado, Práctica Profesional), Dashboard de Candidaturas, Gestor de Currículums, personalización total de fuentes/botones/fondos/hover y vista individual completa con TDR, LinkedIn, campos manuales e información del convocante.</p>",
-    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> y actívalo.</li><li>Personaliza fuentes, botones, fondos y hover en <strong>Convocatorias &gt; Ajustes &gt; Diseño y Estilos</strong>.</li><li>Gestiona candidaturas desde <strong>Convocatorias &gt; Dashboard Candidaturas</strong> y CVs en <strong>Convocatorias &gt; Currículums</strong>.</li></ol>",
-    "changelog": "<h4>2.0.0</h4><ul><li><strong>Rediseño inspirado en WP Job Manager:</strong> 6 tipos base (Consultoría, Part Time, Temporal, Tiempo Completo, Voluntariado, Práctica Profesional) + creación libre de nuevos tipos y categorías.</li><li><strong>Dashboard de Candidaturas en wp-admin</strong> con métricas, descarga segura de CV, exportación CSV y sincronización automática al Gestor de Currículums.</li><li><strong>Configuración total de Diseño y Estilos:</strong> fuentes (familia, tamaño, grosor, color), botones (fuente, tamaño, color, radio, hover), fondos y efecto hover de tarjetas.</li><li><strong>Vista individual completa:</strong> título, estado (Solicitud Abierta/Cerrada), fecha de publicación, etiquetas, imagen opcional, puesto/servicio, perfil requerido, requisitos, localización, duración, documentos a presentar, mensaje adicional, fecha límite, correo/teléfono/asunto, campos personalizados manuales, botones de TDR, LinkedIn, otros enlaces, compartir e información del convocante al final.</li><li><strong>Filtro simple, minimalista y compacto</strong> con modalidad Presencial, Virtual o Híbrido.</li></ul>"
+    "description": "<p><strong>Portal de trabajo v2.1.0</strong> — Portal de convocatorias moderno, claro y compacto para WordPress con categorías, 6 tipos editables, Dashboard de Candidaturas, Gestor de Currículums, configuración total de fuentes/botones/fondos/hover y filtro horizontal en una sola fila.</p>",
+    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> y actívalo.</li><li>Personaliza ajustes y estilos en <strong>Convocatorias &gt; Ajustes</strong>.</li></ol>",
+    "changelog": "<h4>2.1.0</h4><ul><li><strong>Ajustes generales corregidos y rediseñados:</strong> guardado dedicado 100% confiable (<code>admin_post_pdt_save_settings</code>) y diseño compacto en 2 columnas.</li><li><strong>Eliminada la opción de pagos y monetización/paquetes</strong> de los módulos y ajustes.</li><li><strong>Corrección de aspecto oscuro:</strong> el listado y la vista individual ahora se muestran siempre claros y sencillos por defecto (sin forzarse a modo oscuro por el sistema operativo).</li><li><strong>Filtro en una sola fila horizontal</strong> limpio y minimalista.</li></ul><h4>2.0.0</h4><ul><li>Rediseño completo inspirado en WP Job Manager con 6 tipos editables, Dashboard de Candidaturas, Gestor de Currículums, TDR/LinkedIn y campos manuales.</li></ul>"
   }
 }

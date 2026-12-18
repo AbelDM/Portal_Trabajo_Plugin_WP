@@ -64,31 +64,7 @@
 	--pdt-font: inherit;
 }
 
-/* Automatic Dark Mode */
-@media (prefers-color-scheme: dark) {
-	.pdt-theme-auto {
-		--pdt-bg: #0B1120;
-		--pdt-surface: #111827;
-		--pdt-surface-elevated: #1E293B;
-		--pdt-surface-subtle: #1E293B;
-		--pdt-border: #1F2937;
-		--pdt-border-strong: #334155;
-		--pdt-text: #F8FAFC;
-		--pdt-text-secondary: #CBD5E1;
-		--pdt-text-muted: #94A3B8;
-		--pdt-primary-soft: rgba(99, 102, 241, 0.18);
-		--pdt-success-bg: rgba(16, 185, 129, 0.15);
-		--pdt-success-text: #34D399;
-		--pdt-warning-bg: rgba(245, 158, 11, 0.15);
-		--pdt-warning-text: #FBBF24;
-		--pdt-danger-bg: rgba(239, 68, 68, 0.15);
-		--pdt-danger-text: #F87171;
-		--pdt-info-bg: rgba(59, 130, 246, 0.15);
-		--pdt-info-text: #60A5FA;
-	}
-}
-
-/* Explicit Dark Mode Override */
+/* Explicit Dark Mode Override (only when selected in Settings > Diseño y Estilos) */
 .pdt-theme-dark {
 	--pdt-bg: #0B1120;
 	--pdt-surface: #111827;
@@ -224,29 +200,52 @@
 	font-size: 15px;
 }
 
-/* Compact Minimalist Search Bar */
+/* Compact Minimalist Search Bar — Single Horizontal Row */
 .pdt-compact-search {
 	margin-bottom: 20px;
 }
 .pdt-compact-search__bar {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	align-items: center;
 	gap: 8px;
-	padding: 8px;
+	padding: 6px 8px;
 	background: var(--pdt-surface);
 	border: 1px solid var(--pdt-border);
 	border-radius: var(--pdt-radius-lg);
 	box-shadow: var(--pdt-shadow-sm);
 }
+.pdt-compact-search__bar .pdt-search-field {
+	flex: 1 1 200px;
+	min-width: 0;
+	padding: 4px 10px;
+}
 .pdt-compact-select {
-	padding: 9px 12px;
+	flex: 0 1 150px;
+	min-width: 110px;
+	max-width: 165px;
+	padding: 8px 10px;
 	border-radius: var(--pdt-radius-sm);
 	border: 1px solid var(--pdt-border);
 	background: var(--pdt-surface-subtle);
 	color: var(--pdt-text);
 	font-size: 13px;
 	cursor: pointer;
+}
+.pdt-compact-search__bar .pdt-btn {
+	flex: 0 0 auto;
+}
+@media (max-width: 680px) {
+	.pdt-compact-search__bar {
+		flex-wrap: wrap;
+	}
+	.pdt-compact-select {
+		flex: 1 1 calc(50% - 4px);
+		max-width: none;
+	}
+	.pdt-compact-search__bar .pdt-btn {
+		width: 100%;
+	}
 }
 .pdt-single-title {
 	margin: 8px 0 10px;

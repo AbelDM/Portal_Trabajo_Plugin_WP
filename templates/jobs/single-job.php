@@ -51,7 +51,7 @@ $banner_url      = $banner_id > 0 ? (string) wp_get_attachment_image_url( $banne
 $banner_full_url = $banner_id > 0 ? (string) wp_get_attachment_image_url( $banner_id, 'full' ) : '';
 
 $color_scheme = (string) Plugin::instance()->get_option( 'color_scheme', 'light' );
-$scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : ( 'auto' === $color_scheme ? 'pdt-theme-auto' : 'pdt-theme-light' );
+$scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : 'pdt-theme-light';
 
 $documents     = is_array( $meta['documents'] ?? null ) ? $meta['documents'] : array();
 $extra_links   = is_array( $meta['extra_links'] ?? null ) ? $meta['extra_links'] : array();

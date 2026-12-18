@@ -101,6 +101,20 @@ final class Plugin {
 		$stored_version = (string) get_option( 'pdt_plugin_version', '' );
 		if ( PDT_VERSION !== $stored_version ) {
 			Installer::ensure_default_job_types();
+
+			// Migrate legacy 'auto' dark-mode-on-OS setting to clean 'light' and remove monetization flag.
+			$saved = get_option( self::OPTION_NAME, array() );
+			if ( is_array( $saved ) ) {
+				if ( isset( $saved['color_scheme'] ) && 'auto' === $saved['color_scheme'] ) {
+					$saved['color_scheme'] = 'light';
+				}
+				if ( isset( $saved['modules']['monetization'] ) ) {
+					unset( $saved['modules']['monetization'] );
+				}
+				update_option( self::OPTION_NAME, $saved, false );
+				$this->settings = null;
+			}
+
 			flush_rewrite_rules( false );
 			update_option( 'pdt_plugin_version', PDT_VERSION, false );
 		}
@@ -192,7 +206,6 @@ final class Plugin {
 			'jobs'         => Modules\Jobs\Module::class,
 			'applications' => Modules\Applications\Module::class,
 			'resumes'      => Modules\Resumes\Module::class,
-			'monetization' => Modules\Monetization\Module::class,
 			'alerts'       => Modules\Alerts\Module::class,
 			'bookmarks'    => Modules\Bookmarks\Module::class,
 			'deadline'     => Modules\Deadline\Module::class,
