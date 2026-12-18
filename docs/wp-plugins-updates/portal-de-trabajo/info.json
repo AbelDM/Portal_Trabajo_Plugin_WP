@@ -1,0 +1,18 @@
+{
+  "name": "Portal de trabajo",
+  "slug": "portal-de-trabajo",
+  "version": "1.0.0",
+  "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
+  "author_profile": "https://github.com/AbelDM",
+  "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v1.0.0/portal-de-trabajo.zip",
+  "requires": "6.6",
+  "tested": "6.7",
+  "requires_php": "8.2",
+  "last_updated": "2026-12-17 21:00:00",
+  "sections": {
+    "description": "<p><strong>Portal de trabajo</strong> es una solución todo en uno, modular y de diseño moderno para gestionar bolsas de empleo en WordPress sin dependencias externas.</p><ul><li>Ofertas de empleo con buscador AJAX tipo cápsula, filtros en chips, vista Lista/Cuadrícula y JSON-LD para Google Jobs.</li><li>Postulaciones internas con editor de campos y exportación a CSV.</li><li>Directorio de currículums, monetización (WooCommerce y modo directo Stripe/PayPal), alertas por correo, favoritos con notas, fechas límite y widget embebible.</li></ul>",
+    "installation": "<ol><li>Sube el archivo <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa el plugin. Se crearán automáticamente las tablas SQL, roles y carpeta protegida de CVs.</li><li>Configura tus módulos y color de marca en <strong>Portal de trabajo &gt; Ajustes</strong>.</li></ol>",
+    "changelog": "<h4>1.0.0</h4><ul><li>Lanzamiento inicial completo con arquitectura PSR-4 nativa, 8 módulos activables, diseño moderno Claro/Oscuro y auto-actualizador desde GitHub.</li></ul>"
+  }
+}

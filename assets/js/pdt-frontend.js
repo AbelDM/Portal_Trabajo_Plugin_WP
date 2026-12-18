@@ -1,0 +1,578 @@
+/**
+ * Portal de trabajo — Frontend Interactive JS (Vanilla ES6+, zero jQuery).
+ *
+ * Handles: Toast notifications, AJAX job search & History API pagination,
+ * skeleton loaders, mobile filter drawer, modals, 3-step job wizard + preview,
+ * employer/candidate dashboards, internal applications + drag & drop CV,
+ * job alerts modal, bookmarks + private notes, resume repeaters, and embed generator.
+ *
+ * @package PortalDeTrabajo
+ */
+
+(function () {
+	'use strict';
+
+	const cfg = window.pdtData || { ajaxUrl: '/wp-admin/admin-ajax.php', nonce: '', i18n: {} };
+
+	/* -------------------------------------------------------------------------
+	 * 1. Floating Toast Notification System
+	 * ---------------------------------------------------------------------- */
+	function ensureToastContainer() {
+		let container = document.querySelector('.pdt-toast-container');
+		if (!container) {
+			container = document.createElement('div');
+			container.className = 'pdt-toast-container';
+			container.setAttribute('aria-live', 'polite');
+			document.body.appendChild(container);
+		}
+		return container;
+	}
+
+	function showToast(message, type = 'info') {
+		if (!message) return;
+		const container = ensureToastContainer();
+		const toast = document.createElement('div');
+		toast.className = `pdt-toast pdt-toast--${type}`;
+		toast.textContent = message;
+		container.appendChild(toast);
+		setTimeout(() => {
+			toast.style.opacity = '0';
+			toast.style.transform = 'translateY(8px)';
+			toast.style.transition = 'all 0.2s ease';
+			setTimeout(() => toast.remove(), 220);
+		}, 3400);
+	}
+
+	async function postAjax(action, data) {
+		const fd = data instanceof FormData ? data : new FormData();
+		if (!(data instanceof FormData) && data && typeof data === 'object') {
+			Object.entries(data).forEach(([k, v]) => fd.append(k, v));
+		}
+		fd.append('action', action);
+		fd.append('nonce', cfg.nonce);
+
+		const res = await fetch(cfg.ajaxUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			body: fd,
+		});
+		return res.json();
+	}
+
+	function buildSkeletons(count = 4) {
+		let html = '';
+		for (let i = 0; i < count; i++) {
+			html += `
+				<div class="pdt-skeleton-card" aria-hidden="true">
+					<div class="pdt-skel pdt-skel--avatar"></div>
+					<div style="flex:1">
+						<div class="pdt-skel pdt-skel--line pdt-skel--title"></div>
+						<div class="pdt-skel pdt-skel--line"></div>
+						<div class="pdt-skel pdt-skel--line pdt-skel--short"></div>
+					</div>
+				</div>`;
+		}
+		return html;
+	}
+
+	/* -------------------------------------------------------------------------
+	 * 2. Job Listings Directory (AJAX, Chips, Drawer, View Toggle, History API)
+	 * ---------------------------------------------------------------------- */
+	document.querySelectorAll('[data-pdt-jobs]').forEach((dir) => {
+		const form = dir.querySelector('[data-pdt-search-form]');
+		const resultsEl = dir.querySelector('[data-pdt-results]');
+		const paginationEl = dir.querySelector('[data-pdt-pagination]');
+		const foundEl = dir.querySelector('[data-pdt-found-count]');
+		const rssEl = dir.querySelector('[data-pdt-rss-link]');
+		const drawer = dir.querySelector('[data-pdt-drawer]');
+		let currentPage = 1;
+		let debounceTimer = null;
+
+		const getFilters = () => {
+			const fd = form ? new FormData(form) : new FormData();
+			return {
+				keywords: (fd.get('keywords') || '').toString().trim(),
+				location: (fd.get('location') || '').toString().trim(),
+				modality: (fd.get('modality') || '').toString().trim(),
+				category: (fd.get('category') || '').toString().trim(),
+				job_type: (fd.get('job_type') || '').toString().trim(),
+				author: dir.dataset.author || '',
+				per_page: dir.dataset.perPage || '12',
+				view: dir.dataset.view || 'list',
+				paged: String(currentPage),
+			};
+		};
+
+		const syncUrl = (f) => {
+			const url = new URL(window.location.href);
+			const map = { pdt_q: f.keywords, pdt_loc: f.location, pdt_modality: f.modality, pdt_cat: f.category, pdt_type: f.job_type, pdt_page: Number(f.paged) > 1 ? f.paged : '' };
+			Object.entries(map).forEach(([k, v]) => {
+				if (v) url.searchParams.set(k, v);
+				else url.searchParams.delete(k);
+			});
+			window.history.replaceState({}, '', url.toString());
+		};
+
+		const fetchJobs = async (page = 1) => {
+			currentPage = page;
+			const filters = getFilters();
+			syncUrl(filters);
+			if (resultsEl) resultsEl.innerHTML = buildSkeletons(4);
+
+			try {
+				const json = await postAjax('pdt_filter_jobs', filters);
+				if (json.success && json.data) {
+					if (resultsEl) resultsEl.innerHTML = json.data.html;
+					if (paginationEl) paginationEl.innerHTML = json.data.pagination || '';
+					if (foundEl) foundEl.textContent = String(json.data.found ?? 0);
+					if (rssEl && json.data.rss_url) rssEl.href = json.data.rss_url;
+				}
+			} catch (e) {
+				showToast(cfg.i18n.errorGeneric || 'Error al cargar ofertas.', 'error');
+			}
+		};
+
+		if (form) {
+			form.addEventListener('submit', (e) => {
+				e.preventDefault();
+				if (drawer) drawer.classList.remove('is-open');
+				fetchJobs(1);
+			});
+
+			form.querySelectorAll('input[type="search"], input[type="text"]').forEach((inp) => {
+				inp.addEventListener('input', () => {
+					clearTimeout(debounceTimer);
+					debounceTimer = setTimeout(() => fetchJobs(1), 380);
+				});
+			});
+
+			form.querySelectorAll('select').forEach((sel) => {
+				sel.addEventListener('change', () => fetchJobs(1));
+			});
+
+			form.querySelectorAll('[data-filter-modality]').forEach((chip) => {
+				chip.addEventListener('click', () => {
+					form.querySelectorAll('[data-filter-modality]').forEach((c) => c.classList.remove('is-active'));
+					chip.classList.add('is-active');
+					const hidden = form.querySelector('input[name="modality"]');
+					if (hidden) hidden.value = chip.dataset.filterModality || '';
+					fetchJobs(1);
+				});
+			});
+		}
+
+		// Mobile filter drawer
+		dir.querySelector('[data-pdt-open-drawer]')?.addEventListener('click', () => drawer?.classList.add('is-open'));
+		dir.querySelector('[data-pdt-close-drawer]')?.addEventListener('click', () => drawer?.classList.remove('is-open'));
+
+		// List / Grid view toggle
+		dir.querySelectorAll('[data-pdt-view]').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const mode = btn.dataset.pdtView || 'list';
+				dir.dataset.view = mode;
+				dir.querySelectorAll('[data-pdt-view]').forEach((b) => b.classList.remove('is-active'));
+				btn.classList.add('is-active');
+				if (resultsEl) {
+					resultsEl.classList.toggle('pdt-view--grid', mode === 'grid');
+					resultsEl.classList.toggle('pdt-view--list', mode === 'list');
+				}
+			});
+		});
+
+		// Pagination & reset filters delegation
+		dir.addEventListener('click', (e) => {
+			const pageBtn = e.target.closest('[data-page]');
+			if (pageBtn && !pageBtn.disabled) {
+				fetchJobs(parseInt(pageBtn.dataset.page, 10) || 1);
+				dir.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			}
+			if (e.target.closest('.pdt-reset-filters-btn') && form) {
+				form.reset();
+				const hidden = form.querySelector('input[name="modality"]');
+				if (hidden) hidden.value = '';
+				form.querySelectorAll('[data-filter-modality]').forEach((c, idx) => c.classList.toggle('is-active', idx === 0));
+				fetchJobs(1);
+			}
+		});
+	});
+
+	/* -------------------------------------------------------------------------
+	 * 3. Multi-Step Job Submission Wizard + Logo Upload + Live Preview
+	 * ---------------------------------------------------------------------- */
+	document.querySelectorAll('[data-pdt-job-wizard]').forEach((wizard) => {
+		const form = wizard.querySelector('[data-pdt-wizard-form]');
+		const previewStage = wizard.querySelector('[data-pdt-preview-stage]');
+		const logoInput = wizard.querySelector('[data-pdt-logo-input]');
+		const logoPreview = wizard.querySelector('[data-pdt-logo-preview]');
+
+		const goToStep = (step) => {
+			wizard.querySelectorAll('[data-step-panel]').forEach((p) => p.classList.toggle('is-active', p.dataset.stepPanel === String(step)));
+			wizard.querySelectorAll('[data-step-indicator]').forEach((s) => s.classList.toggle('is-active', Number(s.dataset.stepIndicator) <= Number(step)));
+		};
+
+		wizard.querySelectorAll('[data-pdt-next-step]').forEach((btn) => {
+			btn.addEventListener('click', () => goToStep(btn.dataset.pdtNextStep));
+		});
+		wizard.querySelectorAll('[data-pdt-prev-step]').forEach((btn) => {
+			btn.addEventListener('click', () => goToStep(btn.dataset.pdtPrevStep));
+		});
+
+		logoInput?.addEventListener('change', async () => {
+			const file = logoInput.files?.[0];
+			if (!file) return;
+			const maxMb = Number(cfg.logoMaxMb || 2);
+			if (file.size > maxMb * 1024 * 1024) {
+				showToast(cfg.i18n.fileTooLarge || 'Archivo demasiado grande.', 'error');
+				logoInput.value = '';
+				return;
+			}
+			const fd = new FormData();
+			fd.append('logo', file);
+			const json = await postAjax('pdt_upload_logo', fd);
+			if (json.success && json.data) {
+				const idInput = form.querySelector('input[name="logo_id"]');
+				if (idInput) idInput.value = String(json.data.attachment_id);
+				if (logoPreview) logoPreview.innerHTML = `<img src="${json.data.url}" alt="" />`;
+				showToast('Logotipo cargado correctamente.', 'success');
+			} else {
+				showToast(json.data?.message || cfg.i18n.errorGeneric, 'error');
+			}
+		});
+
+		const submitWizard = async (mode) => {
+			const fd = new FormData(form);
+			fd.append('submit_mode', mode);
+			const json = await postAjax('pdt_submit_job', fd);
+			if (!json.success) {
+				showToast(json.data?.message || cfg.i18n.errorGeneric, 'error');
+				return;
+			}
+			const jobIdInput = form.querySelector('input[name="job_id"]');
+			if (jobIdInput && json.data.job_id) jobIdInput.value = String(json.data.job_id);
+
+			if (mode === 'preview') {
+				if (previewStage) previewStage.innerHTML = json.data.preview_html || '';
+				goToStep(3);
+			} else if (mode === 'draft') {
+				showToast(json.data.message || cfg.i18n.savedDraft, 'success');
+			} else {
+				showToast(json.data.message || 'Oferta publicada.', 'success');
+				if (json.data.url && json.data.status === 'publish') {
+					setTimeout(() => { window.location.href = json.data.url; }, 1200);
+				}
+			}
+		};
+
+		wizard.querySelector('[data-pdt-save-draft]')?.addEventListener('click', () => submitWizard('draft'));
+		wizard.querySelector('[data-pdt-preview-step]')?.addEventListener('click', () => submitWizard('preview'));
+		wizard.querySelector('[data-pdt-publish-job]')?.addEventListener('click', () => submitWizard('publish'));
+	});
+
+	/* -------------------------------------------------------------------------
+	 * 4. Employer Job Dashboard Actions (Renew, Duplicate, Toggle Filled, Delete)
+	 * ---------------------------------------------------------------------- */
+	document.addEventListener('click', async (e) => {
+		const btn = e.target.closest('[data-pdt-dash-action]');
+		if (!btn) return;
+		const jobId = btn.dataset.jobId;
+		const action = btn.dataset.pdtDashAction;
+		if (action === 'delete' && !window.confirm(cfg.i18n.confirmDelete || '¿Eliminar oferta?')) return;
+
+		const json = await postAjax('pdt_dashboard_job_action', { job_id: jobId, job_action: action });
+		if (json.success) {
+			showToast(json.data?.message || 'Acción completada.', 'success');
+			if (action === 'delete') {
+				btn.closest('tr')?.remove();
+			} else {
+				setTimeout(() => window.location.reload(), 700);
+			}
+		} else {
+			showToast(json.data?.message || cfg.i18n.errorGeneric, 'error');
+		}
+	});
+
+	/* -------------------------------------------------------------------------
+	 * 5. Modals (Applications & Job Alerts) + Drag & Drop CV
+	 * ---------------------------------------------------------------------- */
+	document.addEventListener('click', (e) => {
+		const openBtn = e.target.closest('[data-pdt-open-modal]');
+		if (openBtn) {
+			const modal = document.getElementById(openBtn.dataset.pdtOpenModal);
+			if (modal) {
+				if (openBtn.hasAttribute('data-pdt-sync-alert-filters')) {
+					const searchForm = document.querySelector('[data-pdt-search-form]');
+					const alertForm = modal.querySelector('[data-pdt-alert-form]');
+					if (searchForm && alertForm) {
+						['keywords', 'location', 'modality', 'category'].forEach((name) => {
+							const src = searchForm.querySelector(`[name="${name}"]`);
+							const dst = alertForm.querySelector(`[name="${name}"]`);
+							if (src && dst) dst.value = src.value;
+						});
+					}
+				}
+				modal.hidden = false;
+			}
+		}
+		if (e.target.closest('[data-pdt-close-modal]')) {
+			const modal = e.target.closest('.pdt-modal');
+			if (modal) modal.hidden = true;
+		}
+	});
+
+	document.addEventListener('keydown', (e) => {
+		if (e.key === 'Escape') {
+			document.querySelectorAll('.pdt-modal:not([hidden])').forEach((m) => { m.hidden = true; });
+		}
+	});
+
+	// Drag & drop CV visual feedback
+	document.querySelectorAll('[data-pdt-file-dropzone]').forEach((zone) => {
+		const input = zone.querySelector('input[type="file"]');
+		const label = zone.querySelector('[data-pdt-file-label]');
+		['dragenter', 'dragover'].forEach((evt) => zone.addEventListener(evt, (e) => { e.preventDefault(); zone.classList.add('is-dragover'); }));
+		['dragleave', 'drop'].forEach((evt) => zone.addEventListener(evt, () => zone.classList.remove('is-dragover')));
+		input?.addEventListener('change', () => {
+			if (input.files?.[0] && label) label.textContent = input.files[0].name;
+		});
+	});
+
+	// Submit Internal Application
+	document.querySelectorAll('[data-pdt-application-form]').forEach((form) => {
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const json = await postAjax('pdt_submit_application', new FormData(form));
+			if (json.success) {
+				showToast(json.data?.message || 'Postulación enviada.', 'success');
+				form.reset();
+				const modal = form.closest('.pdt-modal');
+				if (modal) modal.hidden = true;
+			} else {
+				showToast(json.data?.message || cfg.i18n.errorGeneric, 'error');
+			}
+		});
+	});
+
+	// Employer Applications Board (status, star rating, private notes)
+	document.addEventListener('change', async (e) => {
+		const stSel = e.target.closest('[data-pdt-app-status]');
+		if (stSel) {
+			const json = await postAjax('pdt_update_application', { app_id: stSel.dataset.appId, status: stSel.value });
+			showToast(json.data?.message || 'Estado actualizado.', json.success ? 'success' : 'error');
+		}
+	});
+
+	document.addEventListener('click', async (e) => {
+		const starBtn = e.target.closest('[data-pdt-app-rating] [data-star]');
+		if (starBtn) {
+			const wrap = starBtn.closest('[data-pdt-app-rating]');
+			const rating = Number(starBtn.dataset.star);
+			const json = await postAjax('pdt_update_application', { app_id: wrap.dataset.appId, rating: String(rating) });
+			if (json.success) {
+				wrap.querySelectorAll('[data-star]').forEach((s) => s.classList.toggle('is-active', Number(s.dataset.star) <= rating));
+				showToast('Calificación actualizada.', 'success');
+			}
+		}
+
+		const noteBtn = e.target.closest('[data-pdt-save-app-notes]');
+		if (noteBtn) {
+			const appId = noteBtn.dataset.appId;
+			const input = document.querySelector(`[data-pdt-app-notes-input="${appId}"]`);
+			const json = await postAjax('pdt_update_application', { app_id: appId, notes: input ? input.value : '' });
+			showToast(json.data?.message || 'Nota guardada.', json.success ? 'success' : 'error');
+		}
+	});
+
+	/* -------------------------------------------------------------------------
+	 * 6. Job Alerts Modal Submission
+	 * ---------------------------------------------------------------------- */
+	document.querySelectorAll('[data-pdt-alert-form]').forEach((form) => {
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const json = await postAjax('pdt_create_alert', new FormData(form));
+			if (json.success) {
+				showToast(json.data?.message || 'Alerta creada.', 'success');
+				form.reset();
+				const modal = form.closest('.pdt-modal');
+				if (modal) modal.hidden = true;
+			} else {
+				showToast(json.data?.message || cfg.i18n.errorGeneric, 'error');
+			}
+		});
+	});
+
+	/* -------------------------------------------------------------------------
+	 * 7. Bookmarks & Private Notes + Tabs
+	 * ---------------------------------------------------------------------- */
+	document.addEventListener('click', async (e) => {
+		const bmBtn = e.target.closest('[data-pdt-bookmark]');
+		if (bmBtn) {
+			const json = await postAjax('pdt_toggle_bookmark', { post_id: bmBtn.dataset.postId });
+			if (json.success && json.data) {
+				showToast(json.data.message, 'success');
+				if (bmBtn.dataset.removeRow === '1') {
+					bmBtn.closest('[data-bookmark-row]')?.remove();
+				} else {
+					bmBtn.classList.toggle('is-bookmarked', !!json.data.bookmarked);
+					bmBtn.setAttribute('aria-pressed', json.data.bookmarked ? 'true' : 'false');
+					if (json.data.icon) bmBtn.innerHTML = json.data.icon;
+				}
+			} else {
+				showToast(json.data?.message || cfg.i18n.errorGeneric, 'error');
+			}
+		}
+
+		const bmNoteBtn = e.target.closest('[data-pdt-save-bm-note]');
+		if (bmNoteBtn) {
+			const postId = bmNoteBtn.dataset.postId;
+			const input = document.querySelector(`[data-pdt-bm-note-input="${postId}"]`);
+			const json = await postAjax('pdt_save_bookmark_note', { post_id: postId, note: input ? input.value : '' });
+			showToast(json.data?.message || 'Nota guardada.', json.success ? 'success' : 'error');
+		}
+
+		const tabBtn = e.target.closest('[data-tab-target]');
+		if (tabBtn) {
+			const wrap = tabBtn.closest('[data-pdt-bookmarks-tabs]');
+			if (!wrap) return;
+			const target = tabBtn.dataset.tabTarget;
+			wrap.querySelectorAll('[data-tab-target]').forEach((b) => b.classList.toggle('is-active', b === tabBtn));
+			wrap.querySelectorAll('[data-tab-panel]').forEach((p) => p.classList.toggle('is-active', p.dataset.tabPanel === target));
+		}
+	});
+
+	/* -------------------------------------------------------------------------
+	 * 8. Resumes: Repeaters, Submission, Directory Search & Candidate Dashboard
+	 * ---------------------------------------------------------------------- */
+	document.addEventListener('click', (e) => {
+		const addBtn = e.target.closest('[data-pdt-add-repeater]');
+		if (addBtn) {
+			const type = addBtn.dataset.pdtAddRepeater;
+			const list = document.querySelector(`[data-pdt-repeater-list="${type}"]`);
+			const first = list?.querySelector('[data-repeater-item]');
+			if (list && first) {
+				const clone = first.cloneNode(true);
+				const idx = list.querySelectorAll('[data-repeater-item]').length;
+				clone.querySelectorAll('input, textarea').forEach((el) => {
+					el.value = '';
+					if (el.name) el.name = el.name.replace(/\[\d+\]/, `[${idx}]`);
+				});
+				list.appendChild(clone);
+			}
+		}
+
+		const remBtn = e.target.closest('[data-pdt-remove-repeater]');
+		if (remBtn) {
+			const item = remBtn.closest('[data-repeater-item]');
+			const list = item?.parentElement;
+			if (list && list.querySelectorAll('[data-repeater-item]').length > 1) {
+				item.remove();
+			}
+		}
+	});
+
+	document.querySelectorAll('[data-pdt-resume-form]').forEach((form) => {
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const json = await postAjax('pdt_submit_resume', new FormData(form));
+			showToast(json.data?.message || cfg.i18n.errorGeneric, json.success ? 'success' : 'error');
+		});
+	});
+
+	document.querySelectorAll('[data-pdt-resumes]').forEach((dir) => {
+		const form = dir.querySelector('[data-pdt-resume-search-form]');
+		const results = dir.querySelector('[data-pdt-resumes-results]');
+		form?.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			if (results) results.innerHTML = buildSkeletons(3);
+			const fd = new FormData(form);
+			fd.append('per_page', dir.dataset.perPage || '12');
+			const json = await postAjax('pdt_filter_resumes', fd);
+			if (json.success && results) results.innerHTML = json.data.html;
+		});
+	});
+
+	document.addEventListener('change', async (e) => {
+		const priv = e.target.closest('[data-pdt-resume-privacy]');
+		if (priv) {
+			const json = await postAjax('pdt_candidate_resume_action', { resume_id: priv.dataset.resumeId, resume_action: 'update_privacy', privacy: priv.value });
+			showToast(json.data?.message || 'Privacidad actualizada.', json.success ? 'success' : 'error');
+		}
+	});
+
+	document.addEventListener('click', async (e) => {
+		const resAct = e.target.closest('[data-pdt-resume-action]');
+		if (!resAct) return;
+		const action = resAct.dataset.pdtResumeAction;
+		if (action === 'delete' && !window.confirm('¿Seguro que deseas eliminar este currículum?')) return;
+		const json = await postAjax('pdt_candidate_resume_action', { resume_id: resAct.dataset.resumeId, resume_action: action });
+		if (json.success) {
+			showToast(json.data?.message || 'Actualizado.', 'success');
+			if (action === 'delete') resAct.closest('tr')?.remove();
+			else setTimeout(() => window.location.reload(), 600);
+		}
+	});
+
+	/* -------------------------------------------------------------------------
+	 * 9. Embeddable Job Widget Generator (Live Preview + Copyable Snippets)
+	 * ---------------------------------------------------------------------- */
+	document.querySelectorAll('[data-pdt-widget-generator]').forEach((gen) => {
+		const embedBase = gen.dataset.embedBase || '';
+		const scriptBase = gen.dataset.scriptBase || '';
+		const frame = gen.querySelector('[data-embed-live-frame]');
+		const iframeOut = gen.querySelector('[data-embed-iframe-code]');
+		const scriptOut = gen.querySelector('[data-embed-script-code]');
+
+		const refresh = () => {
+			const params = new URLSearchParams();
+			let dataAttrs = '';
+			gen.querySelectorAll('[data-embed-opt]').forEach((el) => {
+				const k = el.dataset.embedOpt;
+				let v = (el.value || '').trim();
+				if (k === 'color') v = v.replace('#', '');
+				if (v) {
+					params.set(k, v);
+					dataAttrs += ` data-${k}="${v}"`;
+				}
+			});
+			const fullUrl = embedBase + (embedBase.includes('?') ? '&' : '?') + params.toString();
+			if (frame) frame.src = fullUrl;
+			if (iframeOut) iframeOut.value = `<iframe src="${fullUrl}" width="100%" height="460" style="border:0;border-radius:14px;" loading="lazy" title="Ofertas de empleo"></iframe>`;
+			if (scriptOut) scriptOut.value = `<script async src="${scriptBase}"${dataAttrs}></script>`;
+		};
+
+		gen.querySelectorAll('[data-embed-opt]').forEach((el) => el.addEventListener('input', refresh));
+		refresh();
+	});
+
+	/* -------------------------------------------------------------------------
+	 * 10. Direct Checkout (Stripe) & Copy Helpers
+	 * ---------------------------------------------------------------------- */
+	document.addEventListener('click', async (e) => {
+		const payBtn = e.target.closest('[data-pdt-direct-checkout]');
+		if (payBtn) {
+			const json = await postAjax('pdt_create_direct_checkout', {
+				plan_name: payBtn.dataset.plan || 'Paquete',
+				amount_cents: payBtn.dataset.amount || '2900',
+			});
+			if (json.success && json.data?.checkout_url) {
+				window.location.href = json.data.checkout_url;
+			} else {
+				showToast(json.data?.message || cfg.i18n.errorGeneric, 'error');
+			}
+		}
+
+		const copyLink = e.target.closest('[data-pdt-copy-link]');
+		if (copyLink && navigator.clipboard) {
+			navigator.clipboard.writeText(copyLink.dataset.pdtCopyLink || window.location.href);
+			showToast(cfg.i18n.copied || 'Enlace copiado.', 'success');
+		}
+
+		const copyTarget = e.target.closest('[data-pdt-copy-target]');
+		if (copyTarget && navigator.clipboard) {
+			const el = document.querySelector(copyTarget.dataset.pdtCopyTarget);
+			if (el) {
+				navigator.clipboard.writeText(el.value || el.textContent || '');
+				showToast(cfg.i18n.copied || 'Código copiado.', 'success');
+			}
+		}
+	});
+})();

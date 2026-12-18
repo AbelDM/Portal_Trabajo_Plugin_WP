@@ -1,0 +1,288 @@
+/**
+ * Portal de trabajo — Admin Settings & Editor Styles
+ *
+ * @package PortalDeTrabajo
+ */
+
+.pdt-admin-wrap {
+	max-width: 1120px;
+	margin: 20px 20px 40px 0;
+}
+
+.pdt-admin-header {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	padding: 22px 26px;
+	background: #FFFFFF;
+	border: 1px solid #E2E8F0;
+	border-radius: 14px;
+	box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+	margin-bottom: 18px;
+}
+.pdt-admin-header__brand {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+.pdt-admin-header__brand h1 {
+	margin: 0 0 2px;
+	font-size: 22px;
+	font-weight: 700;
+	padding: 0;
+}
+.pdt-admin-header__brand p {
+	margin: 0;
+	color: #64748B;
+	font-size: 13px;
+}
+.pdt-admin-logo {
+	width: 46px;
+	height: 46px;
+	border-radius: 12px;
+	background: linear-gradient(135deg, #4F46E5, #06B6D4);
+	color: #FFFFFF;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.pdt-admin-header__meta {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.pdt-admin-badge {
+	display: inline-block;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: rgba(79, 70, 229, 0.1);
+	color: #4F46E5;
+	font-weight: 700;
+	font-size: 12px;
+}
+.pdt-admin-pill {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #EEF2FF;
+	color: #4338CA;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+/* Navigation Tabs */
+.pdt-admin-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 18px;
+}
+.pdt-admin-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 10px 15px;
+	border-radius: 10px;
+	background: #FFFFFF;
+	border: 1px solid #E2E8F0;
+	color: #475569;
+	font-weight: 600;
+	font-size: 13px;
+	text-decoration: none;
+	transition: all 0.2s ease;
+}
+.pdt-admin-tab:hover {
+	border-color: #4F46E5;
+	color: #4F46E5;
+}
+.pdt-admin-tab.is-active {
+	background: #4F46E5;
+	border-color: #4F46E5;
+	color: #FFFFFF;
+}
+
+/* Admin Cards */
+.pdt-admin-card {
+	background: #FFFFFF;
+	border: 1px solid #E2E8F0;
+	border-radius: 14px;
+	padding: 24px 26px;
+	margin-bottom: 18px;
+	box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+}
+.pdt-admin-card h2 {
+	margin-top: 0;
+	font-size: 17px;
+}
+.pdt-card-head-flex {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	margin-bottom: 14px;
+}
+
+/* Modules Grid & Toggle Switches */
+.pdt-modules-grid,
+.pdt-benefits-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+	gap: 16px;
+	margin-top: 18px;
+}
+.pdt-module-card,
+.pdt-benefit-card {
+	padding: 18px;
+	border: 1px solid #E2E8F0;
+	border-radius: 12px;
+	background: #F8FAFC;
+	transition: border-color 0.2s ease, background 0.2s ease;
+}
+.pdt-module-card.is-enabled {
+	background: #FFFFFF;
+	border-color: rgba(79, 70, 229, 0.4);
+}
+.pdt-module-card__head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 12px;
+}
+.pdt-module-card__icon,
+.pdt-benefit-card__icon {
+	width: 38px;
+	height: 38px;
+	border-radius: 10px;
+	background: rgba(79, 70, 229, 0.1);
+	color: #4F46E5;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.pdt-module-card h3,
+.pdt-benefit-card h3 {
+	margin: 10px 0 6px;
+	font-size: 15px;
+}
+.pdt-module-card p,
+.pdt-benefit-card p {
+	margin: 0;
+	color: #64748B;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+/* Toggle Switch */
+.pdt-switch {
+	position: relative;
+	display: inline-block;
+	width: 44px;
+	height: 24px;
+}
+.pdt-switch input {
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+.pdt-switch__slider {
+	position: absolute;
+	inset: 0;
+	background: #CBD5E1;
+	border-radius: 999px;
+	cursor: pointer;
+	transition: background 0.2s ease;
+}
+.pdt-switch__slider::before {
+	content: "";
+	position: absolute;
+	width: 18px;
+	height: 18px;
+	left: 3px;
+	top: 3px;
+	border-radius: 50%;
+	background: #FFFFFF;
+	transition: transform 0.2s ease;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.pdt-switch input:checked + .pdt-switch__slider {
+	background: #4F46E5;
+}
+.pdt-switch input:checked + .pdt-switch__slider::before {
+	transform: translateX(20px);
+}
+
+/* Guide & Author Section */
+.pdt-guide-steps {
+	margin: 12px 0 0 20px;
+	line-height: 1.8;
+	font-size: 14px;
+}
+.pdt-author-hero {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 22px;
+	padding-bottom: 22px;
+	border-bottom: 1px solid #E2E8F0;
+	margin-bottom: 22px;
+}
+.pdt-author-avatar {
+	width: 84px;
+	height: 84px;
+	border-radius: 20px;
+	background: linear-gradient(135deg, #4F46E5, #06B6D4);
+	color: #FFFFFF;
+	font-size: 28px;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+.pdt-author-info h2 {
+	margin: 6px 0 4px;
+	font-size: 24px;
+}
+.pdt-author-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 14px;
+}
+.pdt-author-actions .button-hero {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px !important;
+	line-height: 1.2 !important;
+	padding: 0 18px !important;
+}
+.pdt-author-meta-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 18px;
+}
+.pdt-author-meta-box {
+	padding: 18px;
+	background: #F8FAFC;
+	border: 1px solid #E2E8F0;
+	border-radius: 12px;
+}
+.pdt-author-meta-box h3 {
+	margin-top: 0;
+}
+.pdt-author-meta-box ul {
+	margin: 0;
+	padding-left: 18px;
+	line-height: 1.8;
+}
+.pdt-metabox-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 12px;
+}
+.pdt-admin-footer-actions {
+	margin-top: 12px;
+}
