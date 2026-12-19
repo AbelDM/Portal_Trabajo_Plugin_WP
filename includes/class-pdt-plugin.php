@@ -218,7 +218,6 @@ final class Plugin {
 			'applications' => Modules\Applications\Module::class,
 			'resumes'      => Modules\Resumes\Module::class,
 			'alerts'       => Modules\Alerts\Module::class,
-			'bookmarks'    => Modules\Bookmarks\Module::class,
 			'deadline'     => Modules\Deadline\Module::class,
 			'embed'        => Modules\Embed\Module::class,
 		);

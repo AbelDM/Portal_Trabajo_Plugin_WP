@@ -239,10 +239,14 @@ final class Installer {
 				'applications' => true,
 				'resumes'      => true,
 				'alerts'       => true,
-				'bookmarks'    => true,
 				'deadline'     => true,
 				'embed'        => true,
 			),
+			// Global Convocante Info.
+			'convocante_name'            => get_bloginfo( 'name' ),
+			'convocante_website'         => home_url( '/' ),
+			'convocante_info'            => '',
+			'convocante_logo_id'         => 0,
 			// Appearance & Full Style Customization.
 			'adapt_theme_colors'         => true,
 			'brand_color'                => '#2563EB',

@@ -2,8 +2,11 @@
 /**
  * Overridable template: Convocatoria Card.
  *
- * Clearly shows: Open/Closed status, publication date, Presencial/Virtual/Híbrido,
- * Job Type, Category, and quick action to view details.
+ * - Prominent Job Type badge
+ * - "Destacada" badge in the top-right corner
+ * - View counter (eye icon + count)
+ * - Uppercase "VER CONVOCATORIA" button
+ * - Proportional adaptive logo (no bookmarks button)
  *
  * Theme override path: your-theme/portal-de-trabajo/jobs/job-card.php
  *
@@ -18,6 +21,7 @@
 declare(strict_types=1);
 
 use PortalDeTrabajo\Icons;
+use PortalDeTrabajo\Modules\Jobs\Analytics;
 use PortalDeTrabajo\Modules\Jobs\Module;
 
 defined( 'ABSPATH' ) || exit;
@@ -25,12 +29,13 @@ defined( 'ABSPATH' ) || exit;
 $job_id       = $job->ID;
 $company_name = (string) ( $meta['company_name'] ?? get_bloginfo( 'name' ) );
 $position     = (string) ( $meta['position_name'] ?? '' );
-$code         = (string) ( $meta['code'] ?? '' );
 $location     = (string) ( $meta['location'] ?? '' );
 $modality     = (string) ( $meta['modality'] ?? 'onsite' );
 $featured     = ! empty( $meta['featured'] );
 $is_open      = Module::is_convocatoria_open( $job );
-$logo_url     = '';
+$views        = Analytics::get_job_views( $job_id );
+
+$logo_url = '';
 if ( ! empty( $meta['convocante_logo_id'] ) ) {
 	$logo_url = (string) wp_get_attachment_image_url( (int) $meta['convocante_logo_id'], 'medium' );
 } elseif ( ! empty( $meta['convocatoria_image_id'] ) ) {
@@ -38,14 +43,22 @@ if ( ! empty( $meta['convocante_logo_id'] ) ) {
 } else {
 	$logo_url = (string) get_the_post_thumbnail_url( $job_id, 'medium' );
 }
-$initials     = Module::get_company_initials( $company_name );
-$categories   = get_the_terms( $job_id, 'pdt_job_category' );
-$job_types    = get_the_terms( $job_id, 'pdt_job_type' );
-$permalink    = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id );
+
+$initials   = Module::get_company_initials( $company_name );
+$categories = get_the_terms( $job_id, 'pdt_job_category' );
+$job_types  = get_the_terms( $job_id, 'pdt_job_type' );
+$permalink  = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id );
 ?>
 <article class="pdt-job-card <?php echo $featured ? 'is-featured' : ''; ?> <?php echo ! $is_open ? 'is-expired' : ''; ?>" data-job-id="<?php echo esc_attr( (string) $job_id ); ?>">
+	<?php if ( $featured ) : ?>
+		<span class="pdt-badge pdt-badge--featured pdt-badge--featured-corner">
+			<?php Icons::render( 'sparkles', array( 'size' => 12 ) ); ?>
+			<?php esc_html_e( 'Destacada', 'portal-de-trabajo' ); ?>
+		</span>
+	<?php endif; ?>
+
 	<div class="pdt-convocante-logo-box pdt-convocante-logo-box--list">
-		<?php if ( is_string( $logo_url ) && '' !== $logo_url ) : ?>
+		<?php if ( '' !== $logo_url ) : ?>
 			<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( get_the_title( $job ) ); ?>" loading="lazy" />
 		<?php else : ?>
 			<span class="pdt-logo-fallback" aria-hidden="true"><?php echo esc_html( $initials ); ?></span>
@@ -66,32 +79,23 @@ $permalink    = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id )
 					?>
 				</span>
 			</div>
-
-			<div class="pdt-job-card__top-badges">
-				<span class="pdt-badge <?php echo $is_open ? 'pdt-badge--success' : 'pdt-badge--expired'; ?>">
-					<?php Icons::render( $is_open ? 'check-circle' : 'x-circle', array( 'size' => 12 ) ); ?>
-					<?php echo $is_open ? esc_html__( 'Solicitud Abierta', 'portal-de-trabajo' ) : esc_html__( 'Convocatoria Vencida', 'portal-de-trabajo' ); ?>
-				</span>
-
-				<?php if ( $featured ) : ?>
-					<span class="pdt-badge pdt-badge--featured">
-						<?php Icons::render( 'sparkles', array( 'size' => 12 ) ); ?>
-						<?php esc_html_e( 'Destacada', 'portal-de-trabajo' ); ?>
-					</span>
-				<?php endif; ?>
-			</div>
 		</div>
 
 		<div class="pdt-job-card__meta">
+			<?php if ( ! is_wp_error( $job_types ) && ! empty( $job_types ) ) : ?>
+				<?php foreach ( array_slice( $job_types, 0, 2 ) as $term ) : ?>
+					<span class="pdt-badge pdt-badge--job-type"><?php echo esc_html( $term->name ); ?></span>
+				<?php endforeach; ?>
+			<?php endif; ?>
+
+			<span class="pdt-badge <?php echo $is_open ? 'pdt-badge--success' : 'pdt-badge--expired'; ?>">
+				<?php Icons::render( $is_open ? 'check-circle' : 'x-circle', array( 'size' => 12 ) ); ?>
+				<?php echo $is_open ? esc_html__( 'Solicitud Abierta', 'portal-de-trabajo' ) : esc_html__( 'Convocatoria Vencida', 'portal-de-trabajo' ); ?>
+			</span>
+
 			<span class="pdt-badge pdt-badge--modality pdt-badge--<?php echo esc_attr( $modality ); ?>">
 				<?php echo esc_html( Module::get_modality_label( $modality ) ); ?>
 			</span>
-
-			<?php if ( ! is_wp_error( $job_types ) && ! empty( $job_types ) ) : ?>
-				<?php foreach ( array_slice( $job_types, 0, 2 ) as $term ) : ?>
-					<span class="pdt-badge pdt-badge--soft"><?php echo esc_html( $term->name ); ?></span>
-				<?php endforeach; ?>
-			<?php endif; ?>
 
 			<?php if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) : ?>
 				<span class="pdt-badge pdt-badge--category"><?php echo esc_html( $categories[0]->name ); ?></span>
@@ -107,28 +111,39 @@ $permalink    = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id )
 			<?php if ( ! empty( $meta['deadline'] ) ) : ?>
 				<span class="pdt-meta-item">
 					<?php Icons::render( 'calendar', array( 'size' => 14 ) ); ?>
-					<?php echo esc_html( sprintf( __( 'Cierre: %s', 'portal-de-trabajo' ), date_i18n( get_option( 'date_format' ), strtotime( (string) $meta['deadline'] ) ?: time() ) ) ); ?>
+					<?php
+					$dl_label = date_i18n( get_option( 'date_format' ), strtotime( (string) $meta['deadline'] ) ?: time() );
+					if ( ! empty( $meta['deadline_time'] ) ) {
+						$dl_label .= ' ' . (string) $meta['deadline_time'];
+					}
+					echo esc_html( sprintf( __( 'Cierre: %s', 'portal-de-trabajo' ), $dl_label ) );
+					?>
 				</span>
 			<?php endif; ?>
 		</div>
 	</div>
 
 	<div class="pdt-job-card__actions">
-		<span class="pdt-job-card__date">
-			<?php
-			printf(
-				/* translators: 1: Publication date, 2: Human time diff. */
-				esc_html__( 'Publicado el %1$s', 'portal-de-trabajo' ),
-				esc_html( get_the_date( '', $job ) )
-			);
-			?>
-		</span>
+		<div class="pdt-card-stats-row">
+			<span class="pdt-job-card__date">
+				<?php
+				printf(
+					/* translators: %s: Publication date. */
+					esc_html__( 'Publicado el %s', 'portal-de-trabajo' ),
+					esc_html( get_the_date( '', $job ) )
+				);
+				?>
+			</span>
+			<span class="pdt-views-pill" title="<?php esc_attr_e( 'Veces vista', 'portal-de-trabajo' ); ?>">
+				<?php Icons::render( 'eye', array( 'size' => 14 ) ); ?>
+				<span><?php echo esc_html( number_format_i18n( $views ) ); ?></span>
+			</span>
+		</div>
 
 		<?php if ( empty( $is_preview ) ) : ?>
 			<div class="pdt-job-card__btns">
-				<?php do_action( 'pdt_job_card_actions', $job_id, 'pdt_job' ); ?>
-				<a href="<?php echo esc_url( $permalink ); ?>" class="pdt-btn pdt-btn--primary pdt-btn--sm">
-					<span><?php esc_html_e( 'Ver convocatoria', 'portal-de-trabajo' ); ?></span>
+				<a href="<?php echo esc_url( $permalink ); ?>" class="pdt-btn pdt-btn--primary pdt-btn--sm pdt-btn--upper">
+					<span><?php esc_html_e( 'VER CONVOCATORIA', 'portal-de-trabajo' ); ?></span>
 					<?php Icons::render( 'arrow-right', array( 'size' => 14 ) ); ?>
 				</a>
 			</div>

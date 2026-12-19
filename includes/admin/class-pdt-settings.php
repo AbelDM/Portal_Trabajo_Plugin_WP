@@ -71,6 +71,10 @@ final class Settings {
 			return;
 		}
 
+		if ( str_contains( $hook_suffix, 'pdt-settings' ) ) {
+			wp_enqueue_media();
+		}
+
 		if ( file_exists( PDT_PATH . 'assets/css/pdt-admin.css' ) ) {
 			wp_enqueue_style( 'pdt-admin', PDT_URL . 'assets/css/pdt-admin.css', array(), PDT_VERSION );
 		}
@@ -108,7 +112,11 @@ final class Settings {
 			exit;
 		}
 
-		// 1. General.
+		// 1. General & Global Convocante.
+		$merged['convocante_name']            = sanitize_text_field( (string) ( $raw_input['convocante_name'] ?? get_bloginfo( 'name' ) ) );
+		$merged['convocante_website']         = esc_url_raw( (string) ( $raw_input['convocante_website'] ?? '' ) );
+		$merged['convocante_info']            = wp_kses_post( (string) ( $raw_input['convocante_info'] ?? '' ) );
+		$merged['convocante_logo_id']         = absint( $raw_input['convocante_logo_id'] ?? 0 );
 		$merged['default_view_mode']          = in_array( $raw_input['default_view_mode'] ?? 'list', array( 'list', 'grid' ), true ) ? (string) $raw_input['default_view_mode'] : 'list';
 		$merged['jobs_per_page']              = max( 1, min( 60, absint( $raw_input['jobs_per_page'] ?? 12 ) ) );
 		$merged['job_duration_days']          = max( 1, min( 365, absint( $raw_input['job_duration_days'] ?? 30 ) ) );
@@ -157,7 +165,7 @@ final class Settings {
 		$merged['style_card_radius']       = (string) max( 0, min( 32, absint( $raw_input['style_card_radius'] ?? 14 ) ) );
 
 		// 3. Módulos.
-		$module_keys       = array( 'applications', 'resumes', 'alerts', 'bookmarks', 'deadline', 'embed' );
+		$module_keys       = array( 'applications', 'resumes', 'alerts', 'deadline', 'embed' );
 		$submitted_mods    = isset( $raw_input['modules'] ) && is_array( $raw_input['modules'] ) ? $raw_input['modules'] : array();
 		$merged['modules'] = array();
 		foreach ( $module_keys as $key ) {
@@ -225,7 +233,6 @@ final class Settings {
 			'applications' => array( 'title' => __( 'Postulaciones y Dashboard', 'portal-de-trabajo' ), 'desc' => __( 'Formulario web, subida de CV, dashboard de candidaturas y CSV.', 'portal-de-trabajo' ), 'icon' => 'inbox' ),
 			'resumes'      => array( 'title' => __( 'Gestor de Currículums', 'portal-de-trabajo' ), 'desc' => __( 'Gestión de CVs enviados por postulantes y privacidad.', 'portal-de-trabajo' ), 'icon' => 'graduation-cap' ),
 			'alerts'       => array( 'title' => __( 'Alertas de Convocatorias', 'portal-de-trabajo' ), 'desc' => __( 'Suscripción por correo con envíos automáticos WP-Cron.', 'portal-de-trabajo' ), 'icon' => 'bell' ),
-			'bookmarks'    => array( 'title' => __( 'Favoritos y Notas', 'portal-de-trabajo' ), 'desc' => __( 'Guarda convocatorias y CVs favoritos con notas.', 'portal-de-trabajo' ), 'icon' => 'bookmark' ),
 			'deadline'     => array( 'title' => __( 'Fechas Límite', 'portal-de-trabajo' ), 'desc' => __( 'Cierre automático al vencer y estado Abierta / Vencida.', 'portal-de-trabajo' ), 'icon' => 'calendar' ),
 			'embed'        => array( 'title' => __( 'Widget Embebible', 'portal-de-trabajo' ), 'desc' => __( 'Generador [pdt_widget_generator] para sitios externos.', 'portal-de-trabajo' ), 'icon' => 'code' ),
 		);
@@ -235,7 +242,6 @@ final class Settings {
 			array( 'code' => '[pdt_job_applications]', 'desc' => __( 'Dashboard frontend de candidaturas con calificación, notas y exportación CSV.', 'portal-de-trabajo' ) ),
 			array( 'code' => '[pdt_submit_resume]', 'desc' => __( 'Formulario de envío de currículum para postulantes.', 'portal-de-trabajo' ) ),
 			array( 'code' => '[pdt_resumes]', 'desc' => __( 'Directorio AJAX de currículums.', 'portal-de-trabajo' ) ),
-			array( 'code' => '[pdt_my_bookmarks]', 'desc' => __( 'Convocatorias y CVs guardados en favoritos.', 'portal-de-trabajo' ) ),
 			array( 'code' => '[pdt_widget_generator]', 'desc' => __( 'Generador de widget embebible para webs externas.', 'portal-de-trabajo' ) ),
 		);
 		?>
@@ -272,6 +278,42 @@ final class Settings {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="pdt-admin-form">
 				<input type="hidden" name="action" value="pdt_save_settings" />
 				<?php wp_nonce_field( 'pdt_save_settings', 'pdt_settings_nonce' ); ?>
+
+				<!-- SECTION 0: Información del Convocante (Global) -->
+				<?php
+				$g_logo_id  = absint( $s['convocante_logo_id'] ?? 0 );
+				$g_logo_url = $g_logo_id > 0 ? (string) wp_get_attachment_image_url( $g_logo_id, 'medium' ) : '';
+				?>
+				<div id="pdt-sec-convocante" class="pdt-admin-card" style="margin-bottom:16px;">
+					<h2><?php esc_html_e( 'Información del Convocante (Global para todas las convocatorias)', 'portal-de-trabajo' ); ?></h2>
+					<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;padding:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;">
+						<input type="hidden" id="pdt_global_conv_logo_id" name="pdt[convocante_logo_id]" value="<?php echo esc_attr( (string) $g_logo_id ); ?>" />
+						<div id="pdt_global_conv_logo_preview">
+							<?php if ( '' !== $g_logo_url ) : ?>
+								<img src="<?php echo esc_url( $g_logo_url ); ?>" alt="" style="max-width:160px;max-height:70px;width:auto;height:auto;object-fit:contain;border-radius:8px;border:1px solid #CBD5E1;background:#FFF;padding:4px;display:block;" />
+							<?php endif; ?>
+						</div>
+						<div>
+							<strong style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Logo del convocante', 'portal-de-trabajo' ); ?></strong>
+							<button type="button" class="button button-secondary" data-pdt-media-upload="#pdt_global_conv_logo_id" data-pdt-media-preview="#pdt_global_conv_logo_preview"><?php esc_html_e( 'Subir / Cambiar logo', 'portal-de-trabajo' ); ?></button>
+							<button type="button" class="button button-link-delete" data-pdt-media-remove="#pdt_global_conv_logo_id" data-pdt-media-preview="#pdt_global_conv_logo_preview" <?php echo '' === $g_logo_url ? 'style="display:none;"' : ''; ?>><?php esc_html_e( 'Quitar', 'portal-de-trabajo' ); ?></button>
+						</div>
+					</div>
+					<div class="pdt-compact-fields" style="margin-bottom:12px;">
+						<div class="pdt-cf-row">
+							<label><?php esc_html_e( 'Nombre de la entidad / convocante', 'portal-de-trabajo' ); ?></label>
+							<input type="text" name="pdt[convocante_name]" value="<?php echo esc_attr( (string) ( $s['convocante_name'] ?? get_bloginfo( 'name' ) ) ); ?>" />
+						</div>
+						<div class="pdt-cf-row">
+							<label><?php esc_html_e( 'Sitio web del convocante', 'portal-de-trabajo' ); ?></label>
+							<input type="url" name="pdt[convocante_website]" value="<?php echo esc_attr( (string) ( $s['convocante_website'] ?? '' ) ); ?>" placeholder="https://" />
+						</div>
+					</div>
+					<div class="pdt-cf-row">
+						<label><?php esc_html_e( 'Descripción del convocante', 'portal-de-trabajo' ); ?></label>
+						<textarea name="pdt[convocante_info]" rows="3" style="width:100%;border-radius:7px;border:1px solid #CBD5E1;padding:8px;"><?php echo esc_textarea( (string) ( $s['convocante_info'] ?? '' ) ); ?></textarea>
+					</div>
+				</div>
 
 				<!-- SECTION 1: General -->
 				<div id="pdt-sec-general" class="pdt-compact-settings-grid" style="margin-bottom:16px;">
@@ -567,10 +609,6 @@ final class Settings {
 							<a href="tel:+51994447715" class="button button-secondary button-hero">
 								<?php Icons::render( 'phone', array( 'size' => 16 ) ); ?>
 								<span>+51 994447715</span>
-							</a>
-							<a href="https://github.com/AbelDM/Portal_Trabajo_Plugin_WP" target="_blank" rel="noopener noreferrer" class="button button-secondary button-hero">
-								<?php Icons::render( 'code', array( 'size' => 16 ) ); ?>
-								<span>GitHub</span>
 							</a>
 						</div>
 					</div>

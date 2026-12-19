@@ -2,15 +2,6 @@
 /**
  * Overridable template: Single Convocatoria View.
  *
- * - Main column: Full-width Puesto o servicio, Descripción, Objetivo y alcance,
- *   Perfil requerido, Con experiencia en, Conocimiento y capacidad técnica (opcional),
- *   Condiciones del servicio, Campos personalizados, Acerca del convocante.
- * - Right sidebar:
- *   1) Modalidad / Duración / Localización
- *   2) Documentos descargables (ABOVE Postulación y enlaces)
- *   3) Postulación y enlaces (Prominent Deadline, Large Email, Highlighted Subject, Share: Facebook, Instagram, X, WhatsApp, LinkedIn, Email)
- *   4) Imagen / Afiche thumbnail (BELOW Postulación y enlaces) with click-to-zoom Lightbox
- *
  * Theme override path: your-theme/portal-de-trabajo/jobs/single-job.php
  *
  * @var \WP_Post             $job
@@ -23,22 +14,29 @@
 declare(strict_types=1);
 
 use PortalDeTrabajo\Icons;
+use PortalDeTrabajo\Modules\Jobs\Analytics;
 use PortalDeTrabajo\Modules\Jobs\Module;
 use PortalDeTrabajo\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
-$job_id       = $job->ID;
-$permalink    = (string) get_permalink( $job_id );
-$title        = get_the_title( $job );
-$is_open      = Module::is_convocatoria_open( $job );
-$modality     = (string) ( $meta['modality'] ?? 'onsite' );
-$position     = (string) ( $meta['position_name'] ?? '' );
-$location     = (string) ( $meta['location'] ?? '' );
-$duration     = (string) ( $meta['duration'] ?? '' );
-$deadline_raw = (string) ( $meta['deadline'] ?? '' );
-$deadline_fmt = '' !== $deadline_raw && strtotime( $deadline_raw ) ? date_i18n( get_option( 'date_format' ), (int) strtotime( $deadline_raw ) ) : '';
-$salary_text  = Module::format_salary( $meta );
+$job_id        = $job->ID;
+$permalink     = (string) get_permalink( $job_id );
+$title         = get_the_title( $job );
+$is_open       = Module::is_convocatoria_open( $job );
+$featured      = ! empty( $meta['featured'] );
+$modality      = (string) ( $meta['modality'] ?? 'onsite' );
+$position      = (string) ( $meta['position_name'] ?? '' );
+$location      = (string) ( $meta['location'] ?? '' );
+$duration      = (string) ( $meta['duration'] ?? '' );
+$deadline_raw  = (string) ( $meta['deadline'] ?? '' );
+$deadline_time = trim( (string) ( $meta['deadline_time'] ?? '' ) );
+$deadline_fmt  = '' !== $deadline_raw && strtotime( $deadline_raw ) ? date_i18n( get_option( 'date_format' ), (int) strtotime( $deadline_raw ) ) : '';
+if ( '' !== $deadline_fmt && '' !== $deadline_time ) {
+	$deadline_fmt .= ' · ' . $deadline_time;
+}
+$salary_text = Module::format_salary( $meta );
+$views       = Analytics::get_job_views( $job_id );
 
 $tags       = get_the_terms( $job_id, 'pdt_job_tag' );
 $types      = get_the_terms( $job_id, 'pdt_job_type' );
@@ -50,7 +48,7 @@ $banner_id       = $attached_img_id > 0 ? $attached_img_id : (int) get_post_thum
 $banner_thumb    = $banner_id > 0 ? (string) wp_get_attachment_image_url( $banner_id, 'medium_large' ) : '';
 $banner_full_url = $banner_id > 0 ? (string) wp_get_attachment_image_url( $banner_id, 'full' ) : '';
 
-// Convocante logo (uncropped natural ratio).
+// Convocante logo from Global Settings (uncropped natural ratio).
 $conv_logo_id  = (int) ( $meta['convocante_logo_id'] ?? 0 );
 $conv_logo_url = $conv_logo_id > 0 ? (string) wp_get_attachment_image_url( $conv_logo_id, 'medium' ) : '';
 
@@ -63,9 +61,20 @@ $custom_fields = is_array( $meta['custom_fields'] ?? null ) ? $meta['custom_fiel
 
 $apply_method = (string) ( $meta['application_method'] ?? 'form' );
 $app_email    = (string) ( $meta['application_email'] ?? '' );
+$app_cc_email = (string) ( $meta['application_cc_email'] ?? '' );
 $app_phone    = (string) ( $meta['application_phone'] ?? '' );
 $app_subject  = (string) ( $meta['application_subject'] ?? '' );
 $linkedin     = (string) ( $meta['linkedin_url'] ?? '' );
+
+// Build mailto query with optional CC and subject.
+$mailto_params = array();
+if ( '' !== $app_cc_email ) {
+	$mailto_params['cc'] = $app_cc_email;
+}
+if ( '' !== $app_subject ) {
+	$mailto_params['subject'] = $app_subject;
+}
+$mailto_href = 'mailto:' . rawurlencode( $app_email ) . ( ! empty( $mailto_params ) ? '?' . http_build_query( $mailto_params, '', '&', PHP_QUERY_RFC3986 ) : '' );
 
 $convocante_name = (string) ( $meta['company_name'] ?? get_bloginfo( 'name' ) );
 $convocante_web  = (string) ( $meta['company_website'] ?? '' );
@@ -79,15 +88,24 @@ $share_li   = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlenc
 $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlencode( $title . "\n" . $permalink );
 ?>
 <div class="pdt-wrap pdt-single-job <?php echo esc_attr( $scheme_class ); ?> <?php echo ! $is_open ? 'is-expired-view' : ''; ?>">
-	<!-- Top Back Bar -->
+	<!-- Top Back & Views Counter Bar -->
 	<div class="pdt-single-topbar">
 		<a href="<?php echo esc_url( $back_url ); ?>" class="pdt-back-link">
 			<?php Icons::render( 'arrow-left', array( 'size' => 16 ) ); ?>
 			<span><?php esc_html_e( 'Volver a convocatorias', 'portal-de-trabajo' ); ?></span>
 		</a>
-		<div class="pdt-single-job__header-actions">
-			<?php do_action( 'pdt_job_card_actions', $job_id, 'pdt_job' ); ?>
-		</div>
+		<span class="pdt-views-pill pdt-views-pill--lg" title="<?php esc_attr_e( 'Veces vista', 'portal-de-trabajo' ); ?>">
+			<?php Icons::render( 'eye', array( 'size' => 15 ) ); ?>
+			<span>
+				<?php
+				printf(
+					/* translators: %s: Formatted views count. */
+					esc_html( _n( '%s vista', '%s vistas', $views, 'portal-de-trabajo' ) ),
+					esc_html( number_format_i18n( $views ) )
+				);
+				?>
+			</span>
+		</span>
 	</div>
 
 	<?php if ( ! $is_open ) : ?>
@@ -99,6 +117,13 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 
 	<!-- 1. LinkedIn-style Header Card -->
 	<header class="pdt-card-surface pdt-li-header">
+		<?php if ( $featured ) : ?>
+			<span class="pdt-badge pdt-badge--featured pdt-badge--featured-corner">
+				<?php Icons::render( 'sparkles', array( 'size' => 12 ) ); ?>
+				<?php esc_html_e( 'Destacada', 'portal-de-trabajo' ); ?>
+			</span>
+		<?php endif; ?>
+
 		<div class="pdt-li-header__org">
 			<div class="pdt-convocante-logo-box pdt-convocante-logo-box--sm">
 				<?php if ( '' !== $conv_logo_url ) : ?>
@@ -128,6 +153,12 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 		<h2 class="pdt-single-title"><?php echo esc_html( $title ); ?></h2>
 
 		<div class="pdt-li-pills">
+			<?php if ( ! is_wp_error( $types ) && ! empty( $types ) ) : ?>
+				<?php foreach ( $types as $t ) : ?>
+					<span class="pdt-badge pdt-badge--job-type"><?php echo esc_html( $t->name ); ?></span>
+				<?php endforeach; ?>
+			<?php endif; ?>
+
 			<span class="pdt-badge <?php echo $is_open ? 'pdt-badge--success' : 'pdt-badge--expired'; ?>">
 				<?php Icons::render( $is_open ? 'check-circle' : 'x-circle', array( 'size' => 13 ) ); ?>
 				<?php echo $is_open ? esc_html__( 'Solicitud Abierta', 'portal-de-trabajo' ) : esc_html__( 'Convocatoria Vencida', 'portal-de-trabajo' ); ?>
@@ -137,12 +168,6 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 				<?php Icons::render( 'briefcase', array( 'size' => 12 ) ); ?>
 				<?php echo esc_html( Module::get_modality_label( $modality ) ); ?>
 			</span>
-
-			<?php if ( ! is_wp_error( $types ) && ! empty( $types ) ) : ?>
-				<?php foreach ( $types as $t ) : ?>
-					<span class="pdt-badge pdt-badge--soft"><?php echo esc_html( $t->name ); ?></span>
-				<?php endforeach; ?>
-			<?php endif; ?>
 
 			<?php if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) : ?>
 				<?php foreach ( $categories as $c ) : ?>
@@ -203,6 +228,14 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 					</section>
 				<?php endif; ?>
 
+				<!-- Funciones principales -->
+				<?php if ( ! empty( $meta['main_functions'] ) ) : ?>
+					<section class="pdt-li-section">
+						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Funciones principales', 'portal-de-trabajo' ); ?></h3>
+						<div><?php echo wp_kses_post( wpautop( (string) $meta['main_functions'] ) ); ?></div>
+					</section>
+				<?php endif; ?>
+
 				<!-- Con experiencia en -->
 				<?php if ( ! empty( $meta['experience_in'] ) ) : ?>
 					<section class="pdt-li-section">
@@ -211,7 +244,7 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 					</section>
 				<?php endif; ?>
 
-				<!-- Conocimiento y capacidad técnica en (opcional) -->
+				<!-- Conocimiento y capacidad técnica en -->
 				<?php if ( ! empty( $meta['technical_knowledge'] ) ) : ?>
 					<section class="pdt-li-section">
 						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Conocimiento y capacidad técnica en', 'portal-de-trabajo' ); ?></h3>
@@ -227,14 +260,7 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 					</section>
 				<?php endif; ?>
 
-				<!-- Legacy compatibility sections -->
-				<?php if ( ! empty( $meta['requirements'] ) ) : ?>
-					<section class="pdt-li-section">
-						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Requisitos', 'portal-de-trabajo' ); ?></h3>
-						<div><?php echo wp_kses_post( wpautop( (string) $meta['requirements'] ) ); ?></div>
-					</section>
-				<?php endif; ?>
-
+				<!-- Documentos a presentar -->
 				<?php if ( ! empty( $meta['documents_to_submit'] ) ) : ?>
 					<section class="pdt-li-section">
 						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Documentos a presentar', 'portal-de-trabajo' ); ?></h3>
@@ -251,7 +277,7 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 				<?php endforeach; ?>
 			</article>
 
-			<!-- Acerca del convocante -->
+			<!-- Acerca del convocante (from Global Settings) -->
 			<section class="pdt-card-surface pdt-convocante-card">
 				<h3 class="pdt-li-section__title" style="margin-bottom:14px;"><?php esc_html_e( 'Acerca del convocante', 'portal-de-trabajo' ); ?></h3>
 				<div class="pdt-convocante-card__head">
@@ -355,7 +381,7 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 						<?php endif; ?>
 
 						<?php if ( in_array( $apply_method, array( 'email_info', 'both' ), true ) || ! has_action( 'pdt_single_job_application_section' ) ) : ?>
-							<?php if ( '' !== $app_email || '' !== $app_subject || '' !== $app_phone ) : ?>
+							<?php if ( '' !== $app_email || '' !== $app_cc_email || '' !== $app_subject || '' !== $app_phone ) : ?>
 								<div class="pdt-email-apply-box">
 									<div class="pdt-email-apply-box__head">
 										<?php Icons::render( 'mail', array( 'size' => 16 ) ); ?>
@@ -364,12 +390,24 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 									<?php if ( '' !== $app_email ) : ?>
 										<div class="pdt-email-prominent">
 											<span class="pdt-spec-label"><?php esc_html_e( 'Correo a postular', 'portal-de-trabajo' ); ?></span>
-											<a class="pdt-email-prominent__link" href="mailto:<?php echo esc_attr( $app_email ); ?><?php echo '' !== $app_subject ? '?subject=' . rawurlencode( $app_subject ) : ''; ?>">
+											<a class="pdt-email-prominent__link" href="<?php echo esc_url( $mailto_href ); ?>">
 												<?php echo esc_html( $app_email ); ?>
 											</a>
 											<button type="button" class="pdt-btn pdt-btn--secondary pdt-btn--xs" data-pdt-copy-link="<?php echo esc_attr( $app_email ); ?>">
 												<?php Icons::render( 'copy', array( 'size' => 13 ) ); ?>
 												<span><?php esc_html_e( 'Copiar correo', 'portal-de-trabajo' ); ?></span>
+											</button>
+										</div>
+									<?php endif; ?>
+									<?php if ( '' !== $app_cc_email ) : ?>
+										<div class="pdt-email-prominent">
+											<span class="pdt-spec-label"><?php esc_html_e( 'Con copia al correo (CC)', 'portal-de-trabajo' ); ?></span>
+											<a class="pdt-email-prominent__link" href="mailto:<?php echo esc_attr( $app_cc_email ); ?>">
+												<?php echo esc_html( $app_cc_email ); ?>
+											</a>
+											<button type="button" class="pdt-btn pdt-btn--secondary pdt-btn--xs" data-pdt-copy-link="<?php echo esc_attr( $app_cc_email ); ?>">
+												<?php Icons::render( 'copy', array( 'size' => 13 ) ); ?>
+												<span><?php esc_html_e( 'Copiar CC', 'portal-de-trabajo' ); ?></span>
 											</button>
 										</div>
 									<?php endif; ?>
@@ -409,7 +447,7 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 					<?php endforeach; ?>
 				</div>
 
-				<!-- Share Buttons (Copy, WhatsApp, Facebook, Instagram, X, LinkedIn, Email) -->
+				<!-- Share Buttons -->
 				<div class="pdt-share-box">
 					<span class="pdt-share-box__label"><?php esc_html_e( 'Compartir convocatoria:', 'portal-de-trabajo' ); ?></span>
 					<div class="pdt-share-box__btns">
@@ -427,7 +465,7 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 				</div>
 			</div>
 
-			<!-- D. Imagen / Afiche de la convocatoria (BELOW Postulación y enlaces, thumbnail + click to zoom) -->
+			<!-- D. Imagen / Afiche de la convocatoria (BELOW Postulación y enlaces) -->
 			<?php if ( '' !== $banner_thumb ) : ?>
 				<div class="pdt-card-surface pdt-poster-card">
 					<button type="button" class="pdt-poster-thumb-btn" data-pdt-open-modal="pdt-poster-lightbox" aria-label="<?php esc_attr_e( 'Ampliar imagen de la convocatoria', 'portal-de-trabajo' ); ?>">
@@ -439,7 +477,6 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 					</button>
 				</div>
 
-				<!-- Full-size Image Lightbox Modal -->
 				<div class="pdt-modal pdt-lightbox-modal" id="pdt-poster-lightbox" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( $title ); ?>" hidden>
 					<div class="pdt-modal__backdrop" data-pdt-close-modal></div>
 					<div class="pdt-lightbox-dialog">

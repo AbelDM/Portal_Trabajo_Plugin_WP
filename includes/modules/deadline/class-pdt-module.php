@@ -68,7 +68,9 @@ final class Module {
 			);
 		}
 
-		$deadline_ts = strtotime( $deadline . ' 23:59:59' );
+		$dl_time     = trim( (string) get_post_meta( $job_id, '_pdt_application_deadline_time', true ) );
+		$time_str    = '' !== $dl_time ? $dl_time . ':00' : '23:59:59';
+		$deadline_ts = strtotime( $deadline . ' ' . $time_str );
 		if ( false === $deadline_ts ) {
 			return array(
 				'has_deadline' => false,
