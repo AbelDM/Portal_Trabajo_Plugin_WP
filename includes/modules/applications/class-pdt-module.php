@@ -294,6 +294,13 @@ final class Module {
 			}
 		}
 
+		// Handle optional external CV link (Google Drive, Dropbox, OneDrive, etc.).
+		$cv_link_raw = isset( $_POST['application_cv_link'] ) ? trim( wp_unslash( (string) $_POST['application_cv_link'] ) ) : '';
+		$cv_link     = '' !== $cv_link_raw ? esc_url_raw( $cv_link_raw, array( 'http', 'https' ) ) : '';
+		if ( '' !== $cv_link_raw && '' === $cv_link ) {
+			wp_send_json_error( array( 'message' => __( 'Ingresa un enlace válido para tu CV (debe comenzar con http:// o https://).', 'portal-de-trabajo' ) ), 400 );
+		}
+
 		// Handle protected CV file upload.
 		$cv_file_name = '';
 		$cv_orig_name = '';
@@ -330,6 +337,9 @@ final class Module {
 
 		if ( $resume_id > 0 ) {
 			update_post_meta( $app_id, '_pdt_resume_id', $resume_id );
+		}
+		if ( '' !== $cv_link ) {
+			update_post_meta( $app_id, '_pdt_cv_link', $cv_link );
 		}
 		if ( '' !== $cv_file_name ) {
 			update_post_meta( $app_id, '_pdt_cv_file', $cv_file_name );
@@ -614,16 +624,18 @@ final class Module {
 				__( 'Correo', 'portal-de-trabajo' ),
 				__( 'Estado', 'portal-de-trabajo' ),
 				__( 'Calificación (1-5)', 'portal-de-trabajo' ),
+				__( 'Enlace CV', 'portal-de-trabajo' ),
 				__( 'Mensaje', 'portal-de-trabajo' ),
 				__( 'Notas privadas', 'portal-de-trabajo' ),
 			)
 		);
 
 		foreach ( $applications as $app ) {
-			$email  = (string) get_post_meta( $app->ID, '_pdt_candidate_email', true );
-			$rating = (int) get_post_meta( $app->ID, '_pdt_rating', true );
-			$notes  = (string) get_post_meta( $app->ID, '_pdt_private_notes', true );
-			$status = $statuses[ $app->post_status ] ?? $app->post_status;
+			$email   = (string) get_post_meta( $app->ID, '_pdt_candidate_email', true );
+			$rating  = (int) get_post_meta( $app->ID, '_pdt_rating', true );
+			$notes   = (string) get_post_meta( $app->ID, '_pdt_private_notes', true );
+			$cv_link = (string) get_post_meta( $app->ID, '_pdt_cv_link', true );
+			$status  = $statuses[ $app->post_status ] ?? $app->post_status;
 
 			fputcsv(
 				$output,
@@ -635,6 +647,7 @@ final class Module {
 					self::escape_csv_cell( $email ),
 					self::escape_csv_cell( $status ),
 					$rating,
+					self::escape_csv_cell( $cv_link ),
 					self::escape_csv_cell( wp_strip_all_tags( $app->post_content ) ),
 					self::escape_csv_cell( $notes ),
 				)
@@ -833,10 +846,11 @@ final class Module {
 						<?php else : ?>
 							<?php foreach ( $all_apps as $app ) : ?>
 								<?php
-								$email  = (string) get_post_meta( $app->ID, '_pdt_candidate_email', true );
-								$rating = (int) get_post_meta( $app->ID, '_pdt_rating', true );
-								$cv     = (string) get_post_meta( $app->ID, '_pdt_cv_file', true );
-								$dl_url = '' !== $cv ? wp_nonce_url( admin_url( 'admin-ajax.php?action=pdt_download_cv&app_id=' . $app->ID ), 'pdt_download_cv', 'nonce' ) : '';
+								$email   = (string) get_post_meta( $app->ID, '_pdt_candidate_email', true );
+								$rating  = (int) get_post_meta( $app->ID, '_pdt_rating', true );
+								$cv      = (string) get_post_meta( $app->ID, '_pdt_cv_file', true );
+								$cv_link = (string) get_post_meta( $app->ID, '_pdt_cv_link', true );
+								$dl_url  = '' !== $cv ? wp_nonce_url( admin_url( 'admin-ajax.php?action=pdt_download_cv&app_id=' . $app->ID ), 'pdt_download_cv', 'nonce' ) : '';
 								?>
 								<tr>
 									<td><strong><?php echo esc_html( $app->post_title ); ?></strong><br /><small><?php echo esc_html( $email ); ?></small></td>
@@ -846,7 +860,11 @@ final class Module {
 									<td>
 										<?php if ( '' !== $dl_url ) : ?>
 											<a href="<?php echo esc_url( $dl_url ); ?>" class="button button-small"><?php esc_html_e( 'Descargar CV', 'portal-de-trabajo' ); ?></a>
-										<?php else : ?>
+										<?php endif; ?>
+										<?php if ( '' !== $cv_link ) : ?>
+											<a href="<?php echo esc_url( $cv_link ); ?>" target="_blank" rel="noopener noreferrer" class="button button-small"><?php esc_html_e( 'Ver enlace CV', 'portal-de-trabajo' ); ?></a>
+										<?php endif; ?>
+										<?php if ( '' === $dl_url && '' === $cv_link ) : ?>
 											—
 										<?php endif; ?>
 									</td>
@@ -899,15 +917,20 @@ final class Module {
 			$rating = (int) get_post_meta( $post_id, '_pdt_rating', true );
 			echo esc_html( str_repeat( '★', $rating ) . str_repeat( '☆', max( 0, 5 - $rating ) ) );
 		} elseif ( 'pdt_app_cv' === $column ) {
-			$cv = (string) get_post_meta( $post_id, '_pdt_cv_file', true );
+			$cv      = (string) get_post_meta( $post_id, '_pdt_cv_file', true );
+			$cv_link = (string) get_post_meta( $post_id, '_pdt_cv_link', true );
 			if ( '' !== $cv ) {
 				$dl_url = wp_nonce_url(
 					admin_url( 'admin-ajax.php?action=pdt_download_cv&app_id=' . $post_id ),
 					'pdt_download_cv',
 					'nonce'
 				);
-				printf( '<a class="button button-small" href="%s">%s</a>', esc_url( $dl_url ), esc_html__( 'Descargar CV', 'portal-de-trabajo' ) );
-			} else {
+				printf( '<a class="button button-small" href="%s">%s</a> ', esc_url( $dl_url ), esc_html__( 'Descargar CV', 'portal-de-trabajo' ) );
+			}
+			if ( '' !== $cv_link ) {
+				printf( '<a class="button button-small" href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url( $cv_link ), esc_html__( 'Enlace CV', 'portal-de-trabajo' ) );
+			}
+			if ( '' === $cv && '' === $cv_link ) {
 				echo '—';
 			}
 		}
@@ -961,6 +984,7 @@ final class Module {
 		$rating   = (int) get_post_meta( $post->ID, '_pdt_rating', true );
 		$notes    = (string) get_post_meta( $post->ID, '_pdt_private_notes', true );
 		$cv_file  = (string) get_post_meta( $post->ID, '_pdt_cv_file', true );
+		$cv_link  = (string) get_post_meta( $post->ID, '_pdt_cv_link', true );
 		$statuses = Post_Types::get_application_statuses();
 		?>
 		<p><strong><?php esc_html_e( 'Oferta:', 'portal-de-trabajo' ); ?></strong> <?php echo esc_html( get_the_title( $post->post_parent ) ); ?></p>
@@ -989,6 +1013,15 @@ final class Module {
 			<p>
 				<a href="<?php echo esc_url( $dl_url ); ?>" class="button button-secondary">
 					<?php esc_html_e( 'Descargar CV adjunto (protegido)', 'portal-de-trabajo' ); ?>
+				</a>
+			</p>
+		<?php endif; ?>
+
+		<?php if ( '' !== $cv_link ) : ?>
+			<p>
+				<strong><?php esc_html_e( 'Enlace de CV:', 'portal-de-trabajo' ); ?></strong>
+				<a href="<?php echo esc_url( $cv_link ); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="margin-left:6px;">
+					<?php esc_html_e( 'Abrir enlace externo del CV', 'portal-de-trabajo' ); ?>
 				</a>
 			</p>
 		<?php endif; ?>

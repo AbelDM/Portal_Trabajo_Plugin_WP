@@ -122,6 +122,10 @@ final class Settings {
 		$merged['job_duration_days']          = max( 1, min( 365, absint( $raw_input['job_duration_days'] ?? 30 ) ) );
 		$merged['job_default_currency']       = strtoupper( sanitize_text_field( (string) ( $raw_input['job_default_currency'] ?? 'PEN' ) ) );
 		$merged['job_enable_salary_fields']   = ! empty( $raw_input['job_enable_salary_fields'] );
+		$merged['show_vacancies']             = ! empty( $raw_input['show_vacancies'] );
+		$merged['docs_section_title']         = sanitize_text_field( (string) ( $raw_input['docs_section_title'] ?? 'Documentos importantes' ) ) ?: 'Documentos importantes';
+		$merged['terms_url']                  = esc_url_raw( trim( (string) ( $raw_input['terms_url'] ?? '' ) ) );
+		$merged['terms_label']                = sanitize_text_field( (string) ( $raw_input['terms_label'] ?? 'Términos y Condiciones de Empleo' ) ) ?: 'Términos y Condiciones de Empleo';
 		$merged['job_enable_json_ld']         = ! empty( $raw_input['job_enable_json_ld'] );
 		$merged['job_rss_enabled']            = ! empty( $raw_input['job_rss_enabled'] );
 		$merged['deadline_closing_soon_days'] = max( 1, min( 30, absint( $raw_input['deadline_closing_soon_days'] ?? 5 ) ) );
@@ -156,6 +160,16 @@ final class Settings {
 		$merged['style_btn_text']          = sanitize_hex_color( (string) ( $raw_input['style_btn_text'] ?? '#FFFFFF' ) ) ?: '#FFFFFF';
 		$merged['style_btn_hover_bg']      = self::sanitize_optional_hex( (string) ( $raw_input['style_btn_hover_bg'] ?? '' ) );
 		$merged['style_btn_hover_text']    = sanitize_hex_color( (string) ( $raw_input['style_btn_hover_text'] ?? '#FFFFFF' ) ) ?: '#FFFFFF';
+		$merged['view_more_btn_text']      = sanitize_text_field( (string) ( $raw_input['view_more_btn_text'] ?? 'VER MÁS' ) ) ?: 'VER MÁS';
+		$merged['style_view_more_font_family'] = in_array( $raw_input['style_view_more_font_family'] ?? 'inherit', $allowed_fonts, true ) ? (string) $raw_input['style_view_more_font_family'] : 'inherit';
+		$merged['style_view_more_font_size']   = (string) max( 10, min( 22, absint( $raw_input['style_view_more_font_size'] ?? 13 ) ) );
+		$merged['style_view_more_font_weight'] = in_array( $raw_input['style_view_more_font_weight'] ?? '700', $allowed_weights, true ) ? (string) $raw_input['style_view_more_font_weight'] : '700';
+		$merged['style_view_more_color']       = self::sanitize_optional_hex( (string) ( $raw_input['style_view_more_color'] ?? '' ) );
+		$merged['style_view_more_bg']          = self::sanitize_optional_hex( (string) ( $raw_input['style_view_more_bg'] ?? '' ) );
+		$merged['apply_btn_text']              = sanitize_text_field( (string) ( $raw_input['apply_btn_text'] ?? 'POSTULAR A ESTA OFERTA' ) ) ?: 'POSTULAR A ESTA OFERTA';
+		$merged['style_apply_font_family']     = in_array( $raw_input['style_apply_font_family'] ?? 'inherit', $allowed_fonts, true ) ? (string) $raw_input['style_apply_font_family'] : 'inherit';
+		$merged['style_apply_font_size']       = (string) max( 11, min( 24, absint( $raw_input['style_apply_font_size'] ?? 15 ) ) );
+		$merged['style_apply_font_weight']     = in_array( $raw_input['style_apply_font_weight'] ?? '700', $allowed_weights, true ) ? (string) $raw_input['style_apply_font_weight'] : '700';
 		$raw_cont_bg                       = trim( (string) ( $raw_input['style_container_bg'] ?? 'transparent' ) );
 		$merged['style_container_bg']      = ( '' === $raw_cont_bg || 'transparent' === strtolower( $raw_cont_bg ) ) ? 'transparent' : ( sanitize_hex_color( $raw_cont_bg ) ?: 'transparent' );
 		$merged['style_card_bg']           = sanitize_hex_color( (string) ( $raw_input['style_card_bg'] ?? '#FFFFFF' ) ) ?: '#FFFFFF';
@@ -339,8 +353,21 @@ final class Settings {
 								<label><?php esc_html_e( 'Moneda (ISO)', 'portal-de-trabajo' ); ?></label>
 								<input type="text" maxlength="5" name="pdt[job_default_currency]" value="<?php echo esc_attr( (string) $s['job_default_currency'] ); ?>" placeholder="PEN / USD" />
 							</div>
+							<div class="pdt-cf-row">
+								<label><?php esc_html_e( 'Título de Documentos', 'portal-de-trabajo' ); ?></label>
+								<input type="text" name="pdt[docs_section_title]" value="<?php echo esc_attr( (string) ( $s['docs_section_title'] ?? 'Documentos importantes' ) ); ?>" placeholder="Documentos importantes" />
+							</div>
+							<div class="pdt-cf-row">
+								<label><?php esc_html_e( 'Texto de Términos y Condiciones', 'portal-de-trabajo' ); ?></label>
+								<input type="text" name="pdt[terms_label]" value="<?php echo esc_attr( (string) ( $s['terms_label'] ?? 'Términos y Condiciones de Empleo' ) ); ?>" />
+							</div>
+							<div class="pdt-cf-row" style="grid-column:1/-1;">
+								<label><?php esc_html_e( 'Enlace de Términos y Condiciones de Empleo', 'portal-de-trabajo' ); ?></label>
+								<input type="url" name="pdt[terms_url]" value="<?php echo esc_attr( (string) ( $s['terms_url'] ?? 'https://wp.me/P3UF9p-3U0' ) ); ?>" placeholder="https://..." />
+							</div>
 						</div>
 						<div class="pdt-compact-checks">
+							<label><input type="checkbox" name="pdt[show_vacancies]" value="1" <?php checked( ! empty( $s['show_vacancies'] ) ); ?> /> <?php esc_html_e( 'Mostrar vacantes disponibles en las convocatorias', 'portal-de-trabajo' ); ?></label>
 							<label><input type="checkbox" name="pdt[job_enable_salary_fields]" value="1" <?php checked( ! empty( $s['job_enable_salary_fields'] ) ); ?> /> <?php esc_html_e( 'Mostrar campo de remuneración/honorarios', 'portal-de-trabajo' ); ?></label>
 							<label><input type="checkbox" name="pdt[job_enable_json_ld]" value="1" <?php checked( ! empty( $s['job_enable_json_ld'] ) ); ?> /> <?php esc_html_e( 'Inyectar JSON-LD (Google Jobs SEO)', 'portal-de-trabajo' ); ?></label>
 							<label><input type="checkbox" name="pdt[job_rss_enabled]" value="1" <?php checked( ! empty( $s['job_rss_enabled'] ) ); ?> /> <?php esc_html_e( 'Habilitar feed RSS (?feed=pdt_jobs)', 'portal-de-trabajo' ); ?></label>
@@ -490,6 +517,64 @@ final class Settings {
 									<input type="color" name="pdt[style_card_hover_bg]" value="<?php echo esc_attr( (string) $s['style_card_hover_bg'] ); ?>" />
 									<input type="color" name="pdt[style_card_hover_border]" value="<?php echo esc_attr( '' !== $s['style_card_hover_border'] ? (string) $s['style_card_hover_border'] : (string) $s['brand_color'] ); ?>" />
 									<input type="number" min="0" max="32" name="pdt[style_card_radius]" value="<?php echo esc_attr( (string) $s['style_card_radius'] ); ?>" />
+								</div>
+							</div>
+						</div>
+
+						<hr style="margin:14px 0;border:0;border-top:1px solid #E2E8F0;" />
+						<h3 style="margin:0 0 10px;font-size:13.5px;"><?php esc_html_e( 'Botón "VER MÁS" (Listado) y Botón "POSTULAR A ESTA OFERTA"', 'portal-de-trabajo' ); ?></h3>
+						<div class="pdt-compact-fields">
+							<div class="pdt-cf-row">
+								<label><?php esc_html_e( 'Texto botón listado', 'portal-de-trabajo' ); ?></label>
+								<input type="text" name="pdt[view_more_btn_text]" value="<?php echo esc_attr( (string) ( $s['view_more_btn_text'] ?? 'VER MÁS' ) ); ?>" placeholder="VER MÁS" />
+							</div>
+							<div class="pdt-cf-row">
+								<label><?php esc_html_e( 'Fuente botón listado', 'portal-de-trabajo' ); ?></label>
+								<select name="pdt[style_view_more_font_family]">
+									<?php foreach ( $fonts as $val => $lbl ) : ?>
+										<option value="<?php echo esc_attr( $val ); ?>" <?php selected( (string) ( $s['style_view_more_font_family'] ?? 'inherit' ), $val ); ?>><?php echo esc_html( $lbl ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</div>
+							<div class="pdt-cf-row">
+								<label><?php esc_html_e( 'Tamaño (px) / Grosor listado', 'portal-de-trabajo' ); ?></label>
+								<div class="pdt-inline-pair">
+									<input type="number" min="10" max="22" name="pdt[style_view_more_font_size]" value="<?php echo esc_attr( (string) ( $s['style_view_more_font_size'] ?? '13' ) ); ?>" />
+									<select name="pdt[style_view_more_font_weight]">
+										<?php foreach ( $weights as $w ) : ?>
+											<option value="<?php echo esc_attr( $w ); ?>" <?php selected( (string) ( $s['style_view_more_font_weight'] ?? '700' ), $w ); ?>><?php echo esc_html( $w ); ?></option>
+										<?php endforeach; ?>
+									</select>
+								</div>
+							</div>
+							<div class="pdt-cf-row">
+								<label><?php esc_html_e( 'Color texto / Fondo listado', 'portal-de-trabajo' ); ?></label>
+								<div class="pdt-inline-pair">
+									<input type="color" name="pdt[style_view_more_color]" value="<?php echo esc_attr( ! empty( $s['style_view_more_color'] ) ? (string) $s['style_view_more_color'] : (string) $s['style_btn_text'] ); ?>" />
+									<input type="color" name="pdt[style_view_more_bg]" value="<?php echo esc_attr( ! empty( $s['style_view_more_bg'] ) ? (string) $s['style_view_more_bg'] : ( '' !== $s['style_btn_bg'] ? (string) $s['style_btn_bg'] : (string) $s['brand_color'] ) ); ?>" />
+								</div>
+							</div>
+							<div class="pdt-cf-row">
+								<label><?php esc_html_e( 'Texto botón postular', 'portal-de-trabajo' ); ?></label>
+								<input type="text" name="pdt[apply_btn_text]" value="<?php echo esc_attr( (string) ( $s['apply_btn_text'] ?? 'POSTULAR A ESTA OFERTA' ) ); ?>" placeholder="POSTULAR A ESTA OFERTA" />
+							</div>
+							<div class="pdt-cf-row">
+								<label><?php esc_html_e( 'Fuente botón postular', 'portal-de-trabajo' ); ?></label>
+								<select name="pdt[style_apply_font_family]">
+									<?php foreach ( $fonts as $val => $lbl ) : ?>
+										<option value="<?php echo esc_attr( $val ); ?>" <?php selected( (string) ( $s['style_apply_font_family'] ?? 'inherit' ), $val ); ?>><?php echo esc_html( $lbl ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</div>
+							<div class="pdt-cf-row">
+								<label><?php esc_html_e( 'Tamaño (px) / Grosor postular', 'portal-de-trabajo' ); ?></label>
+								<div class="pdt-inline-pair">
+									<input type="number" min="11" max="24" name="pdt[style_apply_font_size]" value="<?php echo esc_attr( (string) ( $s['style_apply_font_size'] ?? '15' ) ); ?>" />
+									<select name="pdt[style_apply_font_weight]">
+										<?php foreach ( $weights as $w ) : ?>
+											<option value="<?php echo esc_attr( $w ); ?>" <?php selected( (string) ( $s['style_apply_font_weight'] ?? '700' ), $w ); ?>><?php echo esc_html( $w ); ?></option>
+										<?php endforeach; ?>
+									</select>
 								</div>
 							</div>
 						</div>

@@ -575,6 +575,48 @@
 			window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
 		}
 
+		// Print single convocatoria
+		if (e.target.closest('[data-pdt-print]')) {
+			window.print();
+			return;
+		}
+
+		// Share dropdown toggle
+		const shareToggle = e.target.closest('[data-pdt-share-toggle]');
+		if (shareToggle) {
+			const wrap = shareToggle.closest('[data-pdt-share-dropdown]');
+			const menu = wrap?.querySelector('[data-pdt-share-menu]');
+			const wasOpen = menu && !menu.hidden;
+			document.querySelectorAll('[data-pdt-share-menu]').forEach((m) => { m.hidden = true; });
+			document.querySelectorAll('[data-pdt-share-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+			if (menu && !wasOpen) {
+				menu.hidden = false;
+				shareToggle.setAttribute('aria-expanded', 'true');
+			}
+			return;
+		}
+
+		// Increment share counter when clicking any share menu option
+		const shareAction = e.target.closest('[data-pdt-share-action]');
+		if (shareAction) {
+			const wrap = shareAction.closest('[data-pdt-share-dropdown]');
+			const jobId = wrap?.dataset.jobId;
+			document.querySelectorAll('[data-pdt-share-menu]').forEach((m) => { m.hidden = true; });
+			document.querySelectorAll('[data-pdt-share-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+			if (jobId) {
+				postAjax('pdt_increment_share', { job_id: jobId }).then((json) => {
+					if (json.success && json.data && typeof json.data.count !== 'undefined') {
+						document.querySelectorAll('[data-pdt-share-count]').forEach((el) => {
+							el.textContent = String(json.data.count);
+						});
+					}
+				}).catch(() => {});
+			}
+		} else if (!e.target.closest('[data-pdt-share-dropdown]')) {
+			document.querySelectorAll('[data-pdt-share-menu]').forEach((m) => { m.hidden = true; });
+			document.querySelectorAll('[data-pdt-share-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+		}
+
 		const copyTarget = e.target.closest('[data-pdt-copy-target]');
 		if (copyTarget && navigator.clipboard) {
 			const el = document.querySelector(copyTarget.dataset.pdtCopyTarget);

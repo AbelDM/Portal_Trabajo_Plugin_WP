@@ -20,6 +20,7 @@ declare(strict_types=1);
 use PortalDeTrabajo\Icons;
 use PortalDeTrabajo\Modules\Jobs\Ajax;
 use PortalDeTrabajo\Modules\Jobs\Module;
+use PortalDeTrabajo\Plugin;
 use PortalDeTrabajo\Template_Loader;
 
 defined( 'ABSPATH' ) || exit;
@@ -27,6 +28,8 @@ defined( 'ABSPATH' ) || exit;
 $view_mode    = in_array( $atts['view'] ?? 'list', array( 'list', 'grid' ), true ) ? (string) $atts['view'] : 'list';
 $show_filters = 'false' !== (string) ( $atts['show_filters'] ?? 'true' );
 $scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : 'pdt-theme-light';
+$terms_url    = trim( (string) Plugin::instance()->get_option( 'terms_url', 'https://wp.me/P3UF9p-3U0' ) );
+$terms_label  = trim( (string) Plugin::instance()->get_option( 'terms_label', __( 'Términos y Condiciones de Empleo', 'portal-de-trabajo' ) ) );
 ?>
 <div
 	class="pdt-wrap pdt-jobs-directory <?php echo esc_attr( $scheme_class ); ?>"
@@ -52,7 +55,7 @@ $scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : 'pdt-theme-light';
 				<select name="modality" class="pdt-compact-select" aria-label="<?php esc_attr_e( 'Modalidad', 'portal-de-trabajo' ); ?>">
 					<option value=""><?php esc_html_e( 'Modalidad', 'portal-de-trabajo' ); ?></option>
 					<option value="onsite" <?php selected( $filters['modality'], 'onsite' ); ?>><?php esc_html_e( 'Presencial', 'portal-de-trabajo' ); ?></option>
-					<option value="remote" <?php selected( $filters['modality'], 'remote' ); ?>><?php esc_html_e( 'Virtual', 'portal-de-trabajo' ); ?></option>
+					<option value="remote" <?php selected( $filters['modality'], 'remote' ); ?>><?php esc_html_e( 'Remoto', 'portal-de-trabajo' ); ?></option>
 					<option value="hybrid" <?php selected( $filters['modality'], 'hybrid' ); ?>><?php esc_html_e( 'Híbrido', 'portal-de-trabajo' ); ?></option>
 				</select>
 
@@ -140,4 +143,14 @@ $scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : 'pdt-theme-light';
 		echo Ajax::render_pagination_html( (int) $filters['paged'], (int) $query->max_num_pages );
 		?>
 	</div>
+
+	<?php if ( '' !== $terms_url ) : ?>
+		<div class="pdt-terms-footer">
+			<?php Icons::render( 'info', array( 'size' => 15 ) ); ?>
+			<span>
+				<?php esc_html_e( 'Antes de postular, te recomendamos revisar los', 'portal-de-trabajo' ); ?>
+				<a href="<?php echo esc_url( $terms_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $terms_label ); ?></a>.
+			</span>
+		</div>
+	<?php endif; ?>
 </div>

@@ -52,6 +52,7 @@ defined( 'ABSPATH' ) || exit;
 				$rating    = (int) get_post_meta( $app->ID, '_pdt_rating', true );
 				$notes     = (string) get_post_meta( $app->ID, '_pdt_private_notes', true );
 				$cv_file   = (string) get_post_meta( $app->ID, '_pdt_cv_file', true );
+				$cv_link   = (string) get_post_meta( $app->ID, '_pdt_cv_link', true );
 				$resume_id = (int) get_post_meta( $app->ID, '_pdt_resume_id', true );
 				$dl_url    = '' !== $cv_file
 					? wp_nonce_url( admin_url( 'admin-ajax.php?action=pdt_download_cv&app_id=' . $app->ID ), 'pdt_download_cv', 'nonce' )
@@ -99,6 +100,12 @@ defined( 'ABSPATH' ) || exit;
 								<a href="<?php echo esc_url( $dl_url ); ?>" class="pdt-btn pdt-btn--secondary pdt-btn--xs">
 									<?php Icons::render( 'download', array( 'size' => 14 ) ); ?>
 									<span><?php esc_html_e( 'Descargar CV', 'portal-de-trabajo' ); ?></span>
+								</a>
+							<?php endif; ?>
+							<?php if ( '' !== $cv_link ) : ?>
+								<a href="<?php echo esc_url( $cv_link ); ?>" class="pdt-btn pdt-btn--secondary pdt-btn--xs" target="_blank" rel="noopener noreferrer">
+									<?php Icons::render( 'link', array( 'size' => 14 ) ); ?>
+									<span><?php esc_html_e( 'Enlace CV', 'portal-de-trabajo' ); ?></span>
 								</a>
 							<?php endif; ?>
 							<?php if ( $resume_id > 0 ) : ?>

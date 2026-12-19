@@ -32,6 +32,9 @@ final class Ajax {
 		add_action( 'wp_ajax_pdt_filter_jobs', array( self::class, 'filter_jobs' ) );
 		add_action( 'wp_ajax_nopriv_pdt_filter_jobs', array( self::class, 'filter_jobs' ) );
 
+		add_action( 'wp_ajax_pdt_increment_share', array( self::class, 'increment_share' ) );
+		add_action( 'wp_ajax_nopriv_pdt_increment_share', array( self::class, 'increment_share' ) );
+
 		add_action( 'wp_ajax_pdt_submit_job', array( self::class, 'submit_job' ) );
 		add_action( 'wp_ajax_pdt_upload_logo', array( self::class, 'upload_logo' ) );
 		add_action( 'wp_ajax_pdt_dashboard_job_action', array( self::class, 'dashboard_action' ) );
@@ -114,6 +117,26 @@ final class Ajax {
 				'pagination' => self::render_pagination_html( $filters['paged'], (int) $query->max_num_pages ),
 			)
 		);
+	}
+
+	/**
+	 * AJAX handler for incrementing the share counter on a convocatoria.
+	 *
+	 * @return void
+	 */
+	public static function increment_share(): void {
+		check_ajax_referer( 'pdt_frontend_nonce', 'nonce' );
+
+		$job_id = isset( $_POST['job_id'] ) ? absint( $_POST['job_id'] ) : 0;
+		$post   = get_post( $job_id );
+		if ( ! $post instanceof \WP_Post || 'pdt_job' !== $post->post_type || 'publish' !== $post->post_status ) {
+			wp_send_json_error( array( 'message' => __( 'Convocatoria no encontrada.', 'portal-de-trabajo' ) ), 404 );
+		}
+
+		$count = absint( get_post_meta( $job_id, '_pdt_share_count', true ) ) + 1;
+		update_post_meta( $job_id, '_pdt_share_count', $count );
+
+		wp_send_json_success( array( 'count' => $count ) );
 	}
 
 	/**

@@ -166,7 +166,7 @@ final class Module {
 				'"Montserrat", sans-serif' => 'Montserrat:wght@300;400;500;600;700;800',
 			);
 			$fonts_to_load = array();
-			foreach ( array( 'style_font_family', 'style_btn_font_family' ) as $fk ) {
+			foreach ( array( 'style_font_family', 'style_btn_font_family', 'style_view_more_font_family', 'style_apply_font_family' ) as $fk ) {
 				$chosen = (string) ( $settings[ $fk ] ?? 'inherit' );
 				if ( isset( $google_font_map[ $chosen ] ) ) {
 					$fonts_to_load[ $chosen ] = 'family=' . $google_font_map[ $chosen ];
@@ -218,6 +218,19 @@ final class Module {
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-btn--primary:hover, .pdt-wrap.pdt-wrap a.pdt-btn--primary:hover, .pdt-wrap.pdt-wrap button.pdt-btn--primary:hover { background: {$btn_hbg} !important; color: {$btn_htext} !important; border-color: {$btn_hbg} !important; }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-job-card, .pdt-wrap.pdt-wrap .pdt-card-surface { background-color: {$card_bg} !important; border-color: {$card_border} !important; border-radius: {$card_radius} !important; }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-job-card:hover { background-color: {$card_hbg} !important; border-color: {$card_hborder} !important; }";
+
+			// Dedicated styles for "VER MÁS" button (list) and "POSTULAR A ESTA OFERTA" button (single).
+			$vm_font   = wp_strip_all_tags( (string) ( $settings['style_view_more_font_family'] ?? 'inherit' ) );
+			$vm_size   = absint( $settings['style_view_more_font_size'] ?? 13 ) . 'px';
+			$vm_weight = wp_strip_all_tags( (string) ( $settings['style_view_more_font_weight'] ?? '700' ) );
+			$vm_color  = ! empty( $settings['style_view_more_color'] ) ? wp_strip_all_tags( (string) $settings['style_view_more_color'] ) : $btn_text;
+			$vm_bg     = ! empty( $settings['style_view_more_bg'] ) ? wp_strip_all_tags( (string) $settings['style_view_more_bg'] ) : $btn_bg;
+			$extra_rules .= " .pdt-wrap.pdt-wrap a.pdt-btn--view-more, .pdt-wrap.pdt-wrap .pdt-btn--view-more { font-family: {$vm_font} !important; font-size: {$vm_size} !important; font-weight: {$vm_weight} !important; color: {$vm_color} !important; background: {$vm_bg} !important; border-color: {$vm_bg} !important; }";
+
+			$ap_font   = wp_strip_all_tags( (string) ( $settings['style_apply_font_family'] ?? 'inherit' ) );
+			$ap_size   = absint( $settings['style_apply_font_size'] ?? 15 ) . 'px';
+			$ap_weight = wp_strip_all_tags( (string) ( $settings['style_apply_font_weight'] ?? '700' ) );
+			$extra_rules .= " .pdt-wrap.pdt-wrap button.pdt-btn--apply-cta, .pdt-wrap.pdt-wrap .pdt-btn--apply-cta { font-family: {$ap_font} !important; font-size: {$ap_size} !important; font-weight: {$ap_weight} !important; }";
 
 			wp_add_inline_style( 'pdt-frontend', $extra_rules );
 		}
@@ -364,17 +377,21 @@ final class Module {
 				<label for="pdt_job_modality"><strong><?php esc_html_e( 'Modalidad de trabajo', 'portal-de-trabajo' ); ?></strong></label><br />
 				<select id="pdt_job_modality" name="pdt_job_modality" class="widefat">
 					<option value="onsite" <?php selected( $meta['modality'], 'onsite' ); ?>><?php esc_html_e( 'Presencial', 'portal-de-trabajo' ); ?></option>
-					<option value="remote" <?php selected( $meta['modality'], 'remote' ); ?>><?php esc_html_e( 'Virtual', 'portal-de-trabajo' ); ?></option>
+					<option value="remote" <?php selected( $meta['modality'], 'remote' ); ?>><?php esc_html_e( 'Remoto', 'portal-de-trabajo' ); ?></option>
 					<option value="hybrid" <?php selected( $meta['modality'], 'hybrid' ); ?>><?php esc_html_e( 'Híbrido', 'portal-de-trabajo' ); ?></option>
 				</select>
 			</p>
 			<p>
 				<label for="pdt_job_location"><strong><?php esc_html_e( 'Localización del trabajo', 'portal-de-trabajo' ); ?></strong></label><br />
-				<input type="text" id="pdt_job_location" name="pdt_job_location" value="<?php echo esc_attr( $meta['location'] ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Ej. Lima, Perú / Virtual Nacional', 'portal-de-trabajo' ); ?>" />
+				<input type="text" id="pdt_job_location" name="pdt_job_location" value="<?php echo esc_attr( $meta['location'] ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Ej. Lima, Perú / Remoto Nacional', 'portal-de-trabajo' ); ?>" />
 			</p>
 			<p>
 				<label for="pdt_job_duration"><strong><?php esc_html_e( 'Duración', 'portal-de-trabajo' ); ?></strong></label><br />
 				<input type="text" id="pdt_job_duration" name="pdt_job_duration" value="<?php echo esc_attr( $meta['duration'] ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Ej. 6 meses renovables / 60 días', 'portal-de-trabajo' ); ?>" />
+			</p>
+			<p>
+				<label for="pdt_vacancies"><strong><?php esc_html_e( 'Vacantes disponibles (opcional)', 'portal-de-trabajo' ); ?></strong></label><br />
+				<input type="text" id="pdt_vacancies" name="pdt_vacancies" value="<?php echo esc_attr( $meta['vacancies'] ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Ej. 1 / 2 vacantes', 'portal-de-trabajo' ); ?>" />
 			</p>
 			<p>
 				<label for="pdt_application_deadline"><strong><?php esc_html_e( 'Fecha límite de postulación', 'portal-de-trabajo' ); ?></strong></label><br />
@@ -425,6 +442,10 @@ final class Module {
 		<div style="margin:14px 0;">
 			<label for="pdt_documents_to_submit" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Documentos a presentar', 'portal-de-trabajo' ); ?></strong></label>
 			<?php wp_editor( (string) $meta['documents_to_submit'], 'pdt_documents_to_submit', array_merge( $editor_base, array( 'textarea_name' => 'pdt_documents_to_submit', 'textarea_rows' => 4 ) ) ); ?>
+		</div>
+		<div style="margin:14px 0;padding:12px 14px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;">
+			<label for="pdt_custom_warning" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Mensaje personalizado / advertencia (opcional)', 'portal-de-trabajo' ); ?></strong></label>
+			<?php wp_editor( (string) $meta['custom_warning'], 'pdt_custom_warning', array_merge( $editor_base, array( 'textarea_name' => 'pdt_custom_warning', 'textarea_rows' => 3 ) ) ); ?>
 		</div>
 
 		<!-- 3. Datos de Postulación y Enlaces -->
@@ -594,6 +615,7 @@ final class Module {
 			'_pdt_position_name'              => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_position_name'] ?? '' ) ) ),
 			'_pdt_job_location'               => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_job_location'] ?? '' ) ) ),
 			'_pdt_job_duration'               => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_job_duration'] ?? '' ) ) ),
+			'_pdt_vacancies'                  => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_vacancies'] ?? '' ) ) ),
 			'_pdt_job_modality'               => in_array( $_POST['pdt_job_modality'] ?? 'onsite', array( 'onsite', 'remote', 'hybrid' ), true ) ? sanitize_key( wp_unslash( (string) $_POST['pdt_job_modality'] ) ) : 'onsite',
 			'_pdt_objective_scope'            => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_objective_scope'] ?? '' ) ) ),
 			'_pdt_required_profile'           => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_required_profile'] ?? '' ) ) ),
@@ -602,6 +624,7 @@ final class Module {
 			'_pdt_technical_knowledge'        => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_technical_knowledge'] ?? '' ) ) ),
 			'_pdt_service_conditions'         => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_service_conditions'] ?? '' ) ) ),
 			'_pdt_documents_to_submit'        => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_documents_to_submit'] ?? '' ) ) ),
+			'_pdt_custom_warning'             => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_custom_warning'] ?? '' ) ) ),
 			'_pdt_application_email'          => sanitize_email( wp_unslash( (string) ( $_POST['pdt_application_email'] ?? '' ) ) ),
 			'_pdt_application_cc_email'       => sanitize_email( wp_unslash( (string) ( $_POST['pdt_application_cc_email'] ?? '' ) ) ),
 			'_pdt_application_phone'          => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_application_phone'] ?? '' ) ) ),
@@ -945,6 +968,7 @@ final class Module {
 			'convocante_info'       => '' !== $g_info ? $g_info : (string) get_post_meta( $job_id, '_pdt_convocante_info', true ),
 			'location'              => (string) get_post_meta( $job_id, '_pdt_job_location', true ),
 			'duration'              => (string) get_post_meta( $job_id, '_pdt_job_duration', true ),
+			'vacancies'             => (string) get_post_meta( $job_id, '_pdt_vacancies', true ),
 			'modality'              => (string) ( get_post_meta( $job_id, '_pdt_job_modality', true ) ?: 'onsite' ),
 			'objective_scope'       => (string) get_post_meta( $job_id, '_pdt_objective_scope', true ),
 			'required_profile'      => (string) get_post_meta( $job_id, '_pdt_required_profile', true ),
@@ -953,6 +977,8 @@ final class Module {
 			'technical_knowledge'   => (string) get_post_meta( $job_id, '_pdt_technical_knowledge', true ),
 			'service_conditions'    => (string) get_post_meta( $job_id, '_pdt_service_conditions', true ),
 			'documents_to_submit'   => (string) get_post_meta( $job_id, '_pdt_documents_to_submit', true ),
+			'custom_warning'        => (string) get_post_meta( $job_id, '_pdt_custom_warning', true ),
+			'share_count'           => absint( get_post_meta( $job_id, '_pdt_share_count', true ) ),
 			'application_email'     => '' !== $app_email ? $app_email : ( is_email( $app_contact ) ? $app_contact : '' ),
 			'application_cc_email'  => (string) get_post_meta( $job_id, '_pdt_application_cc_email', true ),
 			'application_phone'     => (string) get_post_meta( $job_id, '_pdt_application_phone', true ),
@@ -1128,7 +1154,7 @@ final class Module {
 	 */
 	public static function get_modality_label( string $modality ): string {
 		return match ( $modality ) {
-			'remote' => __( 'Virtual', 'portal-de-trabajo' ),
+			'remote' => __( 'Remoto', 'portal-de-trabajo' ),
 			'hybrid' => __( 'Híbrido', 'portal-de-trabajo' ),
 			default  => __( 'Presencial', 'portal-de-trabajo' ),
 		};

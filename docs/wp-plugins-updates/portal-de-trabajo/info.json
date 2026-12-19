@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.6.0/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.7.0/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-18 22:00:00",
+  "last_updated": "2026-12-18 23:15:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo v2.6.0</strong> — Ancho 100% adaptado al tema de WordPress, convocante global desde Ajustes, contador de vistas en listado y detalle, hora límite opcional, Con copia al correo (CC), Funciones principales, Documentos a presentar y Remuneración con texto libre (ej. \"A tratar\").</p>",
-    "installation": "<ol><li>Actualiza desde <strong>Plugins instalados &gt; Buscar actualizaciones</strong> o sube <code>portal-de-trabajo.zip</code>.</li><li>Configura los datos y logo del convocante una sola vez en <strong>Convocatorias &gt; Ajustes</strong>.</li></ol>",
-    "changelog": "<h4>2.6.0</h4><ul><li><strong>Ancho 100% adaptado al tema de WordPress</strong> en listado y vista individual.</li><li><strong>Filtro TIPO más compacto</strong> para dar aún más ancho al buscador por nombre.</li><li><strong>Etiqueta de Tipo de empleo predominante</strong>, insignia <strong>Destacada en la esquina superior derecha</strong> y botón <strong>VER CONVOCATORIA</strong> en mayúsculas.</li><li><strong>Contador de vistas (ícono + número)</strong> en el listado y en la vista individual.</li><li><strong>Información y logo del convocante configurables globalmente desde Ajustes</strong>.</li><li><strong>Nuevos campos editables:</strong> <em>Funciones principales</em> (después de Perfil requerido), <em>Documentos a presentar</em> (después de Condiciones del servicio), <em>Hora límite opcional</em>, <em>Con copia al correo (CC)</em> y <em>Remuneración con texto libre</em> (ej. \"A tratar\").</li><li>Eliminados: opción de favoritos, bloque no editable de Requisitos, texto \"(opcional)\" en Conocimiento técnico y enlace al repositorio en Autor.</li></ul>"
+    "description": "<p><strong>Portal de trabajo v2.7.0</strong> — Filtro más amplio con Modalidad legible y Remoto, botones editables (VER MÁS y POSTULAR A ESTA OFERTA), modal de postulación ancho con opción de enlace a CV (Google Drive, etc.), advertencia personalizada opcional, Términos y Condiciones de Empleo, botón Imprimir, Compartir desplegable con contador, Vacantes disponibles configurables y título editable de Documentos importantes.</p>",
+    "installation": "<ol><li>Actualiza desde <strong>Plugins instalados &gt; Buscar actualizaciones</strong> o sube <code>portal-de-trabajo.zip</code>.</li><li>Personaliza textos, fuentes, colores, enlace de Términos y visibilidad de Vacantes en <strong>Convocatorias &gt; Ajustes</strong>.</li></ol>",
+    "changelog": "<h4>2.7.0</h4><ul><li><strong>Filtro general mejorado:</strong> buscador por nombre más ancho, filtro <em>Tipo</em> más compacto y título <em>Modalidad</em> totalmente legible.</li><li><strong>Botón POSTULAR A ESTA OFERTA personalizable:</strong> texto, fuente, tamaño y grosor configurables desde Ajustes.</li><li><strong>Modal de postulación ancho (2 columnas)</strong> con opción adicional para enviar CV mediante <strong>enlace externo</strong> (Google Drive, OneDrive, etc.).</li><li><strong>Mensaje personalizado / advertencia (opcional)</strong> por convocatoria mostrado como aviso destacado.</li><li><strong>Enlace informativo de Términos y Condiciones de Empleo</strong> (configurable en Ajustes).</li><li><strong>Modalidad actualizada:</strong> cambiado <em>Virtual</em> por <strong>Remoto</strong>.</li><li><strong>Botón Imprimir</strong> con estilos optimizados de impresión y <strong>Compartir desplegable con contador en vivo</strong>.</li><li><strong>Vacantes disponibles</strong> por convocatoria con opción de mostrar u ocultar desde Ajustes.</li><li><strong>Botón de listado configurable</strong> (por defecto <strong>VER MÁS</strong>) con fuente, tamaño, grosor y color, y título editable de <strong>Documentos importantes</strong>.</li></ul><h4>2.6.0</h4><ul><li>Ancho 100% adaptado al tema de WordPress, convocante global desde Ajustes, contador de vistas, hora límite opcional, Con copia al correo (CC), Funciones principales, Documentos a presentar y Remuneración con texto libre.</li></ul>"
   }
 }

@@ -23,17 +23,24 @@ declare(strict_types=1);
 use PortalDeTrabajo\Icons;
 use PortalDeTrabajo\Modules\Jobs\Analytics;
 use PortalDeTrabajo\Modules\Jobs\Module;
+use PortalDeTrabajo\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
-$job_id       = $job->ID;
-$company_name = (string) ( $meta['company_name'] ?? get_bloginfo( 'name' ) );
-$position     = (string) ( $meta['position_name'] ?? '' );
-$location     = (string) ( $meta['location'] ?? '' );
-$modality     = (string) ( $meta['modality'] ?? 'onsite' );
-$featured     = ! empty( $meta['featured'] );
-$is_open      = Module::is_convocatoria_open( $job );
-$views        = Analytics::get_job_views( $job_id );
+$job_id             = $job->ID;
+$company_name       = (string) ( $meta['company_name'] ?? get_bloginfo( 'name' ) );
+$position           = (string) ( $meta['position_name'] ?? '' );
+$location           = (string) ( $meta['location'] ?? '' );
+$vacancies          = trim( (string) ( $meta['vacancies'] ?? '' ) );
+$modality           = (string) ( $meta['modality'] ?? 'onsite' );
+$featured           = ! empty( $meta['featured'] );
+$is_open            = Module::is_convocatoria_open( $job );
+$views              = Analytics::get_job_views( $job_id );
+$show_vacancies     = (bool) Plugin::instance()->get_option( 'show_vacancies', true );
+$view_more_btn_text = trim( (string) Plugin::instance()->get_option( 'view_more_btn_text', 'VER MÁS' ) );
+if ( '' === $view_more_btn_text ) {
+	$view_more_btn_text = __( 'VER MÁS', 'portal-de-trabajo' );
+}
 
 $logo_url = '';
 if ( ! empty( $meta['convocante_logo_id'] ) ) {
@@ -108,6 +115,20 @@ $permalink  = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id );
 				</span>
 			<?php endif; ?>
 
+			<?php if ( $show_vacancies && '' !== $vacancies ) : ?>
+				<span class="pdt-meta-item">
+					<?php Icons::render( 'users', array( 'size' => 14 ) ); ?>
+					<?php
+					echo esc_html(
+						is_numeric( $vacancies )
+							/* translators: %s: Number of vacancies. */
+							? sprintf( _n( '%s vacante', '%s vacantes', (int) $vacancies, 'portal-de-trabajo' ), $vacancies )
+							: $vacancies
+					);
+					?>
+				</span>
+			<?php endif; ?>
+
 			<?php if ( ! empty( $meta['deadline'] ) ) : ?>
 				<span class="pdt-meta-item">
 					<?php Icons::render( 'calendar', array( 'size' => 14 ) ); ?>
@@ -142,8 +163,8 @@ $permalink  = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id );
 
 		<?php if ( empty( $is_preview ) ) : ?>
 			<div class="pdt-job-card__btns">
-				<a href="<?php echo esc_url( $permalink ); ?>" class="pdt-btn pdt-btn--primary pdt-btn--sm pdt-btn--upper">
-					<span><?php esc_html_e( 'VER CONVOCATORIA', 'portal-de-trabajo' ); ?></span>
+				<a href="<?php echo esc_url( $permalink ); ?>" class="pdt-btn pdt-btn--primary pdt-btn--sm pdt-btn--view-more">
+					<span><?php echo esc_html( $view_more_btn_text ); ?></span>
 					<?php Icons::render( 'arrow-right', array( 'size' => 14 ) ); ?>
 				</a>
 			</div>
