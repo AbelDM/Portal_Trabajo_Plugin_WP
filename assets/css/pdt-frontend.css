@@ -260,16 +260,60 @@
 .pdt-compact-search__bar .pdt-btn {
 	flex: 0 0 auto;
 }
-@media (max-width: 680px) {
+@media (max-width: 1024px) {
 	.pdt-compact-search__bar {
 		flex-wrap: wrap;
+		gap: 8px;
+		padding: 10px;
 	}
-	.pdt-compact-select {
-		flex: 1 1 calc(50% - 4px);
+	.pdt-compact-search__bar .pdt-search-field {
+		flex: 1 1 100%;
+		min-width: 0;
+		width: 100%;
+	}
+	.pdt-compact-select,
+	.pdt-compact-select[name="modality"],
+	.pdt-compact-select[name="job_type"] {
+		flex: 1 1 calc(33.333% - 8px);
+		width: auto;
+		min-width: 120px;
 		max-width: none;
 	}
 	.pdt-compact-search__bar .pdt-btn {
+		flex: 0 0 auto;
+		min-height: 40px;
+	}
+}
+@media (max-width: 680px) {
+	.pdt-compact-search__bar {
+		flex-wrap: wrap;
+		gap: 8px;
+		padding: 10px;
+	}
+	.pdt-compact-select,
+	.pdt-compact-select[name="modality"],
+	.pdt-compact-select[name="job_type"] {
+		flex: 1 1 calc(50% - 4px);
+		width: auto;
+		min-width: 0;
+		max-width: none;
+		min-height: 42px;
+		font-size: 14px;
+	}
+	.pdt-compact-search__bar .pdt-search-field input {
+		font-size: 16px;
+	}
+	.pdt-compact-search__bar .pdt-btn {
 		width: 100%;
+		min-height: 44px;
+		justify-content: center;
+	}
+}
+@media (max-width: 420px) {
+	.pdt-compact-select,
+	.pdt-compact-select[name="modality"],
+	.pdt-compact-select[name="job_type"] {
+		flex: 1 1 100%;
 	}
 }
 .pdt-single-title {
@@ -484,8 +528,10 @@
 /* Enhanced Single Convocatoria 2-Column Layout & Banner Image */
 .pdt-single-topbar {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: center;
+	gap: 10px 14px;
 	margin-bottom: 16px;
 }
 .pdt-back-link {
@@ -794,7 +840,7 @@
 	gap: 14px;
 }
 .pdt-jobs-list.pdt-view--grid {
-	grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
 }
 .pdt-job-card {
 	position: relative;
@@ -2201,7 +2247,54 @@
 	to { opacity: 1; transform: translateY(0); }
 }
 
-/* Mobile-First Responsive Rules (Drawer & Card Tables) */
+/* Tablet & Mobile Responsive Rules */
+.pdt-li-section img,
+.pdt-single-job__content img {
+	max-width: 100%;
+	height: auto;
+}
+.pdt-li-section table,
+.pdt-single-job__content table {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+}
+.pdt-job-card__title,
+.pdt-single-title,
+.pdt-convocante-card__web {
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+/* Tablet (<= 1024px) */
+@media (max-width: 1024px) {
+	.pdt-single-layout {
+		grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+		gap: 18px;
+	}
+	.pdt-card-surface {
+		padding: 20px;
+	}
+	.pdt-li-section {
+		padding: 18px 20px;
+	}
+}
+
+/* Portrait Tablet / Small Laptop (<= 960px) */
+@media (max-width: 960px) {
+	.pdt-single-layout {
+		grid-template-columns: 1fr;
+		gap: 18px;
+	}
+	.pdt-single-sidebar {
+		position: static;
+	}
+	.pdt-modal__dialog--wide {
+		max-width: 94vw;
+	}
+}
+
+/* Mobile-First Responsive Rules (<= 768px) */
 @media (max-width: 768px) {
 	.pdt-hero-search__capsule,
 	.pdt-filter-box__main {
@@ -2244,19 +2337,104 @@
 		align-items: center;
 		margin-bottom: 14px;
 	}
+	.pdt-toolbar {
+		gap: 10px;
+	}
 	.pdt-job-card {
 		flex-direction: column;
+		padding: 16px;
+		gap: 12px;
+	}
+	.pdt-job-card.is-featured {
+		padding-top: 40px;
 	}
 	.pdt-job-card__actions {
 		width: 100%;
 		flex-direction: row;
+		flex-wrap: wrap;
 		align-items: center;
+		justify-content: space-between;
+		padding-top: 12px;
+		border-top: 1px solid var(--pdt-border);
+		gap: 10px;
+	}
+	.pdt-card-stats-row {
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.pdt-card-surface {
+		padding: 16px;
+	}
+	.pdt-li-section {
+		padding: 16px;
+	}
+	.pdt-li-header__org {
+		flex-wrap: wrap;
+	}
+	.pdt-convocante-card__head {
+		flex-wrap: wrap;
+	}
+	.pdt-single-topbar__actions {
+		width: 100%;
+		justify-content: flex-start;
+	}
+	.pdt-pagination {
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	.pdt-page-numbers {
+		flex-wrap: wrap;
+		justify-content: center;
 	}
 	.pdt-wizard__progress,
 	.pdt-embed-grid,
 	.pdt-apply-grid,
 	.pdt-cv-options-grid {
 		grid-template-columns: 1fr;
+	}
+	.pdt-modal {
+		padding: 10px;
+		align-items: flex-end;
+	}
+	.pdt-modal__dialog,
+	.pdt-modal__dialog--wide,
+	.pdt-modal__dialog--sm {
+		width: 100%;
+		max-width: 100%;
+		max-height: 92vh;
+		border-radius: 16px;
+	}
+	.pdt-modal__header,
+	.pdt-modal__body {
+		padding: 16px;
+	}
+	.pdt-form input[type="text"],
+	.pdt-form input[type="email"],
+	.pdt-form input[type="tel"],
+	.pdt-form input[type="url"],
+	.pdt-form input[type="number"],
+	.pdt-form input[type="date"],
+	.pdt-form select,
+	.pdt-form textarea {
+		font-size: 16px;
+	}
+	.pdt-lightbox-close {
+		top: 8px;
+		right: 8px;
+	}
+	.pdt-toast-container {
+		left: 12px;
+		right: 12px;
+		bottom: 12px;
+	}
+	.pdt-toast {
+		width: 100%;
+		justify-content: center;
+	}
+	.pdt-terms-footer {
+		flex-direction: column;
+		gap: 6px;
+		padding: 12px;
 	}
 
 	/* Responsive Tables -> Readable Mobile Cards */
@@ -2286,6 +2464,51 @@
 		font-weight: 600;
 		font-size: 12px;
 		color: var(--pdt-text-muted);
+	}
+}
+
+/* Small Mobile Phones (<= 480px) */
+@media (max-width: 480px) {
+	.pdt-job-card__actions {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.pdt-job-card__btns,
+	.pdt-job-card__btns .pdt-btn {
+		width: 100%;
+		justify-content: center;
+		min-height: 42px;
+	}
+	.pdt-share-menu {
+		left: 0;
+		right: auto;
+		min-width: 185px;
+		max-width: calc(100vw - 32px);
+	}
+	.pdt-deadline-highlight__date {
+		font-size: 16px;
+	}
+	.pdt-email-prominent__link {
+		font-size: 14.5px;
+	}
+	.pdt-summary-row {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 3px;
+	}
+	.pdt-summary-row dd {
+		text-align: left;
+	}
+	.pdt-modal__footer {
+		flex-direction: column-reverse;
+	}
+	.pdt-modal__footer .pdt-btn {
+		width: 100%;
+		min-height: 44px;
+	}
+	.pdt-single-topbar__actions .pdt-btn,
+	.pdt-single-topbar__actions .pdt-views-pill {
+		min-height: 36px;
 	}
 }
 

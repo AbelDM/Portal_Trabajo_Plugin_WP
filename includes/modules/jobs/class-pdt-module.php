@@ -213,7 +213,7 @@ final class Module {
 			$extra_rules  = ".pdt-wrap { {$vars_block} }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap { font-family: {$font_family} !important; font-size: {$font_size} !important; font-weight: {$font_weight} !important; background-color: {$cont_bg} !important;" . ( '' !== $text_color ? " color: {$text_color} !important;" : '' ) . ' }';
 			$extra_rules .= " .pdt-wrap.pdt-wrap h2, .pdt-wrap.pdt-wrap h3, .pdt-wrap.pdt-wrap h4, .pdt-wrap.pdt-wrap .pdt-job-card__title a { font-family: {$font_family} !important; font-weight: {$heading_weight} !important;" . ( '' !== $heading_color ? " color: {$heading_color} !important;" : '' ) . ' }';
-			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-single-title { font-size: {$heading_size} !important; }";
+			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-single-title { font-size: clamp(20px, 5vw, {$heading_size}) !important; }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-btn--primary, .pdt-wrap.pdt-wrap a.pdt-btn--primary, .pdt-wrap.pdt-wrap button.pdt-btn--primary { font-family: {$btn_font} !important; font-size: {$btn_size} !important; font-weight: {$btn_weight} !important; border-radius: {$btn_radius} !important; background: {$btn_bg} !important; color: {$btn_text} !important; border-color: {$btn_bg} !important; }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-btn--primary:hover, .pdt-wrap.pdt-wrap a.pdt-btn--primary:hover, .pdt-wrap.pdt-wrap button.pdt-btn--primary:hover { background: {$btn_hbg} !important; color: {$btn_htext} !important; border-color: {$btn_hbg} !important; }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-job-card, .pdt-wrap.pdt-wrap .pdt-card-surface { background-color: {$card_bg} !important; border-color: {$card_border} !important; border-radius: {$card_radius} !important; }";
