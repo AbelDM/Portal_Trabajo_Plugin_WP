@@ -912,7 +912,7 @@
 }
 /* Urgent Spotlight Styling ("Se requiere urgente") */
 .pdt-job-card.is-featured {
-	padding: 28px 24px 24px;
+	padding: 50px 24px 24px;
 	gap: 20px;
 	border: 2px solid #EF4444;
 	border-left-width: 6px;
@@ -2419,7 +2419,7 @@ body.pdt-modal-open {
 		gap: 12px;
 	}
 	.pdt-job-card.is-featured {
-		padding-top: 40px;
+		padding-top: 50px;
 	}
 	.pdt-job-card__actions {
 		width: 100%;
