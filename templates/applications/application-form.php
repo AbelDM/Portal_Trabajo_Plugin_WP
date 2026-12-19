@@ -29,6 +29,7 @@ if ( '' === $apply_btn_text ) {
 }
 $terms_url   = trim( (string) ( $settings['terms_url'] ?? 'https://wp.me/P3UF9p-3U0' ) );
 $terms_label = trim( (string) ( $settings['terms_label'] ?? __( 'Términos y Condiciones de Empleo', 'portal-de-trabajo' ) ) );
+$custom_warn = trim( (string) ( $meta['custom_warning'] ?? '' ) );
 ?>
 <div class="pdt-apply-trigger-wrap">
 	<button type="button" class="pdt-btn pdt-btn--primary pdt-btn--lg pdt-btn--full pdt-btn--apply-cta" data-pdt-open-modal="pdt-apply-modal">
@@ -54,6 +55,15 @@ $terms_label = trim( (string) ( $settings['terms_label'] ?? __( 'Términos y Con
 
 		<form class="pdt-form pdt-modal__body" data-pdt-application-form enctype="multipart/form-data">
 			<input type="hidden" name="job_id" value="<?php echo esc_attr( (string) $job->ID ); ?>" />
+
+			<?php if ( '' !== wp_strip_all_tags( $custom_warn ) ) : ?>
+				<div class="pdt-custom-warning-box pdt-custom-warning-box--modal" role="note">
+					<span class="pdt-custom-warning-box__icon"><?php Icons::render( 'alert-triangle', array( 'size' => 19 ) ); ?></span>
+					<div class="pdt-custom-warning-box__body">
+						<?php echo wp_kses_post( wpautop( $custom_warn ) ); ?>
+					</div>
+				</div>
+			<?php endif; ?>
 
 			<div class="pdt-apply-grid">
 				<?php foreach ( $fields as $field ) : ?>

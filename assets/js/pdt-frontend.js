@@ -567,17 +567,105 @@
 			showToast(cfg.i18n.copied || 'Copiado al portapapeles.', 'success');
 		}
 
-		const shareIg = e.target.closest('[data-pdt-share-instagram]');
-		if (shareIg) {
-			const url = shareIg.dataset.pdtShareInstagram || window.location.href;
-			if (navigator.clipboard) navigator.clipboard.writeText(url);
-			showToast('Enlace copiado. Pégalo en tu historia o publicación de Instagram.', 'success');
-			window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
-		}
-
-		// Print single convocatoria
+		// Clean isolated print of ONLY the convocatoria information (ordered, no theme chrome)
 		if (e.target.closest('[data-pdt-print]')) {
-			window.print();
+			const single = e.target.closest('.pdt-single-job');
+			if (!single) {
+				window.print();
+				return;
+			}
+			const clone = single.cloneNode(true);
+			clone.querySelectorAll(
+				'.pdt-single-topbar, .pdt-share-box, .pdt-apply-trigger-wrap, .pdt-modal, .pdt-poster-thumb-btn__hint, .pdt-email-apply-box button, .pdt-terms-note, .pdt-poster-card'
+			).forEach((el) => el.remove());
+
+			const titleText = single.querySelector('.pdt-single-title')?.textContent?.trim() || document.title;
+			const headerHtml = clone.querySelector('.pdt-li-header')?.outerHTML || '';
+			const expiredHtml = clone.querySelector('.pdt-expired-banner')?.outerHTML || '';
+			const metaCardHtml = clone.querySelector('.pdt-sidebar-meta-card')?.outerHTML || '';
+			const mainBodyHtml = clone.querySelector('.pdt-li-body')?.outerHTML || '';
+			const docsCardHtml = clone.querySelector('.pdt-sidebar-docs-card')?.outerHTML || '';
+			const summaryCardHtml = clone.querySelector('.pdt-summary-card')?.outerHTML || '';
+			const convocanteHtml = clone.querySelector('.pdt-convocante-card')?.outerHTML || '';
+
+			const iframe = document.createElement('iframe');
+			iframe.style.position = 'fixed';
+			iframe.style.right = '0';
+			iframe.style.bottom = '0';
+			iframe.style.width = '0';
+			iframe.style.height = '0';
+			iframe.style.border = '0';
+			document.body.appendChild(iframe);
+
+			const doc = iframe.contentWindow?.document;
+			if (doc) {
+				doc.open();
+				doc.write(`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>${titleText.replace(/</g, '&lt;')}</title>
+<style>
+@page { margin: 16mm; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #1E293B; font-size: 13px; line-height: 1.55; margin: 0; padding: 0; background: #FFFFFF; }
+h2, h3, h4 { color: #0F172A; margin: 0 0 8px; page-break-after: avoid; }
+.pdt-single-title { font-size: 21px; font-weight: 800; margin: 8px 0 10px; }
+.pdt-card-surface { border: 1px solid #CBD5E1; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.pdt-li-header { position: relative; }
+.pdt-li-header__org, .pdt-convocante-card__head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.pdt-convocante-logo-box img { max-width: 110px; max-height: 48px; object-fit: contain; }
+.pdt-li-org-name { font-weight: 700; font-size: 14px; display: block; }
+.pdt-li-submeta { font-size: 12px; color: #475569; display: block; }
+.pdt-li-pills, .pdt-single-hero__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pdt-badge, .pdt-tag-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid #CBD5E1; background: #F8FAFC; color: #1E293B; }
+.pdt-badge--featured-corner { position: absolute; top: 12px; right: 14px; background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+.pdt-expired-banner { padding: 10px 14px; border: 1px solid #FCA5A5; background: #FEF2F2; color: #991B1B; border-radius: 8px; margin-bottom: 14px; font-size: 12.5px; }
+.pdt-summary-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 16px; margin: 0; }
+.pdt-summary-row { display: flex; justify-content: space-between; border-bottom: 1px solid #E2E8F0; padding-bottom: 6px; font-size: 12.5px; }
+.pdt-summary-row dt { color: #475569; margin: 0; display: inline-flex; align-items: center; gap: 5px; }
+.pdt-summary-row dd { margin: 0; font-weight: 700; color: #0F172A; }
+.pdt-li-body { padding: 0; }
+.pdt-li-section { padding: 12px 16px; border-bottom: 1px solid #E2E8F0; page-break-inside: avoid; }
+.pdt-li-section:last-child { border-bottom: 0; }
+.pdt-li-section__title { font-size: 14.5px; font-weight: 700; color: #0F172A; margin-bottom: 6px; }
+.pdt-position-full { padding: 10px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; }
+.pdt-spec-label { display: block; font-size: 11px; color: #64748B; text-transform: uppercase; letter-spacing: 0.03em; }
+.pdt-position-full__value { font-size: 15px; font-weight: 700; color: #0F172A; }
+.pdt-deadline-highlight { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid #334155; border-radius: 8px; margin-bottom: 12px; }
+.pdt-deadline-highlight__label { display: block; font-size: 10.5px; text-transform: uppercase; color: #475569; }
+.pdt-deadline-highlight__date { font-size: 15px; font-weight: 800; }
+.pdt-email-apply-box { display: grid; gap: 8px; }
+.pdt-email-prominent, .pdt-subject-highlight { padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 6px; }
+.pdt-email-prominent__link, .pdt-subject-highlight__value { font-size: 13.5px; font-weight: 700; color: #0F172A; text-decoration: none; }
+.pdt-sidebar-doc-link, .pdt-btn { display: block; color: #0F172A; text-decoration: none; font-weight: 600; margin-bottom: 4px; }
+.pdt-sidebar-doc-link::after { content: " (" attr(href) ")"; font-size: 11px; font-weight: 400; color: #475569; word-break: break-all; }
+ul, ol { margin: 4px 0 8px 18px; padding: 0; }
+svg { width: 14px; height: 14px; vertical-align: middle; }
+.pdt-print-footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid #CBD5E1; font-size: 11px; color: #64748B; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+${expiredHtml}
+${headerHtml}
+${metaCardHtml}
+${mainBodyHtml}
+${docsCardHtml}
+${summaryCardHtml}
+${convocanteHtml}
+<div class="pdt-print-footer">
+<span>${window.location.href}</span>
+<span>Impreso el ${new Date().toLocaleDateString()}</span>
+</div>
+</body>
+</html>`);
+				doc.close();
+				setTimeout(() => {
+					iframe.contentWindow?.focus();
+					iframe.contentWindow?.print();
+					setTimeout(() => iframe.remove(), 1200);
+				}, 250);
+			}
 			return;
 		}
 

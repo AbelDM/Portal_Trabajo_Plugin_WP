@@ -134,7 +134,6 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 					<a href="<?php echo esc_url( $share_fb ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-share-menu__item" data-pdt-share-action>Facebook</a>
 					<a href="<?php echo esc_url( $share_li ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-share-menu__item" data-pdt-share-action>LinkedIn</a>
 					<a href="<?php echo esc_url( $share_x ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-share-menu__item" data-pdt-share-action>X (Twitter)</a>
-					<button type="button" class="pdt-share-menu__item" data-pdt-share-instagram="<?php echo esc_url( $permalink ); ?>" data-pdt-share-action>Instagram</button>
 					<a href="<?php echo esc_url( $share_mail ); ?>" class="pdt-share-menu__item" data-pdt-share-action><?php esc_html_e( 'Correo electrónico', 'portal-de-trabajo' ); ?></a>
 					<button type="button" class="pdt-share-menu__item" data-pdt-copy-link="<?php echo esc_url( $permalink ); ?>" data-pdt-share-action><?php esc_html_e( 'Copiar enlace', 'portal-de-trabajo' ); ?></button>
 				</div>
@@ -146,15 +145,6 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 		<div class="pdt-expired-banner">
 			<?php Icons::render( 'alert-triangle', array( 'size' => 18 ) ); ?>
 			<span><strong><?php esc_html_e( 'Convocatoria vencida / cerrada:', 'portal-de-trabajo' ); ?></strong> <?php esc_html_e( 'El plazo de postulación ha finalizado y ya no se reciben nuevas candidaturas.', 'portal-de-trabajo' ); ?></span>
-		</div>
-	<?php endif; ?>
-
-	<?php if ( '' !== wp_strip_all_tags( $custom_warn ) ) : ?>
-		<div class="pdt-custom-warning-box" role="note">
-			<span class="pdt-custom-warning-box__icon"><?php Icons::render( 'alert-triangle', array( 'size' => 19 ) ); ?></span>
-			<div class="pdt-custom-warning-box__body">
-				<?php echo wp_kses_post( wpautop( $custom_warn ) ); ?>
-			</div>
 		</div>
 	<?php endif; ?>
 
@@ -510,7 +500,6 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 								<a href="<?php echo esc_url( $share_fb ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-share-menu__item" data-pdt-share-action>Facebook</a>
 								<a href="<?php echo esc_url( $share_li ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-share-menu__item" data-pdt-share-action>LinkedIn</a>
 								<a href="<?php echo esc_url( $share_x ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-share-menu__item" data-pdt-share-action>X (Twitter)</a>
-								<button type="button" class="pdt-share-menu__item" data-pdt-share-instagram="<?php echo esc_url( $permalink ); ?>" data-pdt-share-action>Instagram</button>
 								<a href="<?php echo esc_url( $share_mail ); ?>" class="pdt-share-menu__item" data-pdt-share-action><?php esc_html_e( 'Correo electrónico', 'portal-de-trabajo' ); ?></a>
 								<button type="button" class="pdt-share-menu__item" data-pdt-copy-link="<?php echo esc_url( $permalink ); ?>" data-pdt-share-action><?php esc_html_e( 'Copiar enlace', 'portal-de-trabajo' ); ?></button>
 							</div>

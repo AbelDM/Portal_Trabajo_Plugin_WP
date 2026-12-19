@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.8.0/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.9.0/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-19 15:05:00",
+  "last_updated": "2026-12-19 16:25:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo v2.8.0</strong> — Diseño 100% responsive optimizado para móviles y tabletas (1024px, 960px, 768px, 680px y 480px): filtros adaptables sin desbordes, tarjetas con botones táctiles, vista individual fluida, modales cómodos sin zoom automático en iOS y menú de compartir responsive.</p>",
+    "description": "<p><strong>Portal de trabajo v2.9.0</strong> — Tarjetas Destacadas más grandes y notorias con diseño premium, filtro general rediseñado con cuadrícula alineada y altura uniforme (Modalidad y Tipo perfectamente encajados), mensaje personalizado al hacer clic en Postular, texto blanco en \"Clic para ver en grande\", compartir sin Instagram e impresión exclusiva y ordenada de la convocatoria.</p>",
     "installation": "<ol><li>Actualiza desde <strong>Plugins instalados &gt; Buscar actualizaciones</strong> o sube <code>portal-de-trabajo.zip</code>.</li><li>Personaliza textos, fuentes, colores y visibilidad desde <strong>Convocatorias &gt; Ajustes</strong>.</li></ol>",
-    "changelog": "<h4>2.8.0</h4><ul><li><strong>Adaptación completa a tabletas (≤1024px y ≤960px):</strong> filtro de búsqueda en 2 filas limpias, vista individual apilada sin compresión de barra lateral y modales adaptables.</li><li><strong>Adaptación completa a móviles (≤768px, ≤680px y ≤480px):</strong> tarjetas con acciones a ancho completo, títulos fluidos (<code>clamp()</code>), inputs de 16px (evita zoom forzado en iOS), botones táctiles (≥42px), paginación flexible, menú de compartir sin cortes, toasts y lightbox ajustados a pantalla.</li><li><strong>Prevención de desbordamiento horizontal:</strong> imágenes y tablas dentro del contenido enriquecido adaptadas automáticamente al ancho del dispositivo.</li></ul><h4>2.7.0</h4><ul><li>Filtro mejorado, botón POSTULAR A ESTA OFERTA y VER MÁS editables, modal ancho con enlace CV, Remoto, botón Imprimir, Compartir desplegable con contador, Vacantes disponibles, advertencia personalizada y Términos y Condiciones.</li></ul>"
+    "changelog": "<h4>2.9.0</h4><ul><li><strong>Convocatorias Destacadas más grandes y notorias:</strong> mayor tamaño y jerarquía tipográfica, borde lateral/perimetral ámbar, fondo degradado cálido, insignia premium y elevación visual sobre el resto del listado.</li><li><strong>Filtro general rediseñado a prueba de temas:</strong> CSS Grid con altura uniforme de 44px y selector SVG personalizado para que <em>Modalidad</em>, <em>Tipo</em> y <em>Categoría</em> queden milimétricamente alineados y legibles.</li><li><strong>Mensaje personalizado al hacer clic en POSTULAR:</strong> ahora se muestra destacado dentro del modal de postulación al abrirlo.</li><li><strong>\"Clic para ver en grande\" en color blanco</strong> sobre píldora oscura de alto contraste.</li><li><strong>Compartir simplificado:</strong> se retiró Instagram del menú desplegable de compartir.</li><li><strong>Impresión exclusiva y ordenada:</strong> el botón <em>Imprimir</em> ahora genera un documento limpio solo con toda la información de la convocatoria (sin encabezados, menús ni pie de página del tema).</li></ul><h4>2.8.0</h4><ul><li>Diseño 100% responsive adaptado a móviles y tabletas.</li></ul>"
   }
 }

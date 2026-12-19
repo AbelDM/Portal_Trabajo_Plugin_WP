@@ -216,8 +216,8 @@ final class Module {
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-single-title { font-size: clamp(20px, 5vw, {$heading_size}) !important; }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-btn--primary, .pdt-wrap.pdt-wrap a.pdt-btn--primary, .pdt-wrap.pdt-wrap button.pdt-btn--primary { font-family: {$btn_font} !important; font-size: {$btn_size} !important; font-weight: {$btn_weight} !important; border-radius: {$btn_radius} !important; background: {$btn_bg} !important; color: {$btn_text} !important; border-color: {$btn_bg} !important; }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-btn--primary:hover, .pdt-wrap.pdt-wrap a.pdt-btn--primary:hover, .pdt-wrap.pdt-wrap button.pdt-btn--primary:hover { background: {$btn_hbg} !important; color: {$btn_htext} !important; border-color: {$btn_hbg} !important; }";
-			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-job-card, .pdt-wrap.pdt-wrap .pdt-card-surface { background-color: {$card_bg} !important; border-color: {$card_border} !important; border-radius: {$card_radius} !important; }";
-			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-job-card:hover { background-color: {$card_hbg} !important; border-color: {$card_hborder} !important; }";
+			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-job-card:not(.is-featured), .pdt-wrap.pdt-wrap .pdt-card-surface { background-color: {$card_bg} !important; border-color: {$card_border} !important; border-radius: {$card_radius} !important; }";
+			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-job-card:not(.is-featured):hover { background-color: {$card_hbg} !important; border-color: {$card_hborder} !important; }";
 
 			// Dedicated styles for "VER MÁS" button (list) and "POSTULAR A ESTA OFERTA" button (single).
 			$vm_font   = wp_strip_all_tags( (string) ( $settings['style_view_more_font_family'] ?? 'inherit' ) );
