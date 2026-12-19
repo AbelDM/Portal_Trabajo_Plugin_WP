@@ -196,7 +196,7 @@ final class Module {
 			$card_hborder   = wp_strip_all_tags( (string) $css_vars['--pdt-card-hover-border'] );
 			$card_radius    = wp_strip_all_tags( (string) $css_vars['--pdt-radius-lg'] );
 
-			$extra_rules  = ":root, .pdt-wrap { {$vars_block} }";
+			$extra_rules  = ".pdt-wrap { {$vars_block} }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap { font-family: {$font_family} !important; font-size: {$font_size} !important; font-weight: {$font_weight} !important; background-color: {$cont_bg} !important;" . ( '' !== $text_color ? " color: {$text_color} !important;" : '' ) . ' }';
 			$extra_rules .= " .pdt-wrap.pdt-wrap h2, .pdt-wrap.pdt-wrap h3, .pdt-wrap.pdt-wrap h4, .pdt-wrap.pdt-wrap .pdt-job-card__title a { font-family: {$font_family} !important; font-weight: {$heading_weight} !important;" . ( '' !== $heading_color ? " color: {$heading_color} !important;" : '' ) . ' }';
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-single-title { font-size: {$heading_size} !important; }";
@@ -381,20 +381,24 @@ final class Module {
 		);
 		?>
 		<div style="margin:14px 0;">
+			<label for="pdt_objective_scope" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Objetivo y alcance', 'portal-de-trabajo' ); ?></strong></label>
+			<?php wp_editor( (string) $meta['objective_scope'], 'pdt_objective_scope', array_merge( $editor_base, array( 'textarea_name' => 'pdt_objective_scope' ) ) ); ?>
+		</div>
+		<div style="margin:14px 0;">
 			<label for="pdt_required_profile" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Perfil requerido', 'portal-de-trabajo' ); ?></strong></label>
 			<?php wp_editor( (string) $meta['required_profile'], 'pdt_required_profile', array_merge( $editor_base, array( 'textarea_name' => 'pdt_required_profile' ) ) ); ?>
 		</div>
 		<div style="margin:14px 0;">
-			<label for="pdt_requirements" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Requisitos', 'portal-de-trabajo' ); ?></strong></label>
-			<?php wp_editor( (string) $meta['requirements'], 'pdt_requirements', array_merge( $editor_base, array( 'textarea_name' => 'pdt_requirements' ) ) ); ?>
+			<label for="pdt_experience_in" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Con experiencia en', 'portal-de-trabajo' ); ?></strong></label>
+			<?php wp_editor( (string) $meta['experience_in'], 'pdt_experience_in', array_merge( $editor_base, array( 'textarea_name' => 'pdt_experience_in' ) ) ); ?>
 		</div>
 		<div style="margin:14px 0;">
-			<label for="pdt_documents_to_submit" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Documentos a presentar', 'portal-de-trabajo' ); ?></strong></label>
-			<?php wp_editor( (string) $meta['documents_to_submit'], 'pdt_documents_to_submit', array_merge( $editor_base, array( 'textarea_name' => 'pdt_documents_to_submit', 'textarea_rows' => 4 ) ) ); ?>
+			<label for="pdt_technical_knowledge" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Conocimiento y capacidad técnica en (opcional)', 'portal-de-trabajo' ); ?></strong></label>
+			<?php wp_editor( (string) $meta['technical_knowledge'], 'pdt_technical_knowledge', array_merge( $editor_base, array( 'textarea_name' => 'pdt_technical_knowledge', 'textarea_rows' => 4 ) ) ); ?>
 		</div>
 		<div style="margin:14px 0;">
-			<label for="pdt_additional_message" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Mensaje adicional (opcional)', 'portal-de-trabajo' ); ?></strong></label>
-			<?php wp_editor( (string) $meta['additional_message'], 'pdt_additional_message', array_merge( $editor_base, array( 'textarea_name' => 'pdt_additional_message', 'textarea_rows' => 3 ) ) ); ?>
+			<label for="pdt_service_conditions" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Condiciones del servicio', 'portal-de-trabajo' ); ?></strong></label>
+			<?php wp_editor( (string) $meta['service_conditions'], 'pdt_service_conditions', array_merge( $editor_base, array( 'textarea_name' => 'pdt_service_conditions', 'textarea_rows' => 4 ) ) ); ?>
 		</div>
 
 		<!-- 3. Datos de Postulación y Enlaces -->
@@ -477,10 +481,10 @@ final class Module {
 			</div>
 		</div>
 
-		<!-- 6. Campos adicionales manuales -->
+		<!-- 6. Campos adicionales manuales (con editor enriquecido para negrita y listas) -->
 		<div class="pdt-metabox-docs-box" style="margin-top:14px;padding:16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;">
 			<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
-				<strong><?php esc_html_e( 'Otros campos personalizados (añadir manualmente)', 'portal-de-trabajo' ); ?></strong>
+				<strong><?php esc_html_e( 'Otros campos personalizados (añadir manualmente — soporta negrita y listas)', 'portal-de-trabajo' ); ?></strong>
 				<button type="button" class="button button-secondary" data-pdt-add-custom-field>+ <?php esc_html_e( 'Añadir campo', 'portal-de-trabajo' ); ?></button>
 			</div>
 			<div data-pdt-custom-fields-list>
@@ -490,10 +494,19 @@ final class Module {
 				}
 				foreach ( $custom_flds as $idx => $cf ) :
 					?>
-					<div data-pdt-cf-row style="display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:center;margin-bottom:8px;">
-						<input type="text" name="pdt_custom_fields[<?php echo esc_attr( (string) $idx ); ?>][label]" value="<?php echo esc_attr( (string) ( $cf['label'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Nombre del campo (Ej. N° de vacantes)', 'portal-de-trabajo' ); ?>" />
-						<input type="text" name="pdt_custom_fields[<?php echo esc_attr( (string) $idx ); ?>][value]" value="<?php echo esc_attr( (string) ( $cf['value'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Valor o detalle', 'portal-de-trabajo' ); ?>" />
-						<button type="button" class="button button-link-delete" data-pdt-generic-remove><?php esc_html_e( 'Quitar', 'portal-de-trabajo' ); ?></button>
+					<div data-pdt-cf-row style="padding:12px;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:10px;">
+						<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+							<input type="text" name="pdt_custom_fields[<?php echo esc_attr( (string) $idx ); ?>][label]" value="<?php echo esc_attr( (string) ( $cf['label'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Título de la sección o campo (Ej. Beneficios / Cronograma)', 'portal-de-trabajo' ); ?>" style="flex:1;" />
+							<button type="button" class="button button-link-delete" data-pdt-generic-remove><?php esc_html_e( 'Quitar', 'portal-de-trabajo' ); ?></button>
+						</div>
+						<div class="pdt-mini-toolbar" style="display:flex;gap:4px;margin-bottom:6px;">
+							<button type="button" class="button button-small" data-pdt-exec="bold"><strong>B</strong></button>
+							<button type="button" class="button button-small" data-pdt-exec="italic"><em>I</em></button>
+							<button type="button" class="button button-small" data-pdt-exec="insertUnorderedList">&bull; <?php esc_html_e( 'Lista', 'portal-de-trabajo' ); ?></button>
+							<button type="button" class="button button-small" data-pdt-exec="insertOrderedList">1. <?php esc_html_e( 'Numerada', 'portal-de-trabajo' ); ?></button>
+						</div>
+						<div class="pdt-mini-editor" contenteditable="true" data-pdt-rich-editor style="min-height:74px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:6px;background:#FFF;line-height:1.5;"><?php echo wp_kses_post( (string) ( $cf['value'] ?? '' ) ); ?></div>
+						<textarea name="pdt_custom_fields[<?php echo esc_attr( (string) $idx ); ?>][value]" data-pdt-rich-hidden style="display:none;"><?php echo esc_textarea( (string) ( $cf['value'] ?? '' ) ); ?></textarea>
 					</div>
 				<?php endforeach; ?>
 			</div>
@@ -581,10 +594,11 @@ final class Module {
 			'_pdt_job_location'          => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_job_location'] ?? '' ) ) ),
 			'_pdt_job_duration'          => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_job_duration'] ?? '' ) ) ),
 			'_pdt_job_modality'          => in_array( $_POST['pdt_job_modality'] ?? 'onsite', array( 'onsite', 'remote', 'hybrid' ), true ) ? sanitize_key( wp_unslash( (string) $_POST['pdt_job_modality'] ) ) : 'onsite',
+			'_pdt_objective_scope'       => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_objective_scope'] ?? '' ) ) ),
 			'_pdt_required_profile'      => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_required_profile'] ?? '' ) ) ),
-			'_pdt_requirements'          => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_requirements'] ?? '' ) ) ),
-			'_pdt_documents_to_submit'   => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_documents_to_submit'] ?? '' ) ) ),
-			'_pdt_additional_message'    => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_additional_message'] ?? '' ) ) ),
+			'_pdt_experience_in'         => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_experience_in'] ?? '' ) ) ),
+			'_pdt_technical_knowledge'   => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_technical_knowledge'] ?? '' ) ) ),
+			'_pdt_service_conditions'    => wp_kses_post( wp_unslash( (string) ( $_POST['pdt_service_conditions'] ?? '' ) ) ),
 			'_pdt_application_email'     => sanitize_email( wp_unslash( (string) ( $_POST['pdt_application_email'] ?? '' ) ) ),
 			'_pdt_application_phone'     => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_application_phone'] ?? '' ) ) ),
 			'_pdt_application_subject'   => sanitize_text_field( wp_unslash( (string) ( $_POST['pdt_application_subject'] ?? '' ) ) ),
@@ -636,7 +650,7 @@ final class Module {
 		}
 		update_post_meta( $post_id, '_pdt_extra_links', $clean_links );
 
-		// Save manual custom fields.
+		// Save manual custom fields (supports rich HTML: bold, italic, lists).
 		$raw_cfs   = isset( $_POST['pdt_custom_fields'] ) && is_array( $_POST['pdt_custom_fields'] ) ? wp_unslash( $_POST['pdt_custom_fields'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$clean_cfs = array();
 		foreach ( $raw_cfs as $cf ) {
@@ -644,8 +658,8 @@ final class Module {
 				continue;
 			}
 			$label = sanitize_text_field( trim( (string) ( $cf['label'] ?? '' ) ) );
-			$value = sanitize_text_field( trim( (string) ( $cf['value'] ?? '' ) ) );
-			if ( '' === $label || '' === $value ) {
+			$value = wp_kses_post( trim( (string) ( $cf['value'] ?? '' ) ) );
+			if ( '' === $label || '' === wp_strip_all_tags( $value ) ) {
 				continue;
 			}
 			$clean_cfs[] = array( 'label' => $label, 'value' => $value );
@@ -921,7 +935,11 @@ final class Module {
 			'location'              => (string) get_post_meta( $job_id, '_pdt_job_location', true ),
 			'duration'              => (string) get_post_meta( $job_id, '_pdt_job_duration', true ),
 			'modality'              => (string) ( get_post_meta( $job_id, '_pdt_job_modality', true ) ?: 'onsite' ),
+			'objective_scope'       => (string) get_post_meta( $job_id, '_pdt_objective_scope', true ),
 			'required_profile'      => (string) get_post_meta( $job_id, '_pdt_required_profile', true ),
+			'experience_in'         => (string) get_post_meta( $job_id, '_pdt_experience_in', true ),
+			'technical_knowledge'   => (string) get_post_meta( $job_id, '_pdt_technical_knowledge', true ),
+			'service_conditions'    => (string) get_post_meta( $job_id, '_pdt_service_conditions', true ),
 			'requirements'          => (string) get_post_meta( $job_id, '_pdt_requirements', true ),
 			'documents_to_submit'   => (string) get_post_meta( $job_id, '_pdt_documents_to_submit', true ),
 			'additional_message'    => (string) get_post_meta( $job_id, '_pdt_additional_message', true ),

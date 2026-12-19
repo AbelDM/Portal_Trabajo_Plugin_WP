@@ -1,13 +1,13 @@
 <?php
 /**
- * Overridable template: Single Convocatoria View — LinkedIn Jobs Inspired Layout.
+ * Overridable template: Single Convocatoria View — LinkedIn Style.
  *
- * - Clean LinkedIn-style top header with Convocante logo, title, tags, modality, open/expired badge, publication date
- * - Optional attached convocatoria image
- * - Unified scannable "Acerca de la convocatoria" body with hairline dividers
- * - Single deadline displayed ONLY inside the "Postulación y enlaces" sidebar
- * - Supports 2 application modes: internal web form, email/subject info only, or both
- * - Bottom "Acerca del convocante" card with uploaded logo
+ * Sections:
+ * - Main column: Acerca de la convocatoria, Descripción del puesto / servicio,
+ *   Objetivo y alcance, Perfil requerido, Con experiencia en,
+ *   Conocimiento y capacidad técnica en (opcional), Condiciones del servicio,
+ *   Campos personalizados enriquecidos, Documentos descargables, Acerca del convocante.
+ * - Right sidebar: Modalidad / Duración / Localización ABOVE Postulación y enlaces (with single deadline).
  *
  * Theme override path: your-theme/portal-de-trabajo/jobs/single-job.php
  *
@@ -31,7 +31,6 @@ $permalink    = (string) get_permalink( $job_id );
 $title        = get_the_title( $job );
 $is_open      = Module::is_convocatoria_open( $job );
 $modality     = (string) ( $meta['modality'] ?? 'onsite' );
-$code         = (string) ( $meta['code'] ?? '' );
 $position     = (string) ( $meta['position_name'] ?? '' );
 $location     = (string) ( $meta['location'] ?? '' );
 $duration     = (string) ( $meta['duration'] ?? '' );
@@ -43,15 +42,15 @@ $tags       = get_the_terms( $job_id, 'pdt_job_tag' );
 $types      = get_the_terms( $job_id, 'pdt_job_type' );
 $categories = get_the_terms( $job_id, 'pdt_job_category' );
 
-// Optional convocatoria image (metabox image or featured image).
+// Optional convocatoria image.
 $attached_img_id = (int) ( $meta['convocatoria_image_id'] ?? 0 );
 $banner_id       = $attached_img_id > 0 ? $attached_img_id : (int) get_post_thumbnail_id( $job_id );
 $banner_url      = $banner_id > 0 ? (string) wp_get_attachment_image_url( $banner_id, 'large' ) : '';
 $banner_full_url = $banner_id > 0 ? (string) wp_get_attachment_image_url( $banner_id, 'full' ) : '';
 
-// Convocante logo.
+// Convocante logo (use 'medium' uncropped so wide/tall logos keep their natural aspect ratio).
 $conv_logo_id  = (int) ( $meta['convocante_logo_id'] ?? 0 );
-$conv_logo_url = $conv_logo_id > 0 ? (string) wp_get_attachment_image_url( $conv_logo_id, 'thumbnail' ) : '';
+$conv_logo_url = $conv_logo_id > 0 ? (string) wp_get_attachment_image_url( $conv_logo_id, 'medium' ) : '';
 
 $color_scheme = (string) Plugin::instance()->get_option( 'color_scheme', 'light' );
 $scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : 'pdt-theme-light';
@@ -64,7 +63,6 @@ $apply_method = (string) ( $meta['application_method'] ?? 'form' );
 $app_email    = (string) ( $meta['application_email'] ?? '' );
 $app_phone    = (string) ( $meta['application_phone'] ?? '' );
 $app_subject  = (string) ( $meta['application_subject'] ?? '' );
-$tdr_url      = (string) ( $meta['tdr_url'] ?? '' );
 $linkedin     = (string) ( $meta['linkedin_url'] ?? '' );
 
 $convocante_name = (string) ( $meta['company_name'] ?? get_bloginfo( 'name' ) );
@@ -96,7 +94,7 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 	<!-- 1. LinkedIn-style Header Card -->
 	<header class="pdt-card-surface pdt-li-header">
 		<div class="pdt-li-header__org">
-			<div class="pdt-job-card__logo">
+			<div class="pdt-convocante-logo-box pdt-convocante-logo-box--sm">
 				<?php if ( '' !== $conv_logo_url ) : ?>
 					<img src="<?php echo esc_url( $conv_logo_url ); ?>" alt="<?php echo esc_attr( $convocante_name ); ?>" />
 				<?php else : ?>
@@ -165,11 +163,11 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 		</figure>
 	<?php endif; ?>
 
-	<!-- 3. Main 2-Column LinkedIn-style Body & Sidebar -->
+	<!-- 3. Main 2-Column Layout -->
 	<div class="pdt-single-layout">
 		<div class="pdt-single-main">
 			<article class="pdt-card-surface pdt-li-body">
-				<!-- Structured Quick Highlights (without duplicating Deadline) -->
+				<!-- Acerca de la convocatoria -->
 				<section class="pdt-li-section">
 					<h3 class="pdt-li-section__title"><?php esc_html_e( 'Acerca de la convocatoria', 'portal-de-trabajo' ); ?></h3>
 					<div class="pdt-specs-grid">
@@ -177,37 +175,16 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 							<span class="pdt-spec-label"><?php esc_html_e( 'Puesto o servicio', 'portal-de-trabajo' ); ?></span>
 							<strong><?php echo esc_html( '' !== $position ? $position : $title ); ?></strong>
 						</div>
-						<div class="pdt-spec-item">
-							<span class="pdt-spec-label"><?php esc_html_e( 'Modalidad', 'portal-de-trabajo' ); ?></span>
-							<strong><?php echo esc_html( Module::get_modality_label( $modality ) ); ?></strong>
-						</div>
-						<?php if ( '' !== $location ) : ?>
-							<div class="pdt-spec-item">
-								<span class="pdt-spec-label"><?php esc_html_e( 'Localización', 'portal-de-trabajo' ); ?></span>
-								<strong><?php echo esc_html( $location ); ?></strong>
-							</div>
-						<?php endif; ?>
-						<?php if ( '' !== $duration ) : ?>
-							<div class="pdt-spec-item">
-								<span class="pdt-spec-label"><?php esc_html_e( 'Duración', 'portal-de-trabajo' ); ?></span>
-								<strong><?php echo esc_html( $duration ); ?></strong>
-							</div>
-						<?php endif; ?>
 						<?php if ( '' !== $salary_text ) : ?>
 							<div class="pdt-spec-item">
 								<span class="pdt-spec-label"><?php esc_html_e( 'Remuneración / Honorarios', 'portal-de-trabajo' ); ?></span>
 								<strong class="pdt-meta-item--salary"><?php echo esc_html( $salary_text ); ?></strong>
 							</div>
 						<?php endif; ?>
-						<?php foreach ( $custom_fields as $cf ) : ?>
-							<div class="pdt-spec-item">
-								<span class="pdt-spec-label"><?php echo esc_html( (string) ( $cf['label'] ?? '' ) ); ?></span>
-								<strong><?php echo esc_html( (string) ( $cf['value'] ?? '' ) ); ?></strong>
-							</div>
-						<?php endforeach; ?>
 					</div>
 				</section>
 
+				<!-- Descripción del puesto / servicio -->
 				<?php if ( '' !== trim( wp_strip_all_tags( $content ) ) ) : ?>
 					<section class="pdt-li-section">
 						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Descripción del puesto / servicio', 'portal-de-trabajo' ); ?></h3>
@@ -215,6 +192,15 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 					</section>
 				<?php endif; ?>
 
+				<!-- Objetivo y alcance -->
+				<?php if ( ! empty( $meta['objective_scope'] ) ) : ?>
+					<section class="pdt-li-section">
+						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Objetivo y alcance', 'portal-de-trabajo' ); ?></h3>
+						<div><?php echo wp_kses_post( wpautop( (string) $meta['objective_scope'] ) ); ?></div>
+					</section>
+				<?php endif; ?>
+
+				<!-- Perfil requerido -->
 				<?php if ( ! empty( $meta['required_profile'] ) ) : ?>
 					<section class="pdt-li-section">
 						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Perfil requerido', 'portal-de-trabajo' ); ?></h3>
@@ -222,6 +208,31 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 					</section>
 				<?php endif; ?>
 
+				<!-- Con experiencia en -->
+				<?php if ( ! empty( $meta['experience_in'] ) ) : ?>
+					<section class="pdt-li-section">
+						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Con experiencia en', 'portal-de-trabajo' ); ?></h3>
+						<div><?php echo wp_kses_post( wpautop( (string) $meta['experience_in'] ) ); ?></div>
+					</section>
+				<?php endif; ?>
+
+				<!-- Conocimiento y capacidad técnica en (opcional) -->
+				<?php if ( ! empty( $meta['technical_knowledge'] ) ) : ?>
+					<section class="pdt-li-section">
+						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Conocimiento y capacidad técnica en', 'portal-de-trabajo' ); ?></h3>
+						<div><?php echo wp_kses_post( wpautop( (string) $meta['technical_knowledge'] ) ); ?></div>
+					</section>
+				<?php endif; ?>
+
+				<!-- Condiciones del servicio -->
+				<?php if ( ! empty( $meta['service_conditions'] ) ) : ?>
+					<section class="pdt-li-section">
+						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Condiciones del servicio', 'portal-de-trabajo' ); ?></h3>
+						<div><?php echo wp_kses_post( wpautop( (string) $meta['service_conditions'] ) ); ?></div>
+					</section>
+				<?php endif; ?>
+
+				<!-- Backwards-compatible legacy sections if filled -->
 				<?php if ( ! empty( $meta['requirements'] ) ) : ?>
 					<section class="pdt-li-section">
 						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Requisitos', 'portal-de-trabajo' ); ?></h3>
@@ -236,9 +247,18 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 					</section>
 				<?php endif; ?>
 
+				<!-- Manual Custom Fields (rich text with bold/lists) -->
+				<?php foreach ( $custom_fields as $cf ) : ?>
+					<section class="pdt-li-section">
+						<h3 class="pdt-li-section__title"><?php echo esc_html( (string) ( $cf['label'] ?? '' ) ); ?></h3>
+						<div><?php echo wp_kses_post( wpautop( (string) ( $cf['value'] ?? '' ) ) ); ?></div>
+					</section>
+				<?php endforeach; ?>
+
+				<!-- Documentos descargables -->
 				<?php if ( ! empty( $documents ) ) : ?>
 					<section class="pdt-li-section">
-						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Documentos descargables (TDR, Bases y Anexos)', 'portal-de-trabajo' ); ?></h3>
+						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Documentos descargables', 'portal-de-trabajo' ); ?></h3>
 						<div class="pdt-docs-list">
 							<?php foreach ( $documents as $doc ) : ?>
 								<?php
@@ -262,25 +282,13 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 						</div>
 					</section>
 				<?php endif; ?>
-
-				<?php if ( ! empty( $meta['additional_message'] ) ) : ?>
-					<section class="pdt-li-section">
-						<div class="pdt-alert pdt-alert--info" style="margin:0;">
-							<?php Icons::render( 'info', array( 'size' => 18 ) ); ?>
-							<div>
-								<strong><?php esc_html_e( 'Mensaje adicional:', 'portal-de-trabajo' ); ?></strong>
-								<?php echo wp_kses_post( wpautop( (string) $meta['additional_message'] ) ); ?>
-							</div>
-						</div>
-					</section>
-				<?php endif; ?>
 			</article>
 
-			<!-- 5. Bottom LinkedIn-style "Acerca del convocante" Card with Logo -->
+			<!-- Acerca del convocante (logo adapts naturally to width & height) -->
 			<section class="pdt-card-surface pdt-convocante-card">
 				<h3 class="pdt-li-section__title" style="margin-bottom:14px;"><?php esc_html_e( 'Acerca del convocante', 'portal-de-trabajo' ); ?></h3>
 				<div class="pdt-convocante-card__head">
-					<div class="pdt-job-card__logo pdt-job-card__logo--lg">
+					<div class="pdt-convocante-logo-box pdt-convocante-logo-box--lg">
 						<?php if ( '' !== $conv_logo_url ) : ?>
 							<img src="<?php echo esc_url( $conv_logo_url ); ?>" alt="<?php echo esc_attr( $convocante_name ); ?>" />
 						<?php else : ?>
@@ -305,8 +313,29 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 			</section>
 		</div>
 
-		<!-- 4. Sticky Sidebar: THE ONLY Deadline + 2 Application Modes + TDR/LinkedIn + Share -->
+		<!-- 4. Sticky Sidebar: Modalidad / Duración / Localización ABOVE Postulación y enlaces -->
 		<aside class="pdt-single-sidebar">
+			<div class="pdt-card-surface pdt-sidebar-meta-card">
+				<dl class="pdt-summary-list">
+					<div class="pdt-summary-row">
+						<dt><?php Icons::render( 'briefcase', array( 'size' => 14 ) ); ?> <?php esc_html_e( 'Modalidad', 'portal-de-trabajo' ); ?></dt>
+						<dd><?php echo esc_html( Module::get_modality_label( $modality ) ); ?></dd>
+					</div>
+					<?php if ( '' !== $duration ) : ?>
+						<div class="pdt-summary-row">
+							<dt><?php Icons::render( 'clock', array( 'size' => 14 ) ); ?> <?php esc_html_e( 'Duración', 'portal-de-trabajo' ); ?></dt>
+							<dd><?php echo esc_html( $duration ); ?></dd>
+						</div>
+					<?php endif; ?>
+					<?php if ( '' !== $location ) : ?>
+						<div class="pdt-summary-row">
+							<dt><?php Icons::render( 'map-pin', array( 'size' => 14 ) ); ?> <?php esc_html_e( 'Localización', 'portal-de-trabajo' ); ?></dt>
+							<dd><?php echo esc_html( $location ); ?></dd>
+						</div>
+					<?php endif; ?>
+				</dl>
+			</div>
+
 			<div class="pdt-card-surface pdt-summary-card">
 				<h3 class="pdt-summary-card__title"><?php esc_html_e( 'Postulación y enlaces', 'portal-de-trabajo' ); ?></h3>
 

@@ -87,7 +87,7 @@ final class Plugin {
 	 */
 	private function init_hooks(): void {
 		add_action( 'init', array( $this, 'load_textdomain' ), 0 );
-		add_action( 'init', array( $this, 'maybe_upgrade' ), 20 );
+		add_action( 'init', array( $this, 'maybe_upgrade' ), 99 );
 		add_filter( 'cron_schedules', array( $this, 'register_cron_schedules' ) );
 		add_filter( 'plugin_action_links_' . PDT_BASENAME, array( $this, 'plugin_action_links' ) );
 	}

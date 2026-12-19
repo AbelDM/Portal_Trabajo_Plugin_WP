@@ -208,7 +208,7 @@
 			list.appendChild(row);
 		}
 
-		// 7. Manual Custom Fields repeater
+		// 7. Manual Custom Fields repeater (with rich text editor for bold & lists)
 		if (e.target.closest('[data-pdt-add-custom-field]')) {
 			e.preventDefault();
 			const list = document.querySelector('[data-pdt-custom-fields-list]');
@@ -216,24 +216,67 @@
 			const idx = list.querySelectorAll('[data-pdt-cf-row]').length;
 			const row = document.createElement('div');
 			row.setAttribute('data-pdt-cf-row', '');
-			row.style.cssText = 'display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:center;margin-bottom:8px;';
+			row.style.cssText = 'padding:12px;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:10px;';
 			row.innerHTML = `
-				<input type="text" name="pdt_custom_fields[${idx}][label]" value="" placeholder="Nombre del campo (Ej. N° de vacantes)" />
-				<input type="text" name="pdt_custom_fields[${idx}][value]" value="" placeholder="Valor o detalle" />
-				<button type="button" class="button button-link-delete" data-pdt-generic-remove>Quitar</button>
+				<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+					<input type="text" name="pdt_custom_fields[${idx}][label]" value="" placeholder="Título de la sección o campo (Ej. Beneficios / Cronograma)" style="flex:1;" />
+					<button type="button" class="button button-link-delete" data-pdt-generic-remove>Quitar</button>
+				</div>
+				<div class="pdt-mini-toolbar" style="display:flex;gap:4px;margin-bottom:6px;">
+					<button type="button" class="button button-small" data-pdt-exec="bold"><strong>B</strong></button>
+					<button type="button" class="button button-small" data-pdt-exec="italic"><em>I</em></button>
+					<button type="button" class="button button-small" data-pdt-exec="insertUnorderedList">&bull; Lista</button>
+					<button type="button" class="button button-small" data-pdt-exec="insertOrderedList">1. Numerada</button>
+				</div>
+				<div class="pdt-mini-editor" contenteditable="true" data-pdt-rich-editor style="min-height:74px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:6px;background:#FFF;line-height:1.5;"></div>
+				<textarea name="pdt_custom_fields[${idx}][value]" data-pdt-rich-hidden style="display:none;"></textarea>
 			`;
 			list.appendChild(row);
+		}
+
+		// Mini rich-text toolbar commands
+		const execBtn = e.target.closest('[data-pdt-exec]');
+		if (execBtn) {
+			e.preventDefault();
+			const row = execBtn.closest('[data-pdt-cf-row]');
+			const editor = row?.querySelector('[data-pdt-rich-editor]');
+			const hidden = row?.querySelector('[data-pdt-rich-hidden]');
+			if (editor) {
+				editor.focus();
+				document.execCommand(execBtn.dataset.pdtExec, false, null);
+				if (hidden) hidden.value = editor.innerHTML;
+			}
 		}
 
 		const genRemove = e.target.closest('[data-pdt-generic-remove]');
 		if (genRemove) {
 			e.preventDefault();
-			const row = genRemove.parentElement;
+			const row = genRemove.closest('[data-pdt-cf-row], [data-pdt-link-row]') || genRemove.parentElement;
 			const list = row?.parentElement;
 			if (row && list) {
 				if (list.children.length > 1) row.remove();
-				else row.querySelectorAll('input').forEach((i) => { i.value = ''; });
+				else {
+					row.querySelectorAll('input, textarea').forEach((i) => { i.value = ''; });
+					row.querySelectorAll('[data-pdt-rich-editor]').forEach((ed) => { ed.innerHTML = ''; });
+				}
 			}
 		}
+	});
+
+	// Sync rich custom field editors on input and form submit
+	document.addEventListener('input', (e) => {
+		const editor = e.target.closest('[data-pdt-rich-editor]');
+		if (editor) {
+			const hidden = editor.closest('[data-pdt-cf-row]')?.querySelector('[data-pdt-rich-hidden]');
+			if (hidden) hidden.value = editor.innerHTML;
+		}
+	});
+
+	document.addEventListener('submit', () => {
+		document.querySelectorAll('[data-pdt-cf-row]').forEach((row) => {
+			const editor = row.querySelector('[data-pdt-rich-editor]');
+			const hidden = row.querySelector('[data-pdt-rich-hidden]');
+			if (editor && hidden) hidden.value = editor.innerHTML;
+		});
 	});
 })();

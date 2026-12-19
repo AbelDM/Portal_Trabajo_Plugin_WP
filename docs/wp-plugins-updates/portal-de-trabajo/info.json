@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.3.0/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.4.0/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-18 19:20:00",
+  "last_updated": "2026-12-18 20:00:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo v2.3.0</strong> — Portal de convocatorias estilo LinkedIn con actualizador GitHub corregido, compatibilidad total con página existente <code>/convocatorias/</code>, editores enriquecidos para requisitos/perfil/documentos, buscador horizontal amplio y personalización real de Google Fonts, botones y tarjetas.</p>",
-    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> o actualiza directamente desde la lista de plugins con <strong>Buscar actualizaciones</strong>.</li></ol>",
-    "changelog": "<h4>2.3.0</h4><ul><li><strong>Actualizador GitHub corregido:</strong> enganchado a <code>site_transient_update_plugins</code> y <code>pre_set_site_transient_update_plugins</code>, migración automática de URL antigua, caché reducida (2 h) y cache-buster en comprobación manual.</li><li><strong>Corrección de conflicto con página <code>/convocatorias/</code> existente:</strong> desactiva el archivo duplicado si ya existe una página publicada con ese slug, respetando el diseño de la página.</li><li><strong>Ajustes de Diseño y Estilos 100% efectivos:</strong> carga automática de Google Fonts y reglas CSS de alta especificidad para fuentes, botones, hover y tarjetas.</li><li><strong>Caja de búsqueda más amplia</strong> en la fila horizontal del filtro.</li><li><strong>Editores visuales enriquecidos (<code>wp_editor</code>)</strong> en Perfil requerido, Requisitos, Documentos a presentar y Mensaje adicional (con listas con viñetas y numeradas).</li><li><strong>Asunto del correo resaltado</strong> con alto contraste y botón de copiar asunto.</li><li>Eliminados los campos innecesarios <em>Código de convocatoria</em> y <em>Enlace directo al TDR</em> en Forma de postulación.</li></ul>"
+    "description": "<p><strong>Portal de trabajo v2.4.0</strong> — Configuración unificada en una sola página, nuevas secciones estructuradas para convocatorias (Objetivo y alcance, Perfil requerido, Con experiencia en, Conocimiento técnico, Condiciones del servicio), campos personalizados con editor de texto enriquecido, logo del convocante adaptable y cero conflictos con WordPress.</p>",
+    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> o actualiza desde <strong>Plugins instalados &gt; Buscar actualizaciones</strong>.</li></ol>",
+    "changelog": "<h4>2.4.0</h4><ul><li><strong>Configuración unificada en una sola página:</strong> General, Diseño y Estilos, Módulos, Postulaciones y CVs, Guía y Beneficios y Autor en una sola vista con guardado atómico (se eliminó la pestaña Actualizaciones).</li><li><strong>Reordenamiento de ficha individual:</strong> Modalidad, Duración y Localización ahora aparecen arriba de <em>Postulación y enlaces</em>.</li><li><strong>Nuevas secciones oficiales de convocatoria:</strong> Acerca de la convocatoria, Descripción del puesto/servicio, Objetivo y alcance, Perfil requerido, Con experiencia en, Conocimiento y capacidad técnica en (opcional), Condiciones del servicio, Documentos descargables y Acerca del convocante.</li><li><strong>Logo del convocante proporcional:</strong> se adapta a su anchura y altura natural sin recortarse (<code>object-fit: contain</code>).</li><li><strong>Campos personalizados manuales con editor enriquecido:</strong> soporta negrita, cursiva y listas con viñetas/numeradas.</li><li><strong>Corrección de conflictos con WordPress:</strong> restaurado el archivo <code>/convocatorias/</code> (no se ve como posts de blog), estilos encapsulados dentro de <code>.pdt-wrap</code> y <code>flush_rewrite_rules()</code> diferido a prioridad 99.</li></ul>"
   }
 }
