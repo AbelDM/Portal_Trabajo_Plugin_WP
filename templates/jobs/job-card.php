@@ -61,7 +61,7 @@ $permalink    = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id )
 				<span class="pdt-job-card__company">
 					<?php Icons::render( 'building', array( 'size' => 14 ) ); ?>
 					<?php
-					$sub_parts = array_filter( array( $code, $position, $company_name ) );
+					$sub_parts = array_filter( array( $position, $company_name ) );
 					echo esc_html( implode( ' · ', array_unique( $sub_parts ) ) );
 					?>
 				</span>

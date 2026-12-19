@@ -134,10 +134,6 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 				<?php echo esc_html( Module::get_modality_label( $modality ) ); ?>
 			</span>
 
-			<?php if ( '' !== $code ) : ?>
-				<span class="pdt-badge pdt-badge--category"><?php echo esc_html( $code ); ?></span>
-			<?php endif; ?>
-
 			<?php if ( ! is_wp_error( $types ) && ! empty( $types ) ) : ?>
 				<?php foreach ( $types as $t ) : ?>
 					<span class="pdt-badge pdt-badge--soft"><?php echo esc_html( $t->name ); ?></span>
@@ -354,14 +350,13 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 										</div>
 									<?php endif; ?>
 									<?php if ( '' !== $app_subject ) : ?>
-										<div class="pdt-email-apply-row">
-											<span class="pdt-spec-label"><?php esc_html_e( 'Asunto del correo', 'portal-de-trabajo' ); ?></span>
-											<div class="pdt-copy-inline">
-												<code><?php echo esc_html( $app_subject ); ?></code>
-												<button type="button" class="pdt-icon-btn" data-pdt-copy-link="<?php echo esc_attr( $app_subject ); ?>" title="<?php esc_attr_e( 'Copiar asunto', 'portal-de-trabajo' ); ?>">
-													<?php Icons::render( 'copy', array( 'size' => 13 ) ); ?>
-												</button>
-											</div>
+										<div class="pdt-email-apply-row pdt-subject-highlight">
+											<span class="pdt-subject-highlight__label"><?php esc_html_e( 'Asunto obligatorio / sugerido del correo:', 'portal-de-trabajo' ); ?></span>
+											<div class="pdt-subject-highlight__value"><?php echo esc_html( $app_subject ); ?></div>
+											<button type="button" class="pdt-btn pdt-btn--secondary pdt-btn--xs" data-pdt-copy-link="<?php echo esc_attr( $app_subject ); ?>">
+												<?php Icons::render( 'copy', array( 'size' => 13 ) ); ?>
+												<span><?php esc_html_e( 'Copiar asunto', 'portal-de-trabajo' ); ?></span>
+											</button>
 										</div>
 									<?php endif; ?>
 									<?php if ( '' !== $app_phone ) : ?>
@@ -373,13 +368,6 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 								</div>
 							<?php endif; ?>
 						<?php endif; ?>
-					<?php endif; ?>
-
-					<?php if ( '' !== $tdr_url ) : ?>
-						<a href="<?php echo esc_url( $tdr_url ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-btn pdt-btn--secondary pdt-btn--full">
-							<?php Icons::render( 'file-text', array( 'size' => 16 ) ); ?>
-							<span><?php esc_html_e( 'Ver TDR', 'portal-de-trabajo' ); ?></span>
-						</a>
 					<?php endif; ?>
 
 					<?php if ( '' !== $linkedin ) : ?>

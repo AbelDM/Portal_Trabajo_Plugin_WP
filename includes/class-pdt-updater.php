@@ -30,9 +30,9 @@ final class Updater {
 	private const TRANSIENT_KEY = 'pdt_github_update_info';
 
 	/**
-	 * Cache lifetime in seconds (12 hours).
+	 * Cache lifetime in seconds (2 hours for responsive update detection).
 	 */
-	private const CACHE_TTL = 12 * HOUR_IN_SECONDS;
+	private const CACHE_TTL = 2 * HOUR_IN_SECONDS;
 
 	/**
 	 * Plugin slug.
@@ -46,6 +46,7 @@ final class Updater {
 	 */
 	public static function init(): void {
 		add_filter( 'pre_set_site_transient_update_plugins', array( self::class, 'check_for_update' ) );
+		add_filter( 'site_transient_update_plugins', array( self::class, 'check_for_update' ) );
 		add_filter( 'plugins_api', array( self::class, 'plugin_info' ), 20, 3 );
 		add_action( 'upgrader_process_complete', array( self::class, 'purge_cache' ), 10, 2 );
 		add_action( 'admin_init', array( self::class, 'handle_manual_check' ) );
@@ -53,20 +54,23 @@ final class Updater {
 	}
 
 	/**
-	 * Returns the configured remote info.json URL.
+	 * Returns the configured remote info.json URL (auto-corrects legacy placeholder URL).
 	 *
 	 * @return string
 	 */
 	public static function get_info_url(): string {
 		$configured = (string) Plugin::instance()->get_option( 'updater_info_url', self::DEFAULT_INFO_URL );
 		$configured = trim( $configured );
+		if ( '' === $configured || str_contains( $configured, '/usuario/' ) ) {
+			$configured = self::DEFAULT_INFO_URL;
+		}
 
 		/**
 		 * Filters the remote info.json URL used by the GitHub updater.
 		 *
 		 * @param string $url Remote manifest URL.
 		 */
-		$url = (string) apply_filters( 'pdt_updater_info_url', '' !== $configured ? $configured : self::DEFAULT_INFO_URL );
+		$url = (string) apply_filters( 'pdt_updater_info_url', $configured );
 
 		return esc_url_raw( $url );
 	}
@@ -93,19 +97,23 @@ final class Updater {
 			return null;
 		}
 
+		$request_url = $force_refresh ? add_query_arg( 't', (string) time(), $info_url ) : $info_url;
+
 		$response = wp_remote_get(
-			$info_url,
+			$request_url,
 			array(
-				'timeout'   => 10,
+				'timeout'   => 12,
 				'sslverify' => true,
 				'headers'   => array(
-					'Accept' => 'application/json',
+					'Accept'        => 'application/json',
+					'Cache-Control' => 'no-cache',
+					'User-Agent'    => 'WordPress/PortalDeTrabajo-' . PDT_VERSION,
 				),
 			)
 		);
 
 		if ( is_wp_error( $response ) ) {
-			set_transient( self::TRANSIENT_KEY, 'error', HOUR_IN_SECONDS );
+			set_transient( self::TRANSIENT_KEY, 'error', 15 * MINUTE_IN_SECONDS );
 			return null;
 		}
 
@@ -113,13 +121,13 @@ final class Updater {
 		$body        = (string) wp_remote_retrieve_body( $response );
 
 		if ( 200 !== $status_code || '' === $body ) {
-			set_transient( self::TRANSIENT_KEY, 'error', HOUR_IN_SECONDS );
+			set_transient( self::TRANSIENT_KEY, 'error', 15 * MINUTE_IN_SECONDS );
 			return null;
 		}
 
 		$data = json_decode( $body );
 		if ( ! is_object( $data ) || empty( $data->version ) ) {
-			set_transient( self::TRANSIENT_KEY, 'error', HOUR_IN_SECONDS );
+			set_transient( self::TRANSIENT_KEY, 'error', 15 * MINUTE_IN_SECONDS );
 			return null;
 		}
 
@@ -135,7 +143,7 @@ final class Updater {
 	 * @return mixed
 	 */
 	public static function check_for_update( mixed $transient ): mixed {
-		if ( ! is_object( $transient ) || empty( $transient->checked ) ) {
+		if ( ! is_object( $transient ) ) {
 			return $transient;
 		}
 
@@ -261,6 +269,7 @@ final class Updater {
 		check_admin_referer( 'pdt_force_update_check' );
 
 		delete_transient( self::TRANSIENT_KEY );
+		delete_site_transient( 'update_plugins' );
 		$remote = self::fetch_remote_info( true );
 		wp_clean_plugins_cache( true );
 		wp_update_plugins();

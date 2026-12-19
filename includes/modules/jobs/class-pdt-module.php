@@ -142,13 +142,70 @@ final class Module {
 				$css_vars['--pdt-text-muted'] = (string) $settings['style_muted_color'];
 			}
 
+			// Enqueue Google Fonts automatically when selected in Diseño y Estilos.
+			$google_font_map = array(
+				'"Inter", sans-serif'      => 'Inter:wght@300;400;500;600;700;800',
+				'"Roboto", sans-serif'     => 'Roboto:wght@300;400;500;700',
+				'"Poppins", sans-serif'    => 'Poppins:wght@300;400;500;600;700;800',
+				'"Lato", sans-serif'       => 'Lato:wght@300;400;700;900',
+				'"Open Sans", sans-serif'  => 'Open+Sans:wght@300;400;600;700;800',
+				'"Montserrat", sans-serif' => 'Montserrat:wght@300;400;500;600;700;800',
+			);
+			$fonts_to_load = array();
+			foreach ( array( 'style_font_family', 'style_btn_font_family' ) as $fk ) {
+				$chosen = (string) ( $settings[ $fk ] ?? 'inherit' );
+				if ( isset( $google_font_map[ $chosen ] ) ) {
+					$fonts_to_load[ $chosen ] = 'family=' . $google_font_map[ $chosen ];
+				}
+			}
+			if ( ! empty( $fonts_to_load ) ) {
+				wp_enqueue_style(
+					'pdt-google-fonts',
+					'https://fonts.googleapis.com/css2?' . implode( '&', array_values( $fonts_to_load ) ) . '&display=swap',
+					array(),
+					PDT_VERSION
+				);
+			}
+
 			$declarations = array();
 			foreach ( $css_vars as $var => $val ) {
 				$declarations[] = sprintf( '%s: %s;', $var, wp_strip_all_tags( $val ) );
 			}
 			$vars_block = implode( ' ', $declarations );
-			$inline_css = ":root, .pdt-wrap { {$vars_block} }";
-			wp_add_inline_style( 'pdt-frontend', $inline_css );
+
+			// Explicit high-specificity rules so Diseño y Estilos settings always override aggressive theme CSS.
+			$font_family    = wp_strip_all_tags( (string) $css_vars['--pdt-font'] );
+			$font_size      = wp_strip_all_tags( (string) $css_vars['--pdt-font-size'] );
+			$font_weight    = wp_strip_all_tags( (string) $css_vars['--pdt-font-weight'] );
+			$heading_size   = wp_strip_all_tags( (string) $css_vars['--pdt-heading-size'] );
+			$heading_weight = wp_strip_all_tags( (string) $css_vars['--pdt-heading-weight'] );
+			$heading_color  = ! empty( $css_vars['--pdt-heading-color'] ) ? wp_strip_all_tags( (string) $css_vars['--pdt-heading-color'] ) : '';
+			$text_color     = ! empty( $css_vars['--pdt-text'] ) ? wp_strip_all_tags( (string) $css_vars['--pdt-text'] ) : '';
+			$btn_font       = wp_strip_all_tags( (string) $css_vars['--pdt-btn-font'] );
+			$btn_size       = wp_strip_all_tags( (string) $css_vars['--pdt-btn-size'] );
+			$btn_weight     = wp_strip_all_tags( (string) $css_vars['--pdt-btn-weight'] );
+			$btn_radius     = wp_strip_all_tags( (string) $css_vars['--pdt-btn-radius'] );
+			$btn_bg         = wp_strip_all_tags( (string) $css_vars['--pdt-btn-bg'] );
+			$btn_text       = wp_strip_all_tags( (string) $css_vars['--pdt-btn-text'] );
+			$btn_hbg        = wp_strip_all_tags( (string) $css_vars['--pdt-btn-hover-bg'] );
+			$btn_htext      = wp_strip_all_tags( (string) $css_vars['--pdt-btn-hover-text'] );
+			$cont_bg        = wp_strip_all_tags( (string) $css_vars['--pdt-bg'] );
+			$card_bg        = wp_strip_all_tags( (string) $css_vars['--pdt-surface'] );
+			$card_border    = wp_strip_all_tags( (string) $css_vars['--pdt-border'] );
+			$card_hbg       = wp_strip_all_tags( (string) $css_vars['--pdt-card-hover-bg'] );
+			$card_hborder   = wp_strip_all_tags( (string) $css_vars['--pdt-card-hover-border'] );
+			$card_radius    = wp_strip_all_tags( (string) $css_vars['--pdt-radius-lg'] );
+
+			$extra_rules  = ":root, .pdt-wrap { {$vars_block} }";
+			$extra_rules .= " .pdt-wrap.pdt-wrap { font-family: {$font_family} !important; font-size: {$font_size} !important; font-weight: {$font_weight} !important; background-color: {$cont_bg} !important;" . ( '' !== $text_color ? " color: {$text_color} !important;" : '' ) . ' }';
+			$extra_rules .= " .pdt-wrap.pdt-wrap h2, .pdt-wrap.pdt-wrap h3, .pdt-wrap.pdt-wrap h4, .pdt-wrap.pdt-wrap .pdt-job-card__title a { font-family: {$font_family} !important; font-weight: {$heading_weight} !important;" . ( '' !== $heading_color ? " color: {$heading_color} !important;" : '' ) . ' }';
+			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-single-title { font-size: {$heading_size} !important; }";
+			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-btn--primary, .pdt-wrap.pdt-wrap a.pdt-btn--primary, .pdt-wrap.pdt-wrap button.pdt-btn--primary { font-family: {$btn_font} !important; font-size: {$btn_size} !important; font-weight: {$btn_weight} !important; border-radius: {$btn_radius} !important; background: {$btn_bg} !important; color: {$btn_text} !important; border-color: {$btn_bg} !important; }";
+			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-btn--primary:hover, .pdt-wrap.pdt-wrap a.pdt-btn--primary:hover, .pdt-wrap.pdt-wrap button.pdt-btn--primary:hover { background: {$btn_hbg} !important; color: {$btn_htext} !important; border-color: {$btn_hbg} !important; }";
+			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-job-card, .pdt-wrap.pdt-wrap .pdt-card-surface { background-color: {$card_bg} !important; border-color: {$card_border} !important; border-radius: {$card_radius} !important; }";
+			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-job-card:hover { background-color: {$card_hbg} !important; border-color: {$card_hborder} !important; }";
+
+			wp_add_inline_style( 'pdt-frontend', $extra_rules );
 		}
 
 		if ( file_exists( PDT_PATH . 'assets/js/pdt-frontend.js' ) ) {
@@ -196,7 +253,7 @@ final class Module {
 	 * @return string
 	 */
 	public function maybe_load_archive_template( string $template ): string {
-		if ( is_post_type_archive( 'pdt_job' ) || is_tax( array( 'pdt_job_category', 'pdt_job_type', 'pdt_job_tag' ) ) ) {
+		if ( ! is_page() && ( is_post_type_archive( 'pdt_job' ) || is_tax( array( 'pdt_job_category', 'pdt_job_type', 'pdt_job_tag' ) ) ) ) {
 			$located = Template_Loader::locate( 'jobs/archive-convocatorias.php' );
 			if ( '' !== $located ) {
 				return $located;
@@ -290,10 +347,6 @@ final class Module {
 				<input type="text" id="pdt_position_name" name="pdt_position_name" value="<?php echo esc_attr( $meta['position_name'] ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Ej. Especialista en Gestión de Proyectos', 'portal-de-trabajo' ); ?>" />
 			</p>
 			<p>
-				<label for="pdt_convocatoria_code"><strong><?php esc_html_e( 'Código de convocatoria (opcional)', 'portal-de-trabajo' ); ?></strong></label><br />
-				<input type="text" id="pdt_convocatoria_code" name="pdt_convocatoria_code" value="<?php echo esc_attr( $meta['code'] ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Ej. CONV-2026-001', 'portal-de-trabajo' ); ?>" />
-			</p>
-			<p>
 				<label for="pdt_job_modality"><strong><?php esc_html_e( 'Modalidad de trabajo', 'portal-de-trabajo' ); ?></strong></label><br />
 				<select id="pdt_job_modality" name="pdt_job_modality" class="widefat">
 					<option value="onsite" <?php selected( $meta['modality'], 'onsite' ); ?>><?php esc_html_e( 'Presencial', 'portal-de-trabajo' ); ?></option>
@@ -315,25 +368,37 @@ final class Module {
 			</p>
 		</div>
 
-		<p>
-			<label for="pdt_required_profile"><strong><?php esc_html_e( 'Perfil requerido', 'portal-de-trabajo' ); ?></strong></label><br />
-			<textarea id="pdt_required_profile" name="pdt_required_profile" rows="4" class="widefat" placeholder="<?php esc_attr_e( 'Formación académica, experiencia mínima, competencias...', 'portal-de-trabajo' ); ?>"><?php echo esc_textarea( $meta['required_profile'] ); ?></textarea>
-		</p>
-		<p>
-			<label for="pdt_requirements"><strong><?php esc_html_e( 'Requisitos', 'portal-de-trabajo' ); ?></strong></label><br />
-			<textarea id="pdt_requirements" name="pdt_requirements" rows="4" class="widefat" placeholder="<?php esc_attr_e( 'Lista de requisitos obligatorios y deseables...', 'portal-de-trabajo' ); ?>"><?php echo esc_textarea( $meta['requirements'] ); ?></textarea>
-		</p>
-		<p>
-			<label for="pdt_documents_to_submit"><strong><?php esc_html_e( 'Documentos a presentar', 'portal-de-trabajo' ); ?></strong></label><br />
-			<textarea id="pdt_documents_to_submit" name="pdt_documents_to_submit" rows="3" class="widefat" placeholder="<?php esc_attr_e( 'Ej. CV documentado, Carta de presentación, Propuesta técnica...', 'portal-de-trabajo' ); ?>"><?php echo esc_textarea( $meta['documents_to_submit'] ); ?></textarea>
-		</p>
-		<p>
-			<label for="pdt_additional_message"><strong><?php esc_html_e( 'Mensaje adicional (opcional)', 'portal-de-trabajo' ); ?></strong></label><br />
-			<textarea id="pdt_additional_message" name="pdt_additional_message" rows="2" class="widefat" placeholder="<?php esc_attr_e( 'Indicaciones extras, notas importantes o consideraciones...', 'portal-de-trabajo' ); ?>"><?php echo esc_textarea( $meta['additional_message'] ); ?></textarea>
-		</p>
+		<?php
+		$editor_base = array(
+			'media_buttons' => false,
+			'textarea_rows' => 5,
+			'teeny'         => false,
+			'quicktags'     => true,
+			'tinymce'       => array(
+				'toolbar1' => 'bold,italic,underline,bullist,numlist,link,unlink,undo,redo',
+				'toolbar2' => '',
+			),
+		);
+		?>
+		<div style="margin:14px 0;">
+			<label for="pdt_required_profile" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Perfil requerido', 'portal-de-trabajo' ); ?></strong></label>
+			<?php wp_editor( (string) $meta['required_profile'], 'pdt_required_profile', array_merge( $editor_base, array( 'textarea_name' => 'pdt_required_profile' ) ) ); ?>
+		</div>
+		<div style="margin:14px 0;">
+			<label for="pdt_requirements" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Requisitos', 'portal-de-trabajo' ); ?></strong></label>
+			<?php wp_editor( (string) $meta['requirements'], 'pdt_requirements', array_merge( $editor_base, array( 'textarea_name' => 'pdt_requirements' ) ) ); ?>
+		</div>
+		<div style="margin:14px 0;">
+			<label for="pdt_documents_to_submit" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Documentos a presentar', 'portal-de-trabajo' ); ?></strong></label>
+			<?php wp_editor( (string) $meta['documents_to_submit'], 'pdt_documents_to_submit', array_merge( $editor_base, array( 'textarea_name' => 'pdt_documents_to_submit', 'textarea_rows' => 4 ) ) ); ?>
+		</div>
+		<div style="margin:14px 0;">
+			<label for="pdt_additional_message" style="display:block;margin-bottom:6px;"><strong><?php esc_html_e( 'Mensaje adicional (opcional)', 'portal-de-trabajo' ); ?></strong></label>
+			<?php wp_editor( (string) $meta['additional_message'], 'pdt_additional_message', array_merge( $editor_base, array( 'textarea_name' => 'pdt_additional_message', 'textarea_rows' => 3 ) ) ); ?>
+		</div>
 
-		<!-- 3. Datos de Postulación y Botones de Enlaces (TDR, LinkedIn, Otros) -->
-		<h3 style="margin:18px 0 8px;"><?php esc_html_e( 'Forma de postulación, Correo, Teléfono y Enlaces (TDR / LinkedIn)', 'portal-de-trabajo' ); ?></h3>
+		<!-- 3. Datos de Postulación y Enlaces -->
+		<h3 style="margin:18px 0 8px;"><?php esc_html_e( 'Forma de postulación, Correo, Teléfono y LinkedIn', 'portal-de-trabajo' ); ?></h3>
 		<div class="pdt-metabox-grid">
 			<p>
 				<label for="pdt_application_method"><strong><?php esc_html_e( 'Forma de postulación', 'portal-de-trabajo' ); ?></strong></label><br />
@@ -353,11 +418,7 @@ final class Module {
 			</p>
 			<p>
 				<label for="pdt_application_subject"><strong><?php esc_html_e( 'Asunto sugerido del correo', 'portal-de-trabajo' ); ?></strong></label><br />
-				<input type="text" id="pdt_application_subject" name="pdt_application_subject" value="<?php echo esc_attr( $meta['application_subject'] ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Ej. POSTULACIÓN CONV-2026-001 - APELLIDOS', 'portal-de-trabajo' ); ?>" />
-			</p>
-			<p>
-				<label for="pdt_tdr_url"><strong><?php esc_html_e( 'Enlace directo al TDR (botón TDR)', 'portal-de-trabajo' ); ?></strong></label><br />
-				<input type="url" id="pdt_tdr_url" name="pdt_tdr_url" value="<?php echo esc_attr( $meta['tdr_url'] ); ?>" class="widefat" placeholder="https://.../tdr.pdf" />
+				<input type="text" id="pdt_application_subject" name="pdt_application_subject" value="<?php echo esc_attr( $meta['application_subject'] ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Ej. POSTULACIÓN ESPECIALISTA - APELLIDOS', 'portal-de-trabajo' ); ?>" />
 			</p>
 			<p>
 				<label for="pdt_linkedin_url"><strong><?php esc_html_e( 'Enlace de LinkedIn (botón LinkedIn)', 'portal-de-trabajo' ); ?></strong></label><br />

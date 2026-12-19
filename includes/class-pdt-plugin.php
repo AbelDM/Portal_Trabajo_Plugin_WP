@@ -102,7 +102,7 @@ final class Plugin {
 		if ( PDT_VERSION !== $stored_version ) {
 			Installer::ensure_default_job_types();
 
-			// Migrate legacy 'auto' dark-mode-on-OS setting to clean 'light' and remove monetization flag.
+			// Migrate legacy settings: 'auto' dark-mode -> 'light', remove monetization, fix old 'usuario' GitHub updater URL.
 			$saved = get_option( self::OPTION_NAME, array() );
 			if ( is_array( $saved ) ) {
 				if ( isset( $saved['color_scheme'] ) && 'auto' === $saved['color_scheme'] ) {
@@ -111,9 +111,13 @@ final class Plugin {
 				if ( isset( $saved['modules']['monetization'] ) ) {
 					unset( $saved['modules']['monetization'] );
 				}
+				if ( empty( $saved['updater_info_url'] ) || str_contains( (string) $saved['updater_info_url'], '/usuario/' ) ) {
+					$saved['updater_info_url'] = Updater::DEFAULT_INFO_URL;
+				}
 				update_option( self::OPTION_NAME, $saved, false );
 				$this->settings = null;
 			}
+			delete_transient( 'pdt_github_update_info' );
 
 			flush_rewrite_rules( false );
 			update_option( 'pdt_plugin_version', PDT_VERSION, false );

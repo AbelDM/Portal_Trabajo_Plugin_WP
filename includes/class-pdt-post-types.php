@@ -40,6 +40,10 @@ final class Post_Types {
 	 * @return void
 	 */
 	public static function register_post_types(): void {
+		// Avoid slug conflict if a WordPress Page with slug 'convocatorias' already exists.
+		$existing_page = get_page_by_path( 'convocatorias', OBJECT, 'page' );
+		$has_archive   = ( $existing_page instanceof \WP_Post && 'trash' !== $existing_page->post_status ) ? false : 'convocatorias';
+
 		// 1. Convocatorias (pdt_job) - managed exclusively from the website admin.
 		register_post_type(
 			'pdt_job',
@@ -71,7 +75,7 @@ final class Post_Types {
 				'rest_base'           => 'convocatorias',
 				'menu_position'       => 26,
 				'menu_icon'           => Icons::get_admin_menu_icon_uri(),
-				'has_archive'         => 'convocatorias',
+				'has_archive'         => $has_archive,
 				'rewrite'             => array(
 					'slug'       => 'convocatorias',
 					'with_front' => false,
