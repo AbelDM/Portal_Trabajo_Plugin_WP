@@ -152,8 +152,8 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 	<header class="pdt-card-surface pdt-li-header">
 		<?php if ( $featured ) : ?>
 			<span class="pdt-badge pdt-badge--featured pdt-badge--featured-corner">
-				<?php Icons::render( 'sparkles', array( 'size' => 12 ) ); ?>
-				<?php esc_html_e( 'Destacada', 'portal-de-trabajo' ); ?>
+				<?php Icons::render( 'flame', array( 'size' => 12 ) ); ?>
+				<?php esc_html_e( 'Se requiere urgente', 'portal-de-trabajo' ); ?>
 			</span>
 		<?php endif; ?>
 
@@ -309,34 +309,6 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 					</section>
 				<?php endforeach; ?>
 			</article>
-
-			<!-- Acerca del convocante (from Global Settings) -->
-			<section class="pdt-card-surface pdt-convocante-card">
-				<h3 class="pdt-li-section__title" style="margin-bottom:14px;"><?php esc_html_e( 'Acerca del convocante', 'portal-de-trabajo' ); ?></h3>
-				<div class="pdt-convocante-card__head">
-					<div class="pdt-convocante-logo-box pdt-convocante-logo-box--lg">
-						<?php if ( '' !== $conv_logo_url ) : ?>
-							<img src="<?php echo esc_url( $conv_logo_url ); ?>" alt="<?php echo esc_attr( $convocante_name ); ?>" />
-						<?php else : ?>
-							<span class="pdt-logo-fallback" aria-hidden="true"><?php echo esc_html( Module::get_company_initials( $convocante_name ) ); ?></span>
-						<?php endif; ?>
-					</div>
-					<div>
-						<h4 class="pdt-convocante-card__name"><?php echo esc_html( $convocante_name ); ?></h4>
-						<?php if ( '' !== $convocante_web ) : ?>
-							<a href="<?php echo esc_url( $convocante_web ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-convocante-card__web">
-								<?php Icons::render( 'globe', array( 'size' => 14 ) ); ?>
-								<span><?php echo esc_html( $convocante_web ); ?></span>
-							</a>
-						<?php endif; ?>
-					</div>
-				</div>
-				<?php if ( '' !== trim( $convocante_info ) ) : ?>
-					<div class="pdt-convocante-card__desc">
-						<?php echo wp_kses_post( wpautop( $convocante_info ) ); ?>
-					</div>
-				<?php endif; ?>
-			</section>
 		</div>
 
 		<!-- 3. Right Sticky Sidebar -->
@@ -539,4 +511,32 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 			<?php endif; ?>
 		</aside>
 	</div>
+
+	<!-- 4. Acerca del convocante (at the very end, after the convocatoria image/poster) -->
+	<section class="pdt-card-surface pdt-convocante-card">
+		<h3 class="pdt-li-section__title" style="margin-bottom:14px;"><?php esc_html_e( 'Acerca del convocante', 'portal-de-trabajo' ); ?></h3>
+		<div class="pdt-convocante-card__head">
+			<div class="pdt-convocante-logo-box pdt-convocante-logo-box--lg">
+				<?php if ( '' !== $conv_logo_url ) : ?>
+					<img src="<?php echo esc_url( $conv_logo_url ); ?>" alt="<?php echo esc_attr( $convocante_name ); ?>" />
+				<?php else : ?>
+					<span class="pdt-logo-fallback" aria-hidden="true"><?php echo esc_html( Module::get_company_initials( $convocante_name ) ); ?></span>
+				<?php endif; ?>
+			</div>
+			<div>
+				<h4 class="pdt-convocante-card__name"><?php echo esc_html( $convocante_name ); ?></h4>
+				<?php if ( '' !== $convocante_web ) : ?>
+					<a href="<?php echo esc_url( $convocante_web ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-convocante-card__web">
+						<?php Icons::render( 'globe', array( 'size' => 14 ) ); ?>
+						<span><?php echo esc_html( $convocante_web ); ?></span>
+					</a>
+				<?php endif; ?>
+			</div>
+		</div>
+		<?php if ( '' !== trim( $convocante_info ) ) : ?>
+			<div class="pdt-convocante-card__desc">
+				<?php echo wp_kses_post( wpautop( $convocante_info ) ); ?>
+			</div>
+		<?php endif; ?>
+	</section>
 </div>

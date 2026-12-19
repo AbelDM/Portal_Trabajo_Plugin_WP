@@ -709,10 +709,10 @@
 	letter-spacing: 0.01em;
 }
 .pdt-badge--featured {
-	background: linear-gradient(135deg, #F59E0B, #D97706);
+	background: linear-gradient(135deg, #EF4444, #B91C1C);
 	color: #FFFFFF;
 	font-weight: 800;
-	letter-spacing: 0.04em;
+	letter-spacing: 0.035em;
 	text-transform: uppercase;
 	font-size: 11px;
 	padding: 5px 12px;
@@ -722,7 +722,7 @@
 	top: 14px;
 	right: 16px;
 	z-index: 2;
-	box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+	box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
 }
 .pdt-badge--success { background: var(--pdt-success-bg); color: var(--pdt-success-text); }
 .pdt-badge--warning { background: var(--pdt-warning-bg); color: var(--pdt-warning-text); }
@@ -910,18 +910,18 @@
 	box-shadow: var(--pdt-shadow-md);
 	transform: translateY(-2px);
 }
-/* Premium Spotlight Styling for Featured Convocatorias */
+/* Urgent Spotlight Styling ("Se requiere urgente") */
 .pdt-job-card.is-featured {
 	padding: 28px 24px 24px;
 	gap: 20px;
-	border: 2px solid #F59E0B;
+	border: 2px solid #EF4444;
 	border-left-width: 6px;
-	background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 55%, #FEF3C7 100%);
-	box-shadow: 0 12px 28px -10px rgba(217, 119, 6, 0.22), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+	background: linear-gradient(135deg, #FEF2F2 0%, #FFFFFF 55%, #FEE2E2 100%);
+	box-shadow: 0 12px 28px -10px rgba(220, 38, 38, 0.22), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
 }
 .pdt-job-card.is-featured:hover {
-	border-color: #D97706;
-	box-shadow: 0 16px 34px -10px rgba(217, 119, 6, 0.3), 0 6px 14px -4px rgba(15, 23, 42, 0.08);
+	border-color: #DC2626;
+	box-shadow: 0 16px 34px -10px rgba(220, 38, 38, 0.3), 0 6px 14px -4px rgba(15, 23, 42, 0.08);
 	transform: translateY(-3px);
 }
 .pdt-job-card.is-featured .pdt-job-card__title {
@@ -937,7 +937,7 @@
 	min-width: 70px;
 	min-height: 64px;
 	padding: 8px 10px;
-	border-color: rgba(245, 158, 11, 0.45);
+	border-color: rgba(239, 68, 68, 0.4);
 }
 .pdt-job-card.is-featured .pdt-convocante-logo-box--list img {
 	max-width: 120px;
@@ -1870,18 +1870,30 @@
 	gap: 6px;
 }
 
-/* Modals */
+/* Modals — rendered above all theme headers/menus via body portal */
+body.pdt-modal-open {
+	overflow: hidden !important;
+}
 .pdt-modal[hidden] {
 	display: none !important;
 }
 .pdt-modal {
-	position: fixed;
-	inset: 0;
-	z-index: 99999;
+	position: fixed !important;
+	inset: 0 !important;
+	z-index: 2147483000 !important;
+	isolation: isolate;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 16px;
+	padding: 20px 16px;
+	font-family: var(--pdt-font);
+	color: var(--pdt-text);
+	box-sizing: border-box;
+}
+.pdt-modal *,
+.pdt-modal *::before,
+.pdt-modal *::after {
+	box-sizing: border-box;
 }
 .pdt-modal__backdrop {
 	position: absolute;

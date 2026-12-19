@@ -59,8 +59,8 @@ $permalink  = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id );
 <article class="pdt-job-card <?php echo $featured ? 'is-featured' : ''; ?> <?php echo ! $is_open ? 'is-expired' : ''; ?>" data-job-id="<?php echo esc_attr( (string) $job_id ); ?>">
 	<?php if ( $featured ) : ?>
 		<span class="pdt-badge pdt-badge--featured pdt-badge--featured-corner">
-			<?php Icons::render( 'sparkles', array( 'size' => 12 ) ); ?>
-			<?php esc_html_e( 'Destacada', 'portal-de-trabajo' ); ?>
+			<?php Icons::render( 'flame', array( 'size' => 12 ) ); ?>
+			<?php esc_html_e( 'Se requiere urgente', 'portal-de-trabajo' ); ?>
 		</span>
 	<?php endif; ?>
 

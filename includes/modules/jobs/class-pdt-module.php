@@ -210,12 +210,12 @@ final class Module {
 			$card_hborder   = wp_strip_all_tags( (string) $css_vars['--pdt-card-hover-border'] );
 			$card_radius    = wp_strip_all_tags( (string) $css_vars['--pdt-radius-lg'] );
 
-			$extra_rules  = ".pdt-wrap { {$vars_block} }";
+			$extra_rules  = ".pdt-wrap, .pdt-modal { {$vars_block} }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap { font-family: {$font_family} !important; font-size: {$font_size} !important; font-weight: {$font_weight} !important; background-color: {$cont_bg} !important;" . ( '' !== $text_color ? " color: {$text_color} !important;" : '' ) . ' }';
 			$extra_rules .= " .pdt-wrap.pdt-wrap h2, .pdt-wrap.pdt-wrap h3, .pdt-wrap.pdt-wrap h4, .pdt-wrap.pdt-wrap .pdt-job-card__title a { font-family: {$font_family} !important; font-weight: {$heading_weight} !important;" . ( '' !== $heading_color ? " color: {$heading_color} !important;" : '' ) . ' }';
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-single-title { font-size: clamp(20px, 5vw, {$heading_size}) !important; }";
-			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-btn--primary, .pdt-wrap.pdt-wrap a.pdt-btn--primary, .pdt-wrap.pdt-wrap button.pdt-btn--primary { font-family: {$btn_font} !important; font-size: {$btn_size} !important; font-weight: {$btn_weight} !important; border-radius: {$btn_radius} !important; background: {$btn_bg} !important; color: {$btn_text} !important; border-color: {$btn_bg} !important; }";
-			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-btn--primary:hover, .pdt-wrap.pdt-wrap a.pdt-btn--primary:hover, .pdt-wrap.pdt-wrap button.pdt-btn--primary:hover { background: {$btn_hbg} !important; color: {$btn_htext} !important; border-color: {$btn_hbg} !important; }";
+			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-btn--primary, .pdt-wrap.pdt-wrap a.pdt-btn--primary, .pdt-wrap.pdt-wrap button.pdt-btn--primary, .pdt-modal .pdt-btn--primary { font-family: {$btn_font} !important; font-size: {$btn_size} !important; font-weight: {$btn_weight} !important; border-radius: {$btn_radius} !important; background: {$btn_bg} !important; color: {$btn_text} !important; border-color: {$btn_bg} !important; }";
+			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-btn--primary:hover, .pdt-wrap.pdt-wrap a.pdt-btn--primary:hover, .pdt-wrap.pdt-wrap button.pdt-btn--primary:hover, .pdt-modal .pdt-btn--primary:hover { background: {$btn_hbg} !important; color: {$btn_htext} !important; border-color: {$btn_hbg} !important; }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-job-card:not(.is-featured), .pdt-wrap.pdt-wrap .pdt-card-surface { background-color: {$card_bg} !important; border-color: {$card_border} !important; border-radius: {$card_radius} !important; }";
 			$extra_rules .= " .pdt-wrap.pdt-wrap .pdt-job-card:not(.is-featured):hover { background-color: {$card_hbg} !important; border-color: {$card_hborder} !important; }";
 
@@ -582,7 +582,7 @@ final class Module {
 			<p style="padding-top:22px;">
 				<label>
 					<input type="checkbox" name="pdt_featured" value="1" <?php checked( $meta['featured'] ); ?> />
-					<strong><?php esc_html_e( 'Marcar como convocatoria Destacada', 'portal-de-trabajo' ); ?></strong>
+					<strong><?php esc_html_e( 'Marcar como "Se requiere urgente"', 'portal-de-trabajo' ); ?></strong>
 				</label>
 			</p>
 		</div>

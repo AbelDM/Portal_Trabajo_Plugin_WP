@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "2.9.0",
+  "version": "2.10.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.9.0/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.10.0/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-19 16:25:00",
+  "last_updated": "2026-12-19 17:00:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo v2.9.0</strong> — Tarjetas Destacadas más grandes y notorias con diseño premium, filtro general rediseñado con cuadrícula alineada y altura uniforme (Modalidad y Tipo perfectamente encajados), mensaje personalizado al hacer clic en Postular, texto blanco en \"Clic para ver en grande\", compartir sin Instagram e impresión exclusiva y ordenada de la convocatoria.</p>",
-    "installation": "<ol><li>Actualiza desde <strong>Plugins instalados &gt; Buscar actualizaciones</strong> o sube <code>portal-de-trabajo.zip</code>.</li><li>Personaliza textos, fuentes, colores y visibilidad desde <strong>Convocatorias &gt; Ajustes</strong>.</li></ol>",
-    "changelog": "<h4>2.9.0</h4><ul><li><strong>Convocatorias Destacadas más grandes y notorias:</strong> mayor tamaño y jerarquía tipográfica, borde lateral/perimetral ámbar, fondo degradado cálido, insignia premium y elevación visual sobre el resto del listado.</li><li><strong>Filtro general rediseñado a prueba de temas:</strong> CSS Grid con altura uniforme de 44px y selector SVG personalizado para que <em>Modalidad</em>, <em>Tipo</em> y <em>Categoría</em> queden milimétricamente alineados y legibles.</li><li><strong>Mensaje personalizado al hacer clic en POSTULAR:</strong> ahora se muestra destacado dentro del modal de postulación al abrirlo.</li><li><strong>\"Clic para ver en grande\" en color blanco</strong> sobre píldora oscura de alto contraste.</li><li><strong>Compartir simplificado:</strong> se retiró Instagram del menú desplegable de compartir.</li><li><strong>Impresión exclusiva y ordenada:</strong> el botón <em>Imprimir</em> ahora genera un documento limpio solo con toda la información de la convocatoria (sin encabezados, menús ni pie de página del tema).</li></ul><h4>2.8.0</h4><ul><li>Diseño 100% responsive adaptado a móviles y tabletas.</li></ul>"
+    "description": "<p><strong>Portal de trabajo v2.10.0</strong> — Popups (postulación y lightbox de imagen) siempre por encima del menú y encabezado del tema mediante portal en <code>document.body</code>, etiqueta \"Se requiere urgente\" en color rojo activable desde la convocatoria y sección Acerca del convocante reubicada al final de todo (después del afiche).</p>",
+    "installation": "<ol><li>Actualiza desde <strong>Plugins instalados &gt; Buscar actualizaciones</strong> o sube <code>portal-de-trabajo.zip</code>.</li><li>Activa la casilla <em>Marcar como \"Se requiere urgente\"</em> al crear o editar cualquier convocatoria.</li></ol>",
+    "changelog": "<h4>2.10.0</h4><ul><li><strong>Popups siempre por encima del menú del tema:</strong> los modales de postulación y ampliación de imagen ahora se montan directamente en <code>document.body</code> con <code>z-index: 2147483000</code> y bloqueo de scroll de fondo para evitar que encabezados sticky los tapen.</li><li><strong>Etiqueta \"Se requiere urgente\" en rojo:</strong> reemplaza <em>Destacada</em> con insignia roja, ícono de fuego y tarjeta resaltada en tonos rojos; se activa únicamente al crear o editar una convocatoria.</li><li><strong>Acerca del convocante al final de todo:</strong> reubicado después de la imagen/afiche de la convocatoria tanto en escritorio como en móvil y tablet.</li></ul><h4>2.9.0</h4><ul><li>Filtro general CSS Grid alineado, mensaje personalizado en el modal de postulación, texto blanco en \"Clic para ver en grande\", compartir sin Instagram e impresión exclusiva y ordenada.</li></ul>"
   }
 }

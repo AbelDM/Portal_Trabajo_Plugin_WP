@@ -293,8 +293,31 @@
 	});
 
 	/* -------------------------------------------------------------------------
-	 * 5. Modals (Applications & Job Alerts) + Drag & Drop CV
+	 * 5. Modals (Applications, Lightbox & Job Alerts) + Body Portal + Drag & Drop CV
 	 * ---------------------------------------------------------------------- */
+	function openPdtModal(modal, triggerBtn) {
+		if (!modal) return;
+		// Teleport modal to document.body so theme headers/sticky menus never overlap it.
+		if (modal.parentNode !== document.body) {
+			const wrap = triggerBtn?.closest('.pdt-wrap') || modal.closest('.pdt-wrap');
+			if (wrap) {
+				if (wrap.classList.contains('pdt-theme-dark')) modal.classList.add('pdt-theme-dark');
+				else modal.classList.add('pdt-theme-light');
+			}
+			document.body.appendChild(modal);
+		}
+		modal.hidden = false;
+		document.body.classList.add('pdt-modal-open');
+	}
+
+	function closePdtModal(modal) {
+		if (!modal) return;
+		modal.hidden = true;
+		if (!document.querySelector('.pdt-modal:not([hidden])')) {
+			document.body.classList.remove('pdt-modal-open');
+		}
+	}
+
 	document.addEventListener('click', (e) => {
 		const openBtn = e.target.closest('[data-pdt-open-modal]');
 		if (openBtn) {
@@ -311,18 +334,18 @@
 						});
 					}
 				}
-				modal.hidden = false;
+				openPdtModal(modal, openBtn);
 			}
 		}
 		if (e.target.closest('[data-pdt-close-modal]')) {
 			const modal = e.target.closest('.pdt-modal');
-			if (modal) modal.hidden = true;
+			closePdtModal(modal);
 		}
 	});
 
 	document.addEventListener('keydown', (e) => {
 		if (e.key === 'Escape') {
-			document.querySelectorAll('.pdt-modal:not([hidden])').forEach((m) => { m.hidden = true; });
+			document.querySelectorAll('.pdt-modal:not([hidden])').forEach((m) => closePdtModal(m));
 		}
 	});
 
@@ -345,8 +368,7 @@
 			if (json.success) {
 				showToast(json.data?.message || 'Postulación enviada.', 'success');
 				form.reset();
-				const modal = form.closest('.pdt-modal');
-				if (modal) modal.hidden = true;
+				closePdtModal(form.closest('.pdt-modal'));
 			} else {
 				showToast(json.data?.message || cfg.i18n.errorGeneric, 'error');
 			}
