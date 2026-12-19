@@ -564,7 +564,15 @@
 		const copyLink = e.target.closest('[data-pdt-copy-link]');
 		if (copyLink && navigator.clipboard) {
 			navigator.clipboard.writeText(copyLink.dataset.pdtCopyLink || window.location.href);
-			showToast(cfg.i18n.copied || 'Enlace copiado.', 'success');
+			showToast(cfg.i18n.copied || 'Copiado al portapapeles.', 'success');
+		}
+
+		const shareIg = e.target.closest('[data-pdt-share-instagram]');
+		if (shareIg) {
+			const url = shareIg.dataset.pdtShareInstagram || window.location.href;
+			if (navigator.clipboard) navigator.clipboard.writeText(url);
+			showToast('Enlace copiado. Pégalo en tu historia o publicación de Instagram.', 'success');
+			window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
 		}
 
 		const copyTarget = e.target.closest('[data-pdt-copy-target]');

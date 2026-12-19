@@ -32,11 +32,11 @@ $featured     = ! empty( $meta['featured'] );
 $is_open      = Module::is_convocatoria_open( $job );
 $logo_url     = '';
 if ( ! empty( $meta['convocante_logo_id'] ) ) {
-	$logo_url = (string) wp_get_attachment_image_url( (int) $meta['convocante_logo_id'], 'thumbnail' );
+	$logo_url = (string) wp_get_attachment_image_url( (int) $meta['convocante_logo_id'], 'medium' );
 } elseif ( ! empty( $meta['convocatoria_image_id'] ) ) {
-	$logo_url = (string) wp_get_attachment_image_url( (int) $meta['convocatoria_image_id'], 'thumbnail' );
+	$logo_url = (string) wp_get_attachment_image_url( (int) $meta['convocatoria_image_id'], 'medium' );
 } else {
-	$logo_url = (string) get_the_post_thumbnail_url( $job_id, 'thumbnail' );
+	$logo_url = (string) get_the_post_thumbnail_url( $job_id, 'medium' );
 }
 $initials     = Module::get_company_initials( $company_name );
 $categories   = get_the_terms( $job_id, 'pdt_job_category' );
@@ -44,7 +44,7 @@ $job_types    = get_the_terms( $job_id, 'pdt_job_type' );
 $permalink    = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id );
 ?>
 <article class="pdt-job-card <?php echo $featured ? 'is-featured' : ''; ?> <?php echo ! $is_open ? 'is-expired' : ''; ?>" data-job-id="<?php echo esc_attr( (string) $job_id ); ?>">
-	<div class="pdt-job-card__logo">
+	<div class="pdt-convocante-logo-box pdt-convocante-logo-box--list">
 		<?php if ( is_string( $logo_url ) && '' !== $logo_url ) : ?>
 			<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( get_the_title( $job ) ); ?>" loading="lazy" />
 		<?php else : ?>

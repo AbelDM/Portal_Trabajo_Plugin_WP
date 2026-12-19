@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.4.0/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.5.0/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-18 20:00:00",
+  "last_updated": "2026-12-18 20:30:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo v2.4.0</strong> — Configuración unificada en una sola página, nuevas secciones estructuradas para convocatorias (Objetivo y alcance, Perfil requerido, Con experiencia en, Conocimiento técnico, Condiciones del servicio), campos personalizados con editor de texto enriquecido, logo del convocante adaptable y cero conflictos con WordPress.</p>",
-    "installation": "<ol><li>Sube <code>portal-de-trabajo.zip</code> en <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong> o actualiza desde <strong>Plugins instalados &gt; Buscar actualizaciones</strong>.</li></ol>",
-    "changelog": "<h4>2.4.0</h4><ul><li><strong>Configuración unificada en una sola página:</strong> General, Diseño y Estilos, Módulos, Postulaciones y CVs, Guía y Beneficios y Autor en una sola vista con guardado atómico (se eliminó la pestaña Actualizaciones).</li><li><strong>Reordenamiento de ficha individual:</strong> Modalidad, Duración y Localización ahora aparecen arriba de <em>Postulación y enlaces</em>.</li><li><strong>Nuevas secciones oficiales de convocatoria:</strong> Acerca de la convocatoria, Descripción del puesto/servicio, Objetivo y alcance, Perfil requerido, Con experiencia en, Conocimiento y capacidad técnica en (opcional), Condiciones del servicio, Documentos descargables y Acerca del convocante.</li><li><strong>Logo del convocante proporcional:</strong> se adapta a su anchura y altura natural sin recortarse (<code>object-fit: contain</code>).</li><li><strong>Campos personalizados manuales con editor enriquecido:</strong> soporta negrita, cursiva y listas con viñetas/numeradas.</li><li><strong>Corrección de conflictos con WordPress:</strong> restaurado el archivo <code>/convocatorias/</code> (no se ve como posts de blog), estilos encapsulados dentro de <code>.pdt-wrap</code> y <code>flush_rewrite_rules()</code> diferido a prioridad 99.</li></ul>"
+    "description": "<p><strong>Portal de trabajo v2.5.0</strong> — Funcionamiento 100% vía shortcode sin afectar al tema ni sus reglas, documentos descargables arriba de Postulación y enlaces, afiche en miniatura con Lightbox debajo, fecha límite y correo muy notorios, compartir en Facebook/Instagram/X/WhatsApp/LinkedIn/Correo, buscador más amplio y logos proporcionales en el listado.</p>",
+    "installation": "<ol><li>Coloca <code>[pdt_jobs]</code> en tu página de convocatorias y el plugin funcionará sin tocar ninguna regla ni plantilla de tu tema.</li></ol>",
+    "changelog": "<h4>2.5.0</h4><ul><li><strong>Modo 100% shortcode sin afectar al tema:</strong> desactivado <code>has_archive</code> y <code>template_include</code>, y carga condicional de CSS/JS únicamente en páginas con shortcodes <code>[pdt_*]</code> o vistas individuales.</li><li><strong>Imagen / afiche debajo de Postulación y enlaces:</strong> mostrada en miniatura clara con ampliación en <strong>Lightbox</strong> al hacer clic.</li><li><strong>Documentos descargables arriba de Postulación y enlaces</strong> en el panel lateral.</li><li><strong>Fecha límite y Correo a postular muy notorios</strong> y destacados visualmente.</li><li><strong>Puesto o servicio a ancho completo</strong> en <em>Acerca de la convocatoria</em>.</li><li><strong>Compartir ampliado:</strong> Copiar, WhatsApp, Facebook, Instagram, X, LinkedIn y Correo.</li><li><strong>Buscador más ancho</strong> en la fila horizontal del filtro y <strong>logo proporcional</strong> en cada tarjeta del listado.</li></ul>"
   }
 }

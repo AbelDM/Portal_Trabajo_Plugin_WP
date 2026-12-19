@@ -216,24 +216,24 @@
 	box-shadow: var(--pdt-shadow-sm);
 }
 .pdt-compact-search__bar .pdt-search-field {
-	flex: 3 1 320px;
-	min-width: 220px;
-	padding: 6px 12px;
+	flex: 5 1 420px;
+	min-width: 280px;
+	padding: 7px 14px;
 }
 .pdt-compact-search__bar .pdt-search-field input {
-	font-size: 14.5px;
+	font-size: 15px;
 	width: 100%;
 }
 .pdt-compact-select {
-	flex: 0 1 130px;
-	min-width: 96px;
-	max-width: 142px;
+	flex: 0 1 118px;
+	min-width: 86px;
+	max-width: 126px;
 	padding: 8px 8px;
 	border-radius: var(--pdt-radius-sm);
 	border: 1px solid var(--pdt-border);
 	background: var(--pdt-surface-subtle);
 	color: var(--pdt-text);
-	font-size: 13px;
+	font-size: 12.5px;
 	cursor: pointer;
 }
 .pdt-compact-search__bar .pdt-btn {
@@ -921,6 +921,206 @@
 	max-width: 180px;
 	max-height: 82px;
 	object-fit: contain;
+}
+.pdt-convocante-logo-box--list {
+	min-width: 58px;
+	min-height: 52px;
+	max-width: 120px;
+	padding: 6px 8px;
+}
+.pdt-convocante-logo-box--list img {
+	display: block;
+	width: auto;
+	height: auto;
+	max-width: 108px;
+	max-height: 54px;
+	object-fit: contain;
+}
+.pdt-job-card.is-expired .pdt-convocante-logo-box--list img {
+	filter: grayscale(70%);
+}
+
+/* Full-width Puesto o servicio */
+.pdt-position-full {
+	width: 100%;
+	padding: 14px 16px;
+	background: var(--pdt-surface-subtle);
+	border: 1px solid var(--pdt-border);
+	border-radius: var(--pdt-radius-md);
+}
+.pdt-position-full__value {
+	font-size: 16.5px;
+	font-weight: 700;
+	color: var(--pdt-heading-color);
+	line-height: 1.4;
+}
+
+/* Sidebar Documents Card (above Postulación y enlaces) */
+.pdt-sidebar-docs-card {
+	margin-bottom: 16px;
+	padding: 18px 20px;
+}
+.pdt-sidebar-docs-card .pdt-summary-card__title {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+}
+.pdt-sidebar-doc-link {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 12px;
+	border-radius: var(--pdt-radius-sm);
+	border: 1px solid var(--pdt-border);
+	background: var(--pdt-surface-subtle);
+	color: var(--pdt-text);
+	text-decoration: none;
+	font-size: 13.5px;
+	font-weight: 600;
+	transition: border-color 0.2s var(--pdt-ease), transform 0.2s var(--pdt-ease);
+}
+.pdt-sidebar-doc-link:hover {
+	border-color: var(--pdt-primary);
+	color: var(--pdt-primary);
+	transform: translateY(-1px);
+}
+.pdt-sidebar-doc-link__title {
+	flex: 1;
+	min-width: 0;
+	word-break: break-word;
+}
+
+/* Prominent Deadline Highlight */
+.pdt-deadline-highlight {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 16px;
+	margin-bottom: 16px;
+	border-radius: var(--pdt-radius-md);
+	background: color-mix(in srgb, var(--pdt-primary) 12%, #FFFFFF);
+	border: 2px solid var(--pdt-primary);
+}
+.pdt-deadline-highlight.is-expired {
+	background: #FEF2F2;
+	border-color: #DC2626;
+}
+.pdt-deadline-highlight__icon {
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	background: var(--pdt-primary);
+	color: #FFFFFF;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+.pdt-deadline-highlight.is-expired .pdt-deadline-highlight__icon {
+	background: #DC2626;
+}
+.pdt-deadline-highlight__label {
+	display: block;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--pdt-text-secondary);
+}
+.pdt-deadline-highlight__date {
+	display: block;
+	font-size: 18px;
+	font-weight: 800;
+	color: var(--pdt-heading-color);
+	line-height: 1.25;
+}
+.pdt-deadline-highlight.is-expired .pdt-deadline-highlight__date {
+	color: #991B1B;
+}
+
+/* Prominent Email Box */
+.pdt-email-prominent {
+	padding: 12px;
+	border-radius: var(--pdt-radius-sm);
+	background: #FFFFFF;
+	border: 1.5px solid var(--pdt-border-strong);
+	display: grid;
+	gap: 8px;
+}
+.pdt-email-prominent__link {
+	font-size: 16px;
+	font-weight: 800;
+	color: var(--pdt-primary);
+	text-decoration: none;
+	word-break: break-all;
+	line-height: 1.3;
+}
+.pdt-email-prominent__link:hover {
+	text-decoration: underline;
+}
+
+/* Poster Thumbnail Card (below Postulación y enlaces) + Lightbox */
+.pdt-poster-card {
+	margin-top: 16px;
+	padding: 12px;
+}
+.pdt-poster-thumb-btn {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: zoom-in;
+	text-align: center;
+}
+.pdt-poster-thumb-btn img {
+	display: block;
+	width: 100%;
+	max-height: 290px;
+	object-fit: contain;
+	border-radius: var(--pdt-radius-sm);
+	background: var(--pdt-surface-subtle);
+	transition: transform 0.25s var(--pdt-ease);
+}
+.pdt-poster-thumb-btn:hover img {
+	transform: scale(1.015);
+}
+.pdt-poster-thumb-btn__hint {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 8px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--pdt-text-muted);
+}
+.pdt-lightbox-dialog {
+	position: relative;
+	max-width: 92vw;
+	max-height: 92vh;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.pdt-lightbox-dialog img {
+	max-width: 90vw;
+	max-height: 88vh;
+	object-fit: contain;
+	border-radius: 12px;
+	box-shadow: var(--pdt-shadow-lg);
+	background: #FFFFFF;
+}
+.pdt-lightbox-close {
+	position: absolute;
+	top: -14px;
+	right: -14px;
+	background: #FFFFFF !important;
+	color: #0F172A !important;
+	border-radius: 50% !important;
+	width: 38px;
+	height: 38px;
+	box-shadow: var(--pdt-shadow-md);
 }
 .pdt-li-section:last-child {
 	border-bottom: 0;

@@ -1,13 +1,15 @@
 <?php
 /**
- * Overridable template: Single Convocatoria View — LinkedIn Style.
+ * Overridable template: Single Convocatoria View.
  *
- * Sections:
- * - Main column: Acerca de la convocatoria, Descripción del puesto / servicio,
- *   Objetivo y alcance, Perfil requerido, Con experiencia en,
- *   Conocimiento y capacidad técnica en (opcional), Condiciones del servicio,
- *   Campos personalizados enriquecidos, Documentos descargables, Acerca del convocante.
- * - Right sidebar: Modalidad / Duración / Localización ABOVE Postulación y enlaces (with single deadline).
+ * - Main column: Full-width Puesto o servicio, Descripción, Objetivo y alcance,
+ *   Perfil requerido, Con experiencia en, Conocimiento y capacidad técnica (opcional),
+ *   Condiciones del servicio, Campos personalizados, Acerca del convocante.
+ * - Right sidebar:
+ *   1) Modalidad / Duración / Localización
+ *   2) Documentos descargables (ABOVE Postulación y enlaces)
+ *   3) Postulación y enlaces (Prominent Deadline, Large Email, Highlighted Subject, Share: Facebook, Instagram, X, WhatsApp, LinkedIn, Email)
+ *   4) Imagen / Afiche thumbnail (BELOW Postulación y enlaces) with click-to-zoom Lightbox
  *
  * Theme override path: your-theme/portal-de-trabajo/jobs/single-job.php
  *
@@ -42,13 +44,13 @@ $tags       = get_the_terms( $job_id, 'pdt_job_tag' );
 $types      = get_the_terms( $job_id, 'pdt_job_type' );
 $categories = get_the_terms( $job_id, 'pdt_job_category' );
 
-// Optional convocatoria image.
+// Optional convocatoria image / poster (shown below Postulación y enlaces as clickable thumbnail).
 $attached_img_id = (int) ( $meta['convocatoria_image_id'] ?? 0 );
 $banner_id       = $attached_img_id > 0 ? $attached_img_id : (int) get_post_thumbnail_id( $job_id );
-$banner_url      = $banner_id > 0 ? (string) wp_get_attachment_image_url( $banner_id, 'large' ) : '';
+$banner_thumb    = $banner_id > 0 ? (string) wp_get_attachment_image_url( $banner_id, 'medium_large' ) : '';
 $banner_full_url = $banner_id > 0 ? (string) wp_get_attachment_image_url( $banner_id, 'full' ) : '';
 
-// Convocante logo (use 'medium' uncropped so wide/tall logos keep their natural aspect ratio).
+// Convocante logo (uncropped natural ratio).
 $conv_logo_id  = (int) ( $meta['convocante_logo_id'] ?? 0 );
 $conv_logo_url = $conv_logo_id > 0 ? (string) wp_get_attachment_image_url( $conv_logo_id, 'medium' ) : '';
 
@@ -69,13 +71,17 @@ $convocante_name = (string) ( $meta['company_name'] ?? get_bloginfo( 'name' ) );
 $convocante_web  = (string) ( $meta['company_website'] ?? '' );
 $convocante_info = (string) ( $meta['convocante_info'] ?? '' );
 
-$share_wa = 'https://wa.me/?text=' . rawurlencode( $title . ' — ' . $permalink );
-$share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencode( $permalink );
+$back_url   = home_url( '/convocatorias/' );
+$share_wa   = 'https://wa.me/?text=' . rawurlencode( $title . ' — ' . $permalink );
+$share_fb   = 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( $permalink );
+$share_x    = 'https://twitter.com/intent/tweet?text=' . rawurlencode( $title ) . '&url=' . rawurlencode( $permalink );
+$share_li   = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencode( $permalink );
+$share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlencode( $title . "\n" . $permalink );
 ?>
 <div class="pdt-wrap pdt-single-job <?php echo esc_attr( $scheme_class ); ?> <?php echo ! $is_open ? 'is-expired-view' : ''; ?>">
 	<!-- Top Back Bar -->
 	<div class="pdt-single-topbar">
-		<a href="<?php echo esc_url( (string) get_post_type_archive_link( 'pdt_job' ) ); ?>" class="pdt-back-link">
+		<a href="<?php echo esc_url( $back_url ); ?>" class="pdt-back-link">
 			<?php Icons::render( 'arrow-left', array( 'size' => 16 ) ); ?>
 			<span><?php esc_html_e( 'Volver a convocatorias', 'portal-de-trabajo' ); ?></span>
 		</a>
@@ -154,34 +160,23 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 		<?php endif; ?>
 	</header>
 
-	<!-- 2. Optional Attached Image -->
-	<?php if ( '' !== $banner_url ) : ?>
-		<figure class="pdt-single-banner">
-			<a href="<?php echo esc_url( $banner_full_url ); ?>" target="_blank" rel="noopener noreferrer" title="<?php esc_attr_e( 'Ver imagen completa', 'portal-de-trabajo' ); ?>">
-				<img src="<?php echo esc_url( $banner_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" />
-			</a>
-		</figure>
-	<?php endif; ?>
-
-	<!-- 3. Main 2-Column Layout -->
+	<!-- 2. Main 2-Column Layout -->
 	<div class="pdt-single-layout">
 		<div class="pdt-single-main">
 			<article class="pdt-card-surface pdt-li-body">
-				<!-- Acerca de la convocatoria -->
+				<!-- Acerca de la convocatoria (Full width Puesto o servicio) -->
 				<section class="pdt-li-section">
 					<h3 class="pdt-li-section__title"><?php esc_html_e( 'Acerca de la convocatoria', 'portal-de-trabajo' ); ?></h3>
-					<div class="pdt-specs-grid">
-						<div class="pdt-spec-item">
-							<span class="pdt-spec-label"><?php esc_html_e( 'Puesto o servicio', 'portal-de-trabajo' ); ?></span>
-							<strong><?php echo esc_html( '' !== $position ? $position : $title ); ?></strong>
-						</div>
-						<?php if ( '' !== $salary_text ) : ?>
-							<div class="pdt-spec-item">
-								<span class="pdt-spec-label"><?php esc_html_e( 'Remuneración / Honorarios', 'portal-de-trabajo' ); ?></span>
-								<strong class="pdt-meta-item--salary"><?php echo esc_html( $salary_text ); ?></strong>
-							</div>
-						<?php endif; ?>
+					<div class="pdt-position-full">
+						<span class="pdt-spec-label"><?php esc_html_e( 'Puesto o servicio', 'portal-de-trabajo' ); ?></span>
+						<div class="pdt-position-full__value"><?php echo esc_html( '' !== $position ? $position : $title ); ?></div>
 					</div>
+					<?php if ( '' !== $salary_text ) : ?>
+						<div class="pdt-position-full" style="margin-top:10px;">
+							<span class="pdt-spec-label"><?php esc_html_e( 'Remuneración / Honorarios', 'portal-de-trabajo' ); ?></span>
+							<strong class="pdt-meta-item--salary"><?php echo esc_html( $salary_text ); ?></strong>
+						</div>
+					<?php endif; ?>
 				</section>
 
 				<!-- Descripción del puesto / servicio -->
@@ -232,7 +227,7 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 					</section>
 				<?php endif; ?>
 
-				<!-- Backwards-compatible legacy sections if filled -->
+				<!-- Legacy compatibility sections -->
 				<?php if ( ! empty( $meta['requirements'] ) ) : ?>
 					<section class="pdt-li-section">
 						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Requisitos', 'portal-de-trabajo' ); ?></h3>
@@ -247,44 +242,16 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 					</section>
 				<?php endif; ?>
 
-				<!-- Manual Custom Fields (rich text with bold/lists) -->
+				<!-- Manual Custom Fields (rich text) -->
 				<?php foreach ( $custom_fields as $cf ) : ?>
 					<section class="pdt-li-section">
 						<h3 class="pdt-li-section__title"><?php echo esc_html( (string) ( $cf['label'] ?? '' ) ); ?></h3>
 						<div><?php echo wp_kses_post( wpautop( (string) ( $cf['value'] ?? '' ) ) ); ?></div>
 					</section>
 				<?php endforeach; ?>
-
-				<!-- Documentos descargables -->
-				<?php if ( ! empty( $documents ) ) : ?>
-					<section class="pdt-li-section">
-						<h3 class="pdt-li-section__title"><?php esc_html_e( 'Documentos descargables', 'portal-de-trabajo' ); ?></h3>
-						<div class="pdt-docs-list">
-							<?php foreach ( $documents as $doc ) : ?>
-								<?php
-								$doc_url   = esc_url( (string) ( $doc['url'] ?? '' ) );
-								$doc_title = (string) ( $doc['title'] ?? __( 'Documento adjunto', 'portal-de-trabajo' ) );
-								if ( '' === $doc_url ) {
-									continue;
-								}
-								?>
-								<div class="pdt-doc-item">
-									<div class="pdt-doc-item__info">
-										<span class="pdt-doc-item__icon"><?php Icons::render( 'file-text', array( 'size' => 17 ) ); ?></span>
-										<strong><?php echo esc_html( $doc_title ); ?></strong>
-									</div>
-									<a href="<?php echo $doc_url; ?>" target="_blank" rel="noopener noreferrer" class="pdt-btn pdt-btn--secondary pdt-btn--sm">
-										<?php Icons::render( 'download', array( 'size' => 14 ) ); ?>
-										<span><?php esc_html_e( 'Descargar', 'portal-de-trabajo' ); ?></span>
-									</a>
-								</div>
-							<?php endforeach; ?>
-						</div>
-					</section>
-				<?php endif; ?>
 			</article>
 
-			<!-- Acerca del convocante (logo adapts naturally to width & height) -->
+			<!-- Acerca del convocante -->
 			<section class="pdt-card-surface pdt-convocante-card">
 				<h3 class="pdt-li-section__title" style="margin-bottom:14px;"><?php esc_html_e( 'Acerca del convocante', 'portal-de-trabajo' ); ?></h3>
 				<div class="pdt-convocante-card__head">
@@ -313,8 +280,9 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 			</section>
 		</div>
 
-		<!-- 4. Sticky Sidebar: Modalidad / Duración / Localización ABOVE Postulación y enlaces -->
+		<!-- 3. Right Sticky Sidebar -->
 		<aside class="pdt-single-sidebar">
+			<!-- A. Modalidad / Duración / Localización -->
 			<div class="pdt-card-surface pdt-sidebar-meta-card">
 				<dl class="pdt-summary-list">
 					<div class="pdt-summary-row">
@@ -336,16 +304,42 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 				</dl>
 			</div>
 
+			<!-- B. Documentos descargables (ABOVE Postulación y enlaces) -->
+			<?php if ( ! empty( $documents ) ) : ?>
+				<div class="pdt-card-surface pdt-sidebar-docs-card">
+					<h3 class="pdt-summary-card__title"><?php Icons::render( 'download', array( 'size' => 16 ) ); ?> <?php esc_html_e( 'Documentos descargables', 'portal-de-trabajo' ); ?></h3>
+					<div class="pdt-docs-list">
+						<?php foreach ( $documents as $doc ) : ?>
+							<?php
+							$doc_url   = esc_url( (string) ( $doc['url'] ?? '' ) );
+							$doc_title = (string) ( $doc['title'] ?? __( 'Documento adjunto', 'portal-de-trabajo' ) );
+							if ( '' === $doc_url ) {
+								continue;
+							}
+							?>
+							<a href="<?php echo $doc_url; ?>" target="_blank" rel="noopener noreferrer" class="pdt-sidebar-doc-link">
+								<span class="pdt-doc-item__icon"><?php Icons::render( 'file-text', array( 'size' => 16 ) ); ?></span>
+								<span class="pdt-sidebar-doc-link__title"><?php echo esc_html( $doc_title ); ?></span>
+								<?php Icons::render( 'download', array( 'size' => 14 ) ); ?>
+							</a>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			<?php endif; ?>
+
+			<!-- C. Postulación y enlaces -->
 			<div class="pdt-card-surface pdt-summary-card">
 				<h3 class="pdt-summary-card__title"><?php esc_html_e( 'Postulación y enlaces', 'portal-de-trabajo' ); ?></h3>
 
 				<?php if ( '' !== $deadline_fmt ) : ?>
-					<div class="pdt-deadline-pill <?php echo ! $is_open ? 'is-expired' : ''; ?>">
-						<?php Icons::render( 'calendar', array( 'size' => 15 ) ); ?>
-						<span>
-							<?php echo $is_open ? esc_html__( 'Fecha límite:', 'portal-de-trabajo' ) : esc_html__( 'Cerró el:', 'portal-de-trabajo' ); ?>
-							<strong><?php echo esc_html( $deadline_fmt ); ?></strong>
-						</span>
+					<div class="pdt-deadline-highlight <?php echo ! $is_open ? 'is-expired' : ''; ?>">
+						<span class="pdt-deadline-highlight__icon"><?php Icons::render( 'calendar', array( 'size' => 20 ) ); ?></span>
+						<div>
+							<span class="pdt-deadline-highlight__label">
+								<?php echo $is_open ? esc_html__( 'Fecha límite de postulación', 'portal-de-trabajo' ) : esc_html__( 'Convocatoria cerrada el', 'portal-de-trabajo' ); ?>
+							</span>
+							<strong class="pdt-deadline-highlight__date"><?php echo esc_html( $deadline_fmt ); ?></strong>
+						</div>
 					</div>
 				<?php endif; ?>
 
@@ -364,23 +358,24 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 							<?php if ( '' !== $app_email || '' !== $app_subject || '' !== $app_phone ) : ?>
 								<div class="pdt-email-apply-box">
 									<div class="pdt-email-apply-box__head">
-										<?php Icons::render( 'mail', array( 'size' => 15 ) ); ?>
+										<?php Icons::render( 'mail', array( 'size' => 16 ) ); ?>
 										<strong><?php esc_html_e( 'Postular por correo', 'portal-de-trabajo' ); ?></strong>
 									</div>
 									<?php if ( '' !== $app_email ) : ?>
-										<div class="pdt-email-apply-row">
+										<div class="pdt-email-prominent">
 											<span class="pdt-spec-label"><?php esc_html_e( 'Correo a postular', 'portal-de-trabajo' ); ?></span>
-											<div class="pdt-copy-inline">
-												<a href="mailto:<?php echo esc_attr( $app_email ); ?><?php echo '' !== $app_subject ? '?subject=' . rawurlencode( $app_subject ) : ''; ?>"><?php echo esc_html( $app_email ); ?></a>
-												<button type="button" class="pdt-icon-btn" data-pdt-copy-link="<?php echo esc_attr( $app_email ); ?>" title="<?php esc_attr_e( 'Copiar correo', 'portal-de-trabajo' ); ?>">
-													<?php Icons::render( 'copy', array( 'size' => 13 ) ); ?>
-												</button>
-											</div>
+											<a class="pdt-email-prominent__link" href="mailto:<?php echo esc_attr( $app_email ); ?><?php echo '' !== $app_subject ? '?subject=' . rawurlencode( $app_subject ) : ''; ?>">
+												<?php echo esc_html( $app_email ); ?>
+											</a>
+											<button type="button" class="pdt-btn pdt-btn--secondary pdt-btn--xs" data-pdt-copy-link="<?php echo esc_attr( $app_email ); ?>">
+												<?php Icons::render( 'copy', array( 'size' => 13 ) ); ?>
+												<span><?php esc_html_e( 'Copiar correo', 'portal-de-trabajo' ); ?></span>
+											</button>
 										</div>
 									<?php endif; ?>
 									<?php if ( '' !== $app_subject ) : ?>
 										<div class="pdt-email-apply-row pdt-subject-highlight">
-											<span class="pdt-subject-highlight__label"><?php esc_html_e( 'Asunto obligatorio / sugerido del correo:', 'portal-de-trabajo' ); ?></span>
+											<span class="pdt-subject-highlight__label"><?php esc_html_e( 'Asunto del correo:', 'portal-de-trabajo' ); ?></span>
 											<div class="pdt-subject-highlight__value"><?php echo esc_html( $app_subject ); ?></div>
 											<button type="button" class="pdt-btn pdt-btn--secondary pdt-btn--xs" data-pdt-copy-link="<?php echo esc_attr( $app_subject ); ?>">
 												<?php Icons::render( 'copy', array( 'size' => 13 ) ); ?>
@@ -391,7 +386,7 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 									<?php if ( '' !== $app_phone ) : ?>
 										<div class="pdt-email-apply-row">
 											<span class="pdt-spec-label"><?php esc_html_e( 'Teléfono', 'portal-de-trabajo' ); ?></span>
-											<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $app_phone ) ); ?>"><?php echo esc_html( $app_phone ); ?></a>
+											<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $app_phone ) ); ?>" style="font-weight:600;"><?php echo esc_html( $app_phone ); ?></a>
 										</div>
 									<?php endif; ?>
 								</div>
@@ -414,25 +409,47 @@ $share_li = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencod
 					<?php endforeach; ?>
 				</div>
 
-				<!-- Share Buttons -->
+				<!-- Share Buttons (Copy, WhatsApp, Facebook, Instagram, X, LinkedIn, Email) -->
 				<div class="pdt-share-box">
 					<span class="pdt-share-box__label"><?php esc_html_e( 'Compartir convocatoria:', 'portal-de-trabajo' ); ?></span>
 					<div class="pdt-share-box__btns">
-						<button type="button" class="pdt-btn pdt-btn--ghost pdt-btn--xs" data-pdt-copy-link="<?php echo esc_url( $permalink ); ?>">
-							<?php Icons::render( 'copy', array( 'size' => 14 ) ); ?>
-							<span><?php esc_html_e( 'Copiar link', 'portal-de-trabajo' ); ?></span>
+						<button type="button" class="pdt-btn pdt-btn--secondary pdt-btn--xs" data-pdt-copy-link="<?php echo esc_url( $permalink ); ?>">
+							<?php Icons::render( 'copy', array( 'size' => 13 ) ); ?>
+							<span><?php esc_html_e( 'Copiar', 'portal-de-trabajo' ); ?></span>
 						</button>
-						<a href="<?php echo esc_url( $share_wa ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-btn pdt-btn--ghost pdt-btn--xs">
-							<?php Icons::render( 'share', array( 'size' => 14 ) ); ?>
-							<span>WhatsApp</span>
-						</a>
-						<a href="<?php echo esc_url( $share_li ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-btn pdt-btn--ghost pdt-btn--xs">
-							<?php Icons::render( 'external-link', array( 'size' => 14 ) ); ?>
-							<span>LinkedIn</span>
-						</a>
+						<a href="<?php echo esc_url( $share_wa ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-btn pdt-btn--secondary pdt-btn--xs">WhatsApp</a>
+						<a href="<?php echo esc_url( $share_fb ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-btn pdt-btn--secondary pdt-btn--xs">Facebook</a>
+						<button type="button" class="pdt-btn pdt-btn--secondary pdt-btn--xs" data-pdt-share-instagram="<?php echo esc_url( $permalink ); ?>">Instagram</button>
+						<a href="<?php echo esc_url( $share_x ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-btn pdt-btn--secondary pdt-btn--xs">X</a>
+						<a href="<?php echo esc_url( $share_li ); ?>" target="_blank" rel="noopener noreferrer" class="pdt-btn pdt-btn--secondary pdt-btn--xs">LinkedIn</a>
+						<a href="<?php echo esc_url( $share_mail ); ?>" class="pdt-btn pdt-btn--secondary pdt-btn--xs"><?php esc_html_e( 'Correo', 'portal-de-trabajo' ); ?></a>
 					</div>
 				</div>
 			</div>
+
+			<!-- D. Imagen / Afiche de la convocatoria (BELOW Postulación y enlaces, thumbnail + click to zoom) -->
+			<?php if ( '' !== $banner_thumb ) : ?>
+				<div class="pdt-card-surface pdt-poster-card">
+					<button type="button" class="pdt-poster-thumb-btn" data-pdt-open-modal="pdt-poster-lightbox" aria-label="<?php esc_attr_e( 'Ampliar imagen de la convocatoria', 'portal-de-trabajo' ); ?>">
+						<img src="<?php echo esc_url( $banner_thumb ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy" />
+						<span class="pdt-poster-thumb-btn__hint">
+							<?php Icons::render( 'eye', array( 'size' => 14 ) ); ?>
+							<span><?php esc_html_e( 'Clic para ver en grande', 'portal-de-trabajo' ); ?></span>
+						</span>
+					</button>
+				</div>
+
+				<!-- Full-size Image Lightbox Modal -->
+				<div class="pdt-modal pdt-lightbox-modal" id="pdt-poster-lightbox" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( $title ); ?>" hidden>
+					<div class="pdt-modal__backdrop" data-pdt-close-modal></div>
+					<div class="pdt-lightbox-dialog">
+						<button type="button" class="pdt-icon-btn pdt-lightbox-close" data-pdt-close-modal aria-label="<?php esc_attr_e( 'Cerrar imagen', 'portal-de-trabajo' ); ?>">
+							<?php Icons::render( 'x', array( 'size' => 20 ) ); ?>
+						</button>
+						<img src="<?php echo esc_url( $banner_full_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" />
+					</div>
+				</div>
+			<?php endif; ?>
 		</aside>
 	</div>
 </div>

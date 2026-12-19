@@ -52,7 +52,6 @@ final class Module {
 
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_metabox_media' ) );
-		add_filter( 'template_include', array( $this, 'maybe_load_archive_template' ), 20 );
 		add_filter( 'the_content', array( $this, 'render_single_job_content' ), 20 );
 		add_action( 'add_meta_boxes', array( $this, 'register_metaboxes' ) );
 		add_action( 'save_post_pdt_job', array( $this, 'save_metaboxes' ), 10, 2 );
@@ -84,6 +83,21 @@ final class Module {
 	 * @return void
 	 */
 	public function enqueue_frontend_assets(): void {
+		// Load plugin CSS/JS ONLY on single convocatorias/resumes or pages containing a [pdt_*] shortcode (including Elementor/page builders).
+		$should_load = is_singular( array( 'pdt_job', 'pdt_resume' ) );
+		if ( ! $should_load && is_singular() ) {
+			$post = get_queried_object();
+			if ( $post instanceof \WP_Post ) {
+				$elementor_data = (string) get_post_meta( $post->ID, '_elementor_data', true );
+				if ( str_contains( (string) $post->post_content, '[pdt_' ) || str_contains( $elementor_data, '[pdt_' ) ) {
+					$should_load = true;
+				}
+			}
+		}
+		if ( ! $should_load ) {
+			return;
+		}
+
 		$settings = Plugin::instance()->get_settings();
 
 		if ( file_exists( PDT_PATH . 'assets/css/pdt-frontend.css' ) ) {

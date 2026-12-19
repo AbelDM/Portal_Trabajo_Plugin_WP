@@ -71,7 +71,7 @@ final class Post_Types {
 				'rest_base'           => 'convocatorias',
 				'menu_position'       => 26,
 				'menu_icon'           => Icons::get_admin_menu_icon_uri(),
-				'has_archive'         => 'convocatorias',
+				'has_archive'         => false,
 				'rewrite'             => array(
 					'slug'       => 'convocatorias',
 					'with_front' => false,
