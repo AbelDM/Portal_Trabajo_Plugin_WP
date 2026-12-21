@@ -26,6 +26,8 @@ use PortalDeTrabajo\Template_Loader;
 defined( 'ABSPATH' ) || exit;
 
 $view_mode    = in_array( $atts['view'] ?? 'list', array( 'list', 'grid' ), true ) ? (string) $atts['view'] : 'list';
+$columns      = max( 1, min( 4, absint( $atts['columns'] ?? 1 ) ) );
+$grid_cols    = $columns >= 2 ? $columns : 2;
 $show_filters = 'false' !== (string) ( $atts['show_filters'] ?? 'true' );
 $scheme_class = 'dark' === $color_scheme ? 'pdt-theme-dark' : 'pdt-theme-light';
 $terms_url    = trim( (string) Plugin::instance()->get_option( 'terms_url', 'https://wp.me/P3UF9p-3U0' ) );
@@ -37,6 +39,7 @@ $terms_label  = trim( (string) Plugin::instance()->get_option( 'terms_label', __
 	data-author="<?php echo esc_attr( (string) $filters['author'] ); ?>"
 	data-per-page="<?php echo esc_attr( (string) $filters['per_page'] ); ?>"
 	data-view="<?php echo esc_attr( $view_mode ); ?>"
+	data-columns="<?php echo esc_attr( (string) $columns ); ?>"
 >
 	<?php if ( $show_filters ) : ?>
 		<form class="pdt-compact-search" data-pdt-search-form>
@@ -111,7 +114,7 @@ $terms_label  = trim( (string) Plugin::instance()->get_option( 'terms_label', __
 		</div>
 	</div>
 
-	<div class="pdt-jobs-list pdt-view--<?php echo esc_attr( $view_mode ); ?>" data-pdt-results>
+	<div class="pdt-jobs-list pdt-view--<?php echo esc_attr( $view_mode ); ?> pdt-cols-<?php echo esc_attr( (string) $grid_cols ); ?>" style="--pdt-jobs-cols: <?php echo esc_attr( (string) $grid_cols ); ?>;" data-pdt-results>
 		<?php if ( ! empty( $query->posts ) ) : ?>
 			<?php foreach ( $query->posts as $job_post ) : ?>
 				<?php

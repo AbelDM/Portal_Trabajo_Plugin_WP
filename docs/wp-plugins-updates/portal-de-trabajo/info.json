@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "2.10.1",
+  "version": "2.11.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.10.1/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.11.0/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-19 17:12:00",
+  "last_updated": "2026-12-21 19:00:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo v2.10.1</strong> — Ajuste visual en las tarjetas del listado para que la etiqueta \"Se requiere urgente\" tenga su propio espacio superior y nunca tape el texto \"Publicado el + fecha\".</p>",
-    "installation": "<ol><li>Actualiza desde <strong>Plugins instalados &gt; Buscar actualizaciones</strong> o sube <code>portal-de-trabajo.zip</code>.</li></ol>",
-    "changelog": "<h4>2.10.1</h4><ul><li><strong>Ajuste de espaciado en tarjetas urgentes:</strong> aumentado el espacio superior (<code>padding-top: 50px</code>) en tarjetas con la etiqueta <em>Se requiere urgente</em> para evitar que se superponga sobre <em>Publicado el + fecha</em> en escritorio y móvil.</li></ul><h4>2.10.0</h4><ul><li>Popups en <code>document.body</code> por encima del menú del tema, etiqueta <em>Se requiere urgente</em> en rojo y <em>Acerca del convocante</em> al final de la convocatoria.</li></ul>"
+    "description": "<p><strong>Portal de trabajo v2.11.0</strong> — Nueva opción para elegir cuántas columnas (1, 2, 3 o 4) se muestran en la lista de convocatorias desde <strong>Convocatorias &gt; Ajustes</strong> o mediante el shortcode <code>[pdt_jobs columns=\"3\"]</code>, con adaptación automática a 2 columnas en tabletas y 1 columna en móviles.</p>",
+    "installation": "<ol><li>Actualiza desde <strong>Plugins instalados &gt; Buscar actualizaciones</strong> o sube <code>portal-de-trabajo.zip</code>.</li><li>Elige la cantidad de columnas en <strong>Convocatorias &gt; Ajustes &gt; General y Convocatorias</strong> o usa <code>[pdt_jobs columns=\"2\"]</code>.</li></ol>",
+    "changelog": "<h4>2.11.0</h4><ul><li><strong>Número de columnas configurable en el listado (1 a 4 columnas):</strong> selecciona 1, 2, 3 o 4 columnas desde <em>Convocatorias &gt; Ajustes</em> o sobrescríbelo por página con <code>[pdt_jobs columns=\"3\"]</code>.</li><li><strong>Adaptación responsive automática:</strong> 3–4 columnas pasan automáticamente a 2 columnas en tabletas (≤1024px) y a 1 columna en móviles (≤768px).</li></ul><h4>2.10.1</h4><ul><li>Espaciado superior corregido en tarjetas con la etiqueta <em>Se requiere urgente</em>.</li></ul>"
   }
 }

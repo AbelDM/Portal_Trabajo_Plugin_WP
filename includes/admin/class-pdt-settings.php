@@ -118,6 +118,7 @@ final class Settings {
 		$merged['convocante_info']            = wp_kses_post( (string) ( $raw_input['convocante_info'] ?? '' ) );
 		$merged['convocante_logo_id']         = absint( $raw_input['convocante_logo_id'] ?? 0 );
 		$merged['default_view_mode']          = in_array( $raw_input['default_view_mode'] ?? 'list', array( 'list', 'grid' ), true ) ? (string) $raw_input['default_view_mode'] : 'list';
+		$merged['jobs_columns']               = max( 1, min( 4, absint( $raw_input['jobs_columns'] ?? 1 ) ) );
 		$merged['jobs_per_page']              = max( 1, min( 60, absint( $raw_input['jobs_per_page'] ?? 12 ) ) );
 		$merged['job_duration_days']          = max( 1, min( 365, absint( $raw_input['job_duration_days'] ?? 30 ) ) );
 		$merged['job_default_currency']       = strtoupper( sanitize_text_field( (string) ( $raw_input['job_default_currency'] ?? 'PEN' ) ) );
@@ -252,7 +253,7 @@ final class Settings {
 		);
 
 		$shortcodes = array(
-			array( 'code' => '[pdt_jobs]', 'desc' => __( 'Listado de convocatorias con filtro horizontal por nombre/puesto, modalidad, tipo y categoría.', 'portal-de-trabajo' ) ),
+			array( 'code' => '[pdt_jobs]', 'desc' => __( 'Listado de convocatorias con filtro horizontal. Opcional: [pdt_jobs columns="2"] (1 a 4 columnas).', 'portal-de-trabajo' ) ),
 			array( 'code' => '[pdt_job_applications]', 'desc' => __( 'Dashboard frontend de candidaturas con calificación, notas y exportación CSV.', 'portal-de-trabajo' ) ),
 			array( 'code' => '[pdt_submit_resume]', 'desc' => __( 'Formulario de envío de currículum para postulantes.', 'portal-de-trabajo' ) ),
 			array( 'code' => '[pdt_resumes]', 'desc' => __( 'Directorio AJAX de currículums.', 'portal-de-trabajo' ) ),
@@ -339,6 +340,15 @@ final class Settings {
 								<select name="pdt[default_view_mode]">
 									<option value="list" <?php selected( $s['default_view_mode'], 'list' ); ?>><?php esc_html_e( 'Lista', 'portal-de-trabajo' ); ?></option>
 									<option value="grid" <?php selected( $s['default_view_mode'], 'grid' ); ?>><?php esc_html_e( 'Cuadrícula', 'portal-de-trabajo' ); ?></option>
+								</select>
+							</div>
+							<div class="pdt-cf-row">
+								<label><?php esc_html_e( 'Columnas en el listado', 'portal-de-trabajo' ); ?></label>
+								<select name="pdt[jobs_columns]">
+									<option value="1" <?php selected( (int) ( $s['jobs_columns'] ?? 1 ), 1 ); ?>><?php esc_html_e( '1 columna', 'portal-de-trabajo' ); ?></option>
+									<option value="2" <?php selected( (int) ( $s['jobs_columns'] ?? 1 ), 2 ); ?>><?php esc_html_e( '2 columnas', 'portal-de-trabajo' ); ?></option>
+									<option value="3" <?php selected( (int) ( $s['jobs_columns'] ?? 1 ), 3 ); ?>><?php esc_html_e( '3 columnas', 'portal-de-trabajo' ); ?></option>
+									<option value="4" <?php selected( (int) ( $s['jobs_columns'] ?? 1 ), 4 ); ?>><?php esc_html_e( '4 columnas', 'portal-de-trabajo' ); ?></option>
 								</select>
 							</div>
 							<div class="pdt-cf-row">

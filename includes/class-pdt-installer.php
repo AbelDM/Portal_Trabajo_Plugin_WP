@@ -253,6 +253,7 @@ final class Installer {
 			'brand_accent'               => '#0EA5E9',
 			'color_scheme'               => 'light', // light, auto, dark.
 			'default_view_mode'          => 'list', // list, grid.
+			'jobs_columns'               => 1, // 1, 2, 3, or 4 columns.
 			// Typography settings.
 			'style_font_family'          => 'inherit',
 			'style_font_size'            => '15',

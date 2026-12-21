@@ -39,8 +39,10 @@ final class Shortcodes {
 	 * @return string
 	 */
 	public static function render_jobs( array|string $atts = array() ): string {
-		$settings = Plugin::instance()->get_settings();
-		$atts     = shortcode_atts(
+		$settings      = Plugin::instance()->get_settings();
+		$raw_atts      = is_array( $atts ) ? $atts : array();
+		$explicit_view = isset( $raw_atts['view'] ) && '' !== (string) $raw_atts['view'];
+		$atts          = shortcode_atts(
 			array(
 				'per_page'     => (int) ( $settings['jobs_per_page'] ?? 12 ),
 				'author'       => '',
@@ -48,12 +50,18 @@ final class Shortcodes {
 				'job_type'     => '',
 				'modality'     => '',
 				'view'         => (string) ( $settings['default_view_mode'] ?? 'list' ),
+				'columns'      => (int) ( $settings['jobs_columns'] ?? 1 ),
 				'show_filters' => 'true',
 				'show_rss'     => ! empty( $settings['job_rss_enabled'] ) ? 'true' : 'false',
 			),
-			is_array( $atts ) ? $atts : array(),
+			$raw_atts,
 			'pdt_jobs'
 		);
+
+		$atts['columns'] = max( 1, min( 4, absint( $atts['columns'] ) ) );
+		if ( ! $explicit_view && $atts['columns'] >= 2 ) {
+			$atts['view'] = 'grid';
+		}
 
 		// Hydrate initial filters from URL parameters (History API sync).
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Public search query parameters.
