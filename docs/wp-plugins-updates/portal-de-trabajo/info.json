@@ -1,18 +1,18 @@
 {
   "name": "Portal de trabajo",
   "slug": "portal-de-trabajo",
-  "version": "2.11.0",
+  "version": "2.11.1",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "author_profile": "https://github.com/AbelDM",
   "homepage": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP",
-  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.11.0/portal-de-trabajo.zip",
+  "download_url": "https://github.com/AbelDM/Portal_Trabajo_Plugin_WP/releases/download/v2.11.1/portal-de-trabajo.zip",
   "requires": "6.6",
   "tested": "6.7",
   "requires_php": "8.2",
-  "last_updated": "2026-12-21 19:00:00",
+  "last_updated": "2026-12-21 19:16:00",
   "sections": {
-    "description": "<p><strong>Portal de trabajo v2.11.0</strong> — Nueva opción para elegir cuántas columnas (1, 2, 3 o 4) se muestran en la lista de convocatorias desde <strong>Convocatorias &gt; Ajustes</strong> o mediante el shortcode <code>[pdt_jobs columns=\"3\"]</code>, con adaptación automática a 2 columnas en tabletas y 1 columna en móviles.</p>",
-    "installation": "<ol><li>Actualiza desde <strong>Plugins instalados &gt; Buscar actualizaciones</strong> o sube <code>portal-de-trabajo.zip</code>.</li><li>Elige la cantidad de columnas en <strong>Convocatorias &gt; Ajustes &gt; General y Convocatorias</strong> o usa <code>[pdt_jobs columns=\"2\"]</code>.</li></ol>",
-    "changelog": "<h4>2.11.0</h4><ul><li><strong>Número de columnas configurable en el listado (1 a 4 columnas):</strong> selecciona 1, 2, 3 o 4 columnas desde <em>Convocatorias &gt; Ajustes</em> o sobrescríbelo por página con <code>[pdt_jobs columns=\"3\"]</code>.</li><li><strong>Adaptación responsive automática:</strong> 3–4 columnas pasan automáticamente a 2 columnas en tabletas (≤1024px) y a 1 columna en móviles (≤768px).</li></ul><h4>2.10.1</h4><ul><li>Espaciado superior corregido en tarjetas con la etiqueta <em>Se requiere urgente</em>.</li></ul>"
+    "description": "<p><strong>Portal de trabajo v2.11.1</strong> — Fecha de cierre destacada en las tarjetas del listado, contador de compartir en color blanco de alto contraste, etiqueta actualizada a \"Convocatoria Abierta\" y \"Remuneración / Honorarios\" ubicado en el bloque de detalles junto a Modalidad, Duración y Localización.</p>",
+    "installation": "<ol><li>Actualiza desde <strong>Plugins instalados &gt; Buscar actualizaciones</strong> o sube <code>portal-de-trabajo.zip</code>.</li></ol>",
+    "changelog": "<h4>2.11.1</h4><ul><li><strong>Fecha de cierre más visible en tarjetas:</strong> ahora se muestra como insignia destacada (<code>Cierre: ...</code>) en cada convocatoria del listado.</li><li><strong>Contador de compartir en blanco:</strong> número en <code>#FFFFFF</code> sobre fondo de color primario para máximo contraste.</li><li><strong>Etiqueta actualizada:</strong> cambiado <em>Solicitud Abierta</em> por <strong>Convocatoria Abierta</strong>.</li><li><strong>Remuneración / Honorarios reubicado:</strong> movido al bloque de detalles laterales junto a <em>Modalidad</em>, <em>Duración</em>, <em>Vacantes</em> y <em>Localización</em>.</li></ul><h4>2.11.0</h4><ul><li>Número de columnas configurable en el listado (1 a 4 columnas) desde Ajustes o <code>[pdt_jobs columns=\"3\"]</code>.</li></ul>"
   }
 }

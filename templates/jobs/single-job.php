@@ -194,7 +194,7 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 
 			<span class="pdt-badge <?php echo $is_open ? 'pdt-badge--success' : 'pdt-badge--expired'; ?>">
 				<?php Icons::render( $is_open ? 'check-circle' : 'x-circle', array( 'size' => 13 ) ); ?>
-				<?php echo $is_open ? esc_html__( 'Solicitud Abierta', 'portal-de-trabajo' ) : esc_html__( 'Convocatoria Vencida', 'portal-de-trabajo' ); ?>
+				<?php echo $is_open ? esc_html__( 'Convocatoria Abierta', 'portal-de-trabajo' ) : esc_html__( 'Convocatoria Vencida', 'portal-de-trabajo' ); ?>
 			</span>
 
 			<span class="pdt-badge pdt-badge--modality pdt-badge--<?php echo esc_attr( $modality ); ?>">
@@ -229,12 +229,6 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 						<span class="pdt-spec-label"><?php esc_html_e( 'Puesto o servicio', 'portal-de-trabajo' ); ?></span>
 						<div class="pdt-position-full__value"><?php echo esc_html( '' !== $position ? $position : $title ); ?></div>
 					</div>
-					<?php if ( '' !== $salary_text ) : ?>
-						<div class="pdt-position-full" style="margin-top:10px;">
-							<span class="pdt-spec-label"><?php esc_html_e( 'Remuneración / Honorarios', 'portal-de-trabajo' ); ?></span>
-							<strong class="pdt-meta-item--salary"><?php echo esc_html( $salary_text ); ?></strong>
-						</div>
-					<?php endif; ?>
 				</section>
 
 				<!-- Descripción del puesto / servicio -->
@@ -336,6 +330,12 @@ $share_mail = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlenc
 						<div class="pdt-summary-row">
 							<dt><?php Icons::render( 'map-pin', array( 'size' => 14 ) ); ?> <?php esc_html_e( 'Localización', 'portal-de-trabajo' ); ?></dt>
 							<dd><?php echo esc_html( $location ); ?></dd>
+						</div>
+					<?php endif; ?>
+					<?php if ( '' !== $salary_text ) : ?>
+						<div class="pdt-summary-row">
+							<dt><?php Icons::render( 'dollar', array( 'size' => 14 ) ); ?> <?php esc_html_e( 'Remuneración / Honorarios', 'portal-de-trabajo' ); ?></dt>
+							<dd><span class="pdt-meta-item--salary"><?php echo esc_html( $salary_text ); ?></span></dd>
 						</div>
 					<?php endif; ?>
 				</dl>

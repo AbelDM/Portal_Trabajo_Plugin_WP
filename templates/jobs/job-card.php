@@ -97,7 +97,7 @@ $permalink  = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id );
 
 			<span class="pdt-badge <?php echo $is_open ? 'pdt-badge--success' : 'pdt-badge--expired'; ?>">
 				<?php Icons::render( $is_open ? 'check-circle' : 'x-circle', array( 'size' => 12 ) ); ?>
-				<?php echo $is_open ? esc_html__( 'Solicitud Abierta', 'portal-de-trabajo' ) : esc_html__( 'Convocatoria Vencida', 'portal-de-trabajo' ); ?>
+				<?php echo $is_open ? esc_html__( 'Convocatoria Abierta', 'portal-de-trabajo' ) : esc_html__( 'Convocatoria Vencida', 'portal-de-trabajo' ); ?>
 			</span>
 
 			<span class="pdt-badge pdt-badge--modality pdt-badge--<?php echo esc_attr( $modality ); ?>">
@@ -130,8 +130,8 @@ $permalink  = ! empty( $is_preview ) ? '#' : (string) get_permalink( $job_id );
 			<?php endif; ?>
 
 			<?php if ( ! empty( $meta['deadline'] ) ) : ?>
-				<span class="pdt-meta-item">
-					<?php Icons::render( 'calendar', array( 'size' => 14 ) ); ?>
+				<span class="pdt-badge pdt-badge--deadline <?php echo ! $is_open ? 'is-expired' : ''; ?>">
+					<?php Icons::render( 'calendar', array( 'size' => 13 ) ); ?>
 					<?php
 					$dl_label = date_i18n( get_option( 'date_format' ), strtotime( (string) $meta['deadline'] ) ?: time() );
 					if ( ! empty( $meta['deadline_time'] ) ) {
